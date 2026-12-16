@@ -97,6 +97,23 @@ const data = { levels: playable, cast, sequel: { n: next, poster: sequel.poster 
         </article>
       </div>
     </div>
+    <div class="howto" aria-label="Controls">
+      <ul class="keys">
+        <li><kbd class="arrow" aria-label="Left arrow">←</kbd><kbd class="arrow" aria-label="Right arrow">→</kbd> <span class="hand">walk</span></li>
+        <li><kbd class="wide">Space</kbd> <span class="hand">jump</span></li>
+        <li><kbd>F</kbd> <span class="hand">hit</span></li>
+        <li><kbd>E</kbd> <span class="hand">go inside</span></li>
+        <li><kbd class="wide">Enter</kbd> <span class="hand">skip a scene</span></li>
+        <li><kbd class="wide">Esc</kbd> <span class="hand">close a card</span></li>
+        <li class="mouse"><span class="hand">or just click: walk, go in, hit a boss</span></li>
+      </ul>
+      <ul class="touch">
+        <li><span class="tap">tap</span> <span class="hand">where to walk</span></li>
+        <li><span class="tap">tap high</span> <span class="hand">to jump</span></li>
+        <li><span class="tap">tap a building</span> <span class="hand">to go in</span></li>
+        <li><span class="tap">hit</span> <span class="hand">or tap a boss to fight</span></li>
+      </ul>
+    </div>
     <p class="turn hand">Turn your phone sideways for a bigger view.</p>
     <p class="below">Rather read it? <a href="/journey/">The journey as a storyboard</a>.</p>
   </section>
@@ -125,7 +142,7 @@ const data = { levels: playable, cast, sequel: { n: next, poster: sequel.poster 
   .play { padding-top: clamp(5.5rem, 9vw, 6.5rem); padding-bottom: 3rem; }
   .stage {
     position: relative;
-    width: min(100%, calc((100svh - 9.5rem) * 16 / 9));
+    width: min(100%, calc((100svh - 12.5rem) * 16 / 9));
     aspect-ratio: 16 / 9;
     margin: 0 auto;
     overflow: hidden;
@@ -279,7 +296,7 @@ const data = { levels: playable, cast, sequel: { n: next, poster: sequel.poster 
   /* Phones on their side: give the game every pixel under the top bar. */
   @media (max-height: 520px) {
     .play { padding-top: 4.2rem; padding-bottom: 1rem; padding-inline: 0.75rem; }
-    .stage { width: min(100%, calc((100svh - 5rem) * 16 / 9)); }
+    .stage { width: min(100%, calc((100svh - 7rem) * 16 / 9)); }
     .below { display: none; }
   }
 
@@ -329,6 +346,39 @@ const data = { levels: playable, cast, sequel: { n: next, poster: sequel.poster 
   .contact { display: flex; gap: 1.2rem; flex-wrap: wrap; }
   .alt { margin-top: 0.9rem !important; font-size: 0.92em; opacity: 0.8; }
 
+  /* Controls, always on show under the game. Keys on a computer, taps on a touch screen. */
+  .howto { width: min(100%, calc((100svh - 12.5rem) * 16 / 9)); margin: 0.75rem auto 0; }
+  .howto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem 1.4rem; }
+  .howto li { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--paper-dim); font-size: var(--s-16); white-space: nowrap; }
+  .howto .hand { font-size: var(--s-18); color: var(--paper); }
+  .howto kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    height: 1.7em;
+    padding: 0 0.4em;
+    border: 1.5px solid rgb(var(--chalk-rgb) / 0.55);
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    background: rgb(var(--chalk-rgb) / 0.07);
+    color: var(--paper);
+    font: 600 0.78rem/1 var(--text);
+  }
+  .howto kbd.arrow { font-size: 1.05rem; font-weight: 500; }
+  .howto .mouse .hand { color: var(--paper-dim); }
+  .howto .tap { padding: 0.1em 0.5em; border: 1.5px dashed rgb(var(--chalk-rgb) / 0.55); border-radius: 999px; font-size: 0.8rem; color: var(--paper); }
+  .howto .touch { display: none; }
+  @media (pointer: coarse) {
+    .howto .keys { display: none; }
+    .howto .touch { display: flex; }
+  }
+  /* Phones on their side: one tight line across the full width. */
+  @media (max-height: 520px) {
+    .howto { width: 100%; margin-top: 0.4rem; }
+    .howto ul { gap: 0.2rem 0.9rem; flex-wrap: nowrap; }
+    .howto li, .howto .hand { font-size: var(--s-14); }
+    .howto .tap { font-size: 0.72rem; }
+  }
   .below { margin: 1rem auto 0; text-align: center; color: var(--paper-dim); font-size: var(--s-14); }
   .below a { color: var(--paper); }
   .turn { display: none; margin: 0.8rem 0 0; text-align: center; color: var(--paper-dim); }
