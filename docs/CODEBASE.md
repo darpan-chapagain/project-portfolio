@@ -1,0 +1,140 @@
+# Codebase guide
+
+How the site is built, file by file, and how to change each part safely. Read [`CONTEXT.md`](../CONTEXT.md) first for the rules.
+
+## Big picture
+
+- **Astro 7, fully static.** Every page is an `.astro` file that renders to HTML at build time. There is no server code and no database. `npm run build` writes `./dist`, and Cloudflare serves it as static assets (`wrangler.jsonc`, 404s go to `404.html`).
+- **Content lives in data files**, not in page markup. Almost every word on the site comes from `src/data/site.ts` (the resume, board, levels), `src/data/game.ts` (the game script) or Markdown collections in `src/content/`.
+- **One client script for the whole site**, `src/scripts/motion.ts`, bundled by Vite. Pages add small inline scripts only where they need them (hero reel, work filters, the game).
+- **No images except one photo** (`public/me/chicago.webp`). Everything else is inline SVG doodles (`Doodle.astro`) or pixel art drawn in code (the game).
+
+## Folder map
+
+```
+astro.config.mjs        site URL, sitemap, directory-style URLs
+wrangler.jsonc          Cloudflare Worker config (static assets from ./dist)
+.node-version           22.23.4, for Cloudflare's build
+README.md               project write-ups; the source for src/content/projects
+README-SITE.md          short how-to for everyday edits
+public/                 favicon, robots.txt, me/chicago.webp
+scripts/
+  readme-to-projects.mjs   README.md -> src/content/projects/*.md  (npm run content)
+  sprites/heroes.py        player and family pixel sprites -> src/game/heroes.ts
+  sprites/icons.py         11x11 skill and reward icons     -> src/game/icons.ts
+  sprites/preview.py       shared renderer for the two above (needs Pillow)
+src/
+  layouts/Base.astro       <head>, theme boot script, navbar, footer, loads motion.ts
+  pages/                   one file per route (see below)
+  components/              reusable sections (see below)
+  data/site.ts             nearly all site content
+  data/game.ts             the game's level scripts, cast and sequel
+  content.config.ts        schemas for the two Markdown collections
+  content/projects/        generated, one .md per project (don't hand-edit)
+  content/writing/         blog posts and book reviews (_template.md to copy)
+  scripts/motion.ts        smooth scroll, theme toggle, reveals, parallax, cursor lines
+  styles/global.css        tokens, fonts, shared pieces (torn paper, post-its, frames)
+  fonts/                   two tiny IPA subsets of Charis SIL for the pronunciation line
+  game/                    the game engine and its art (see "The game")
+```
+
+## Pages
+
+| Route | File | What it is |
+| --- | --- | --- |
+| `/` | `pages/index.astro` | The trailer. Hero, Experience as one line per company, "Shipped for" marquee, `ProductBoard limit={1}`, 3 selected projects, Along the way stubs, `PlayRing compact`, Press start contact with the pinned photo. A Reading pile section appears only once a post exists. |
+| `/work/` | `pages/work/index.astro` | Resume-style sheet. Filter chips (by project `group`), jump links to Education and Certifications, each company with summary, role steps and wins, then every project, then Skills, Education, Certifications. Award stubs sit under the sheet. |
+| `/work/<id>/` | `pages/work/[slug].astro` | One project case study, from `src/content/projects`. |
+| `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
+| `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
+| `/play/` | `pages/play.astro` | The game: canvas, HUD, start screen, chapter cards, controls strip. |
+| `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. |
+| 404 | `pages/404.astro` | Not found page. |
+
+## Components
+
+| Component | Used on | Notes |
+| --- | --- | --- |
+| `Hero.astro` | home | Name that flips between English and Nepali, pronunciation and IPA, "word history" toggle, and the **reel**: torn frames from `heroFrames` in `site.ts`. Frame 0 is the photo. The reel plays through once and comes back to rest on frame 0. With reduced motion it just shows frame 0. On phones the reel sits above the name and the mountain doodle is hidden. |
+| `ProductBoard.astro` | home, How I build | The Listen / Decide / Build / Ship board from `board` in `site.ts`. `limit` shows only the first N cards per column with a "+N more" link. |
+| `ContactSheet.astro` | home, work | Film-frame project tiles. `lines` overrides each tile's lead line (home uses `selectedWork`). |
+| `PlayRing.astro` | home | Circular text ring linking to `/play`. `compact` makes it smaller. |
+| `Stubs.astro` | home, work | Ticket stubs from `recognition`. |
+| `Toolkit.astro` | How I build | Sticky notes from `toolkit`. |
+| `Doodle.astro` | everywhere | Inline SVG drawings by name (`stupa`, `laptop`, `vault`, `peaks`, `arrow`, `kanban`, ...). Add new ones here. |
+| `Sky.astro` | sections with doodles | Places doodles and stars absolutely inside a section. Marks the section with `data-sky` so the cursor lines connect its doodles. |
+| `Flags.astro` | hero | Prayer flags. |
+
+## Content: where to edit what
+
+- **Name, links, roles, education, certifications, toolkit, board, hero frames, journey levels:** `src/data/site.ts`. Each export has a comment saying where it shows up.
+- **Projects:** edit the write-up in `README.md`, then run `npm run content`. That script deletes and regenerates every file in `src/content/projects/`, so never hand-edit those files. (Checked 2026-12-19: regenerating gives identical files, so README and site are in sync.) Facts the README doesn't hold (`company`, `client`, `art`, `group`, `featured`, `apps`, and the short names on the contact sheet) live in lookup tables at the top of `scripts/readme-to-projects.mjs`. Edit them there, then rerun the script.
+- **Home page picks:** `selectedWork` (3 project ids plus a lead line each) in `site.ts`.
+- **Blog posts and reviews:** copy `src/content/writing/_template.md` to a new file. `draft: true` hides it. Files starting with `_` are ignored.
+- **Game words:** `src/data/game.ts` (see below).
+
+## Styling and theme
+
+- `styles/global.css` holds the tokens. Naming is from the chalkboard origin: `--ink` is the **page background**, `--paper` is the **text colour**. Light: `--ink: #ece5d5`, `--paper: #1c1915`. Dark: `--ink: #15130f`, `--paper: #e8e1d1`. Cards always use `--card` and `--card-ink`. Other tokens: `--chalk`, `--paper-dim`, `--postit`, `--shadow-soft`, `--measure`, the `--s-*` type scale, `--ease`.
+- Fonts (self-hosted through Fontsource): `--display` League Gothic, `--text` Literata, `--hand` Kalam, plus Charis IPA subsets for the phonetic line.
+- **Theme boot** is an inline script in `Base.astro` that runs before paint: saved choice (`localStorage.theme`, or `window.name` when storage is blocked) or else **light**. The device's dark mode is ignored on purpose. The toggle calls `setTheme` in `motion.ts`, which also updates `<meta name="theme-color">` and tells the game to re-read colours.
+- Theme-specific rules use `:global([data-theme='dark'])` inside component styles (for example the photo's black and white filter).
+- Shared visual pieces in `global.css`: `.torn` (torn paper edge, animated with a clip-path "boil"), `.postit`, `.frame`, `.section`, `.section-head`, `.wrap`, `.hand`, `.display`, `.echo` (headline reveal).
+
+## Motion (`src/scripts/motion.ts`)
+
+- **Lenis** smooth scrolling (anchors work through it).
+- **Reveals:** elements with `[data-reveal]`, `.echo` or `.echo-ring` get `.is-in` when their top edge is 12% onto the screen (`threshold: 0`). Hidden state is CSS like `.js .thing:not(.is-in) { opacity: 0 }`. Always add a `prefers-reduced-motion` fallback that shows the content.
+- **Parallax:** `data-depth` (0 to 1) drifts with the mouse, `data-speed` drifts with scroll.
+- **Cursor lines ("hubs"):** a canvas in each `[data-sky]` section draws faint lines between its doodles (`.d`) and the cursor. 30 fps, device pixel ratio 1, drawn only for the visible rows, paused off screen. Doodles hidden with `display: none` are skipped.
+- **Wobble pause:** `.torn`, `.doodle` and `.frame` animations pause off screen (`.off`) and while scrolling (`html.scrolling`).
+- **Lite mode:** `Base.astro` adds `html.lite` on 2-core or 2GB devices and with Save-Data on. Lite drops the wobble. The cursor lines stay on.
+
+## Navbar
+
+In `Base.astro`. `nav` is a list where Work and Journey have `items`: the label is still a link, and a small caret button opens a menu. Hover opens it on mouse devices. The caret toggles it (`aria-expanded`). Escape, focus leaving and an outside click close it. There are size tweaks at 520px and 360px wide so it fits on small phones.
+
+## The game (`/play`)
+
+**Data flow.** `pages/play.astro` merges `levels` from `site.ts` with `script` from `game.ts` (matched by `id`), serialises it as JSON into the page, and calls `startGame(root, data)` from `game/engine.ts`. A level with no script still gets a generic street, one building and its chapter card.
+
+**Writing a level** (`LevelScript` in `game.ts`):
+- `scene`, `length` (pixels of street), `building` (type, position, sign text), `props`, `npcs` (from `cast`).
+- `beats`: things that happen when the player reaches `at` (an x position inside the level). A beat can have `lines` (speech bubbles; `who` is a cast key, leave it out for the player's own thought), `lock` (hold the player until the lines finish) and an `action` for scripted moments: `build` (walk to a desk, progress bar, optional rating change), `grind` (DAY 1 to 14 counter), `levelUp` (Mario-style power-up), `join` / `leaveParty` (followers), `fold`, `goHome`, `farewell` (crying and hugs), `lookBack`, `mirror`.
+- `skills` (where the level's skill pickups float; names come from `unlocked` in `site.ts`, icons from `skillIcons`), `boss`, `reward`, `deliver` (F1Soft's bank run), `rating` (Proshore), `flight` (the level ends at a plane), `card` (chapter card text).
+
+**Engine files** (`src/game/`):
+- `engine.ts`: world building, the loop, input (keyboard, pointer, touch buttons), triggers and cutscenes, speech bubbles, HUD, chapter cards, bosses, level-up banners, the flight sequence. Draws into a 320×180 offscreen buffer and scales it up crisp. Cutscenes are `async` functions with a `lock` counter. The loop sleeps when the canvas is off screen or the tab is hidden.
+- `scenery.ts`: buildings and props (offices, bank branches, the world map, rating board, desks, charts, the apartment).
+- `shots.ts`: full-screen cinematic shots (terrace at night, Himalaya, ocean, USA).
+- `art.ts`: palette read from CSS variables (so the game follows the theme), the 3×5 pixel font and `bigText`, body and look definitions for people.
+- `heroes.ts`, `icons.ts`: generated sprite data. Edit `scripts/sprites/heroes.py` or `icons.py`, preview with `python3 scripts/sprites/heroes.py` (writes `/tmp/heroes.png`, needs Pillow), export with `python3 scripts/sprites/heroes.py src/game/heroes.ts`.
+
+**Controls:** walk with arrows or A/D, jump with Space, Up or W, hit with F (also X and J), go inside with E, Enter, Down or S, skip a scene with Space or Enter, close a card with Esc. Mouse and touch: tap to walk, tap high to jump, tap a building to go in, tap a boss or the hit button to fight. The strip under the game lists these (keys on mouse devices, taps on touch). The game is sized `calc((100svh - 12.5rem) * 16/9)` so the strip stays on screen.
+
+**Debug:** open `/play/?debug`. `window.__game` exposes `state` (position, section, locks, bosses, rating, view and more), `teleport(x)`, `openGates()`, `begin()` and `sections()`. Teleporting past the flight marks it flown and clamps the player after the landing, so automated tests should only teleport forward.
+
+## Performance
+
+The owner asked that the site never feel heavy. Measured 2026-11: home page about 350KB transferred, roughly 60 fps scrolling on a throttled phone, and the game at 60 fps with about 3MB of memory. Keep it that way:
+- No new web fonts or large libraries without a reason. Fonts are subset where possible.
+- Images: WebP, sized for 2× screens, `loading="lazy"` below the fold, `width` and `height` set.
+- Animations: use `transform`, `opacity` or `clip-path`. Pause them off screen like the existing ones.
+- Canvas work: keep device pixel ratio 1 and throttle like the hubs and the game.
+
+## Testing before you push
+
+There's no test suite in the repo yet (it's on the roadmap). What's been used so far, with Playwright and Chrome:
+- Build, serve `./dist` (`python3 -m http.server 4400 --directory dist`), load each page at 1280×720, 1366×768, 390×844 (phone) and 844×390 (phone sideways), in light and dark (`document.documentElement.dataset.theme = 'dark'`), and fail on any `pageerror`.
+- Check nothing overflows sideways on phones (`scrollWidth > innerWidth`).
+- For reveals, scroll in small steps and confirm every `[data-reveal]` gets `.is-in`.
+- For the game, use the debug hook to teleport forward and screenshot each level.
+
+## Gotchas
+
+- `src/content/projects/*.md` is generated. Edit `README.md` and run `npm run content`.
+- The Worker name in Cloudflare must be `darpan-chapagain-site` to match `wrangler.jsonc`.
+- Cloudflare builds only the `website` branch. A push to `main` does nothing (and `main` has no site).
+- `--ink` is the background and `--paper` is the text. It reads backwards at first.
+- Full-page screenshots can make parallax elements look misplaced. Check at the real scroll position.
+- Coursera pages block automated readers, so certificate links can't be verified by fetching them.

@@ -1,5 +1,7 @@
 # darpan-chapagain.com.np
 
+> Picking this up fresh, or handing it to another AI? Start with [`CONTEXT.md`](CONTEXT.md).
+
 Source for my personal site. Built with [Astro](https://astro.build), hosted on Cloudflare Workers (static assets).
 
 ## Everyday edits

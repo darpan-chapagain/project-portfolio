@@ -1,0 +1,100 @@
+# The plan: what Darpan asked for
+
+This is the owner's brief, rebuilt from the chats where the site was designed and built (November to December 2026). When a request conflicts with this file, ask him. When he changes his mind, update this file.
+
+## Goal
+
+A personal site that gets him interviews for **product management roles, ideally in fintech**. It should show four years of real delivery, read like a resume where it matters, and still feel like him. Recruiters skim, so the home page has to work in one pass.
+
+## Direction
+
+- Inspired by [grit.pictures](https://grit.pictures), but **professional and resume-like**.
+- A **sketchbook** look: paper and ink, hand-drawn doodles, torn paper, sticky notes, ticket stubs, prayer flags. The game is **pixel art in the same sketchbook style**.
+- **Light and dark themes**, everything working in both. Light is the default for everyone. Dark only through the toggle.
+- **Fast.** He said plainly he doesn't want the site to be heavy or crash. Every new feature gets checked for speed.
+- **Minimal home page.** It shows a little of everything and links out for more.
+
+## Hosting and setup (done)
+
+- Domain `darpan-chapagain.com.np`, approved by the Nepal registry, DNS on Cloudflare.
+- Hosted on Cloudflare (chosen over Vercel), Workers with static assets, deploying from the `website` branch.
+- Code on his GitHub: `darpan-chapagain/project-portfolio`.
+- Footer reads "© Darpan Chapagain". No "built with" credits.
+
+## Page by page
+
+### Home
+Order, top to bottom:
+1. **Hero.** Name, pronunciation, a short bio and a "word history" of his name. The reel of torn snapshots **opens on his photo**. On phones the photo comes first, above the name. The mountain doodle is hidden on phones because it covered text.
+2. **Experience.** One line per company: years, company, role, one headline number. Then a line of credentials and a link to the full resume.
+3. **Shipped for.** Scrolling bank names.
+4. **How I build.** Just one card from each column, linking to the full page.
+5. **Selected work.** Three of his most impressive projects: Marketplace sync (live Shopify apps, sellers on four continents, rating 4.5 to 4.8), the banking data migration (100,000+ records, zero loss, zero rollbacks) and FitTracker (an LLM running offline on the phone).
+6. **Along the way.** Award, talk, mentoring and community stubs. He asked for this to stay on home.
+7. **Play my journey** ring, smaller, near the end.
+8. **Press start** contact, with his photo pinned as an instant photo beside the sticky note.
+- The Reading pile only appears once there's a post.
+
+### Work
+- **Resume style**, with doodles tied to his work history.
+- Hivelaya is AMNIL work, never a side project.
+- Each company shows its summary, wins and role steps (Proshore: support and PHP developer, Scrum Master, team lead).
+- Filters by area, plus **jump links to Education and Certifications** in the same row.
+- Certifications have **verify links**: IBM Product Manager Professional Certificate (2026), Google Agile Project Management (Coursera), Google AI Essentials (2024). The Proshore trainings have no public link.
+- Skills, education and certifications at the end of the sheet. Award stubs below it.
+
+### How I build
+- His own page, with all the context. The home page only shows a slice.
+- Designed as a **product board** (Listen, Decide, Build, Ship) because he's aiming at product roles and wants customer focus visible.
+- It must cover his **DPL/Proshore** work (most of his public products came from there) and **all the banking work**, and **link every project**. Marketplace sync is featured.
+
+### Journey
+- A **professional** storyboard of the same chapters as the game. Nothing personal here.
+
+### Writing
+- He plans to **read books and post book reviews** and general posts.
+- He wants **likes and comments** from visitors, and a **newsletter**. Not built yet (see ROADMAP).
+
+### Play (the game)
+Inspired by his friend Manas Bhattarai's site. Requirements:
+- **Controls:** keyboard, mouse and touch, all working together. Controls are **always visible under the game**, in the site's style.
+- Building entry: the **IN** prompt appears when you're near the building, not only at the door.
+- An **attack button**, and clicking an enemy attacks it.
+- **Level up like Mario** eating a mushroom after each level.
+- A proper **sprite for every skill and achievement**.
+- **Easy to change** lines and add levels later, including new chapters in between.
+
+The story, level by level (this is personal by design):
+1. **Islington College.** COVID, working remotely, time management was hard, but he made it through with a great grade (First Class Honours) while still doing great work. Promoted to team lead.
+2. **Proshore.** A Shopify client with sellers almost everywhere (US, Europe, Asia, Australia), so show global reach. Show him building the app. Customers ask for features, he takes them to the team and builds them, and the rating climbs **4.5 to 4.7 to 4.8**. A big outage: customers asking for help, him working hard for 14 days to beat it.
+3. **F1Soft.** A big company and a new experience: juggling teams and executives, delivering mobile banking to banks. A manager demanding the **revenue target**, him helping the team hit it, with a **chart** (+$11,000). Clear, distinct sprites for the bank and the mobile banking app. Before the 100,000-record transfer, a bank asks for help and he leads a teammate: "Team, let's do this."
+4. **AMNIL.** His supervisor asks him to lead and expects more. He grows as a senior, leads interns and juniors, and shares his experience.
+5. **The flight.** He questions whether he can achieve more and wants to learn more, so he leaves home. It should be emotional. He goes inside and up to the terrace; his family (mom, dad, little brother, grandparents) comes out only after his thoughts. They cry, root for him and hug him. Then **cinematic cutscenes**: the camera behind him looking at the sky, letterbox bars, a flight over the **Himalayas** and the **ocean**, a USA title card reading **"Land of opportunities"**, landing in Ohio.
+6. **Wright State.** Working on himself, studying with professors and friends, living alone and figuring things out (burnt rice, laundry, with clear background art). He finds himself and is ready for the next level: **the sequel**.
+
+## His photo
+
+- One photo (Chicago River). In the hero reel as a torn print, and at Press start as a taped instant photo.
+- **Colour on light, black and white on dark.**
+- He may send a higher-resolution original later.
+
+## Writing style for anything on the site
+
+- Short, punchy sentences with uneven rhythm. Plain, specific words.
+- No em dashes, no AI filler, no corporate buzzwords, no formulaic three-item lists.
+- He reviews copy. New or changed lines get listed for his approval.
+
+## Hard rules
+
+- Only facts from his resume. Never invent numbers.
+- No phone number on the site.
+- No song lyrics.
+- Journey stays professional; the game can be personal.
+
+## Tried and decided against
+
+- Following the device's dark mode. He wanted light for everyone by default.
+- A halftone version of the photo (his face got lost in the dots).
+- "IBM AI Product Manager" (wrong name; it's IBM Product Manager).
+- "4.6 to 4.8" for the rating (it's 4.5 to 4.8).
+- Showing Education and Certifications at the top of the Work sheet. He wanted jump links instead.
