@@ -18,9 +18,21 @@ const lines = Object.fromEntries(selectedWork.map((w) => [w.id, w.line]));
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const masters = education[0];
 
+const me = {
+  '@type': 'Person',
+  name: person.name,
+  url: Astro.site?.href,
+  image: new URL('/me/chicago.webp', Astro.site).href,
+  jobTitle: 'Technical product manager',
+  description: person.description,
+  sameAs: [person.linkedin, person.github],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Wright State University' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Islington College' },
+};
+
 const posts = (await getPosts()).slice(0, 3);
 ---
-<Base>
+<Base data={me}>
   <Hero />
 
   <section id="experience" class="section career-sec has-sky" aria-labelledby="exp">

@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Article from '../../components/Article.astro';
+import { person } from '../../data/site';
 import { getPosts } from '../../lib/writing';
 
 export async function getStaticPaths() {
@@ -16,7 +17,13 @@ export async function getStaticPaths() {
 
 const { p, newer, older } = Astro.props;
 const { Content } = await render(p);
+const { title, summary, date, book } = p.data;
+const author = { '@type': 'Person', name: person.name, url: Astro.site?.href };
+const shared = { headline: title, description: summary, datePublished: date.toISOString().slice(0, 10), author, url: new URL(`/writing/${p.id}/`, Astro.site).href };
+const facts = book
+  ? { '@type': 'Review', ...shared, name: title, itemReviewed: { '@type': 'Book', name: book.title, author: { '@type': 'Person', name: book.author } }, ...(book.rating && { reviewRating: { '@type': 'Rating', ratingValue: book.rating, bestRating: 5, worstRating: 1 } }) }
+  : { '@type': 'BlogPosting', ...shared };
 ---
-<Base title={p.data.title} description={p.data.summary} article>
+<Base title={p.data.title} description={p.data.summary} article data={facts}>
   <Article post={p} newer={newer} older={older}><Content /></Article>
 </Base>

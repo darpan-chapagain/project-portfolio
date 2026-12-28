@@ -28,9 +28,10 @@ const projects = defineCollection({
   }),
 });
 
+// WRITING_DIR is for the automatic checks, which build once with sample posts (scripts/check).
 // Blog posts and book reviews. Files starting with _ are ignored (see _template.md).
 const writing = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/writing' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: process.env.WRITING_DIR ?? './src/content/writing' }),
   schema: ({ image }) => z
     .object({
       title: z.string(),

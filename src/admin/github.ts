@@ -1,5 +1,6 @@
 // The admin's only backend: the site's own GitHub repo. Every save is one commit to the branch Cloudflare deploys.
-// The key (a fine-grained token) stays in this browser and goes to api.github.com and nowhere else.
+// The key (a fine-grained token) stays in this browser. It goes to api.github.com, and once per unlock
+// to the site's own worker, which checks it with GitHub and hands back a 12 hour pass for the comments (talk.ts).
 export const REPO = 'darpan-chapagain/project-portfolio';
 export const BRANCH = 'website';
 const API = `https://api.github.com/repos/${REPO}`;
@@ -16,6 +17,7 @@ export function useKey(value: string, remember: boolean) {
   key = value;
   try { (remember ? localStorage : sessionStorage).setItem(KEY, value); } catch {}
 }
+export const currentKey = () => key;
 export function forgetKey() {
   key = '';
   try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {}

@@ -89,5 +89,9 @@ const books = Astro.props.reviews.slice(0, 7).map((p, i) => {
     .spines ~ :global(.lamp) { display: none; }
     .now { margin-left: 0.3rem; }
   }
+  @media (max-width: 340px) {
+    .shelf :global(.stupa) { width: 104px; }
+    .flat-pile { min-width: 72px; }
+  }
   @media (prefers-reduced-motion: reduce) { .js .shelf:not(.is-in) .spine { opacity: 1; } }
 </style>

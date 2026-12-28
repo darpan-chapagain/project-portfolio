@@ -8,6 +8,8 @@ const jackets = {
 } as const;
 export type Jacket = keyof typeof jackets;
 
+export const jacketColours = (j: Jacket) => jackets[j];
+
 /** A steady number from a title, so a book always looks the same. */
 export const seed = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 

@@ -58,7 +58,7 @@ Order, top to bottom:
 - He wants an **admin at `/secret-vault-only-i-know`** to manage posts, with templates to start from (2026-12-28).
 - What he writes in a review sits on a **book page**, set in book type (2026-12-28).
 - Posts should have room for **code, projects, GIFs and small videos** of his apps (2026-12-28).
-- He wants **likes and comments** from visitors, and a **newsletter**. Not built yet (see ROADMAP).
+- He wants **likes and comments** from visitors (built 2026-12-28), and a **newsletter** (on hold).
 
 ### Play (the game)
 Inspired by his friend Manas Bhattarai's site. Requirements:

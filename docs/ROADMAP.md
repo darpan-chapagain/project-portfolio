@@ -11,7 +11,7 @@ Status key: `todo`, `waiting on Darpan`, `done`.
 | Swap in a higher-resolution photo | waiting on Darpan | He sends the original. Re-crop to 4:5 head and shoulders, export `public/me/chicago.webp` at 480×600 or larger (WebP, about 40 to 80KB). Check the hero reel and the Press start photo in both themes. |
 | Check the three Coursera verify links | waiting on Darpan | He clicks each on the Work page and confirms it opens the right certificate. Agents can't fetch Coursera. |
 | Update the Google Drive master resume certifications | waiting on Darpan | The "00_Master_Resume.md" Google Doc lists all five certifications with links (see Work page). Needs the Google Docs connector turned on. Not a repo change. |
-| Add automated checks | todo | A `scripts/check/` Playwright smoke test (build, serve `dist`, load every page at desktop and phone sizes in both themes, fail on page errors or sideways overflow, start the game and teleport through the levels with `?debug`), plus a GitHub Action that runs it on every push to `website`. Cloudflare still deploys on push; the Action is the safety net. |
+| Add automated checks | done (2026-12-28) | A `scripts/check/` Playwright smoke test (build, serve `dist`, load every page at desktop and phone sizes in both themes, fail on page errors or sideways overflow, start the game and teleport through the levels with `?debug`), plus a GitHub Action that runs it on every push to `website`. Cloudflare still deploys on push; the Action is the safety net. |
 
 ## Phase 1: Writing goes live
 
@@ -31,31 +31,26 @@ Why: he wants to post book reviews and posts. The section exists but is empty, a
 
 Why: he asked for visitors to like and comment, and for a newsletter. This is the first feature that needs a backend, so it changes how the site deploys.
 
-**Ask first, with these options:**
-
-- **Option A (recommended): build it on Cloudflare.** Add a Worker script next to the static assets, with a D1 database for likes, comments and subscribers. Turnstile (Cloudflare's invisible captcha) stops spam. Comments wait for approval. It's free at this size, everything stays in one account, and no visitor needs an account.
-- **Option B: Giscus.** Comments and reactions stored in GitHub Discussions on the repo. No backend to run, but visitors must sign in with GitHub, which most recruiters won't have.
-- **Newsletter:** Buttondown (simplest, RSS-to-email) or Resend plus the D1 subscriber list from option A. Double opt-in either way.
-
-Decisions for Darpan: A or B, how he wants to approve comments (email link or a small admin page), and the newsletter provider.
+Built on Cloudflare (option A), with a Durable Object instead of D1 because it needs no setup in the dashboard. No Turnstile: nothing shows without approval, so spam never reaches the site. Add it if the vault fills up with junk.
 
 | Item | Status | Done when |
 | --- | --- | --- |
-| Decide the approach | waiting on Darpan | He picks A or B and a newsletter provider. |
-| Likes | todo | A like button on each post, one per visitor (cookie or local storage), count shown, works with JavaScript off (just hidden). |
-| Comments | todo | Name and comment, Turnstile check, held for approval, shown under the post once approved. No email addresses shown publicly. |
-| Newsletter signup | todo | A small signup on Writing and at the end of each post. Double opt-in. Unsubscribe link in every email. |
-| Deploy change | todo | `wrangler.jsonc` gains a `main` script and D1 binding. `npm run build` and `npx wrangler deploy` still work as the Cloudflare build steps. Docs updated. |
+| Likes | done (2026-12-28) | One per browser, count shown, hidden without JavaScript. |
+| Comments | done (2026-12-28) | Name and comment, no email asked. Held for approval in the vault, where he can reply, hide or delete. |
+| Tell him about new comments | todo | Today he only sees them when he opens the vault. An email needs a mail service, so ask first. |
+| Newsletter | on hold | He said not now (2026-12-28). Options then: Buttondown, or Resend with our own list. |
 
 ## Phase 3: help recruiters act
 
 | Item | Status | Done when |
 | --- | --- | --- |
-| Resume PDF button | **Ask first** | Either he supplies a PDF (simplest: `public/resume.pdf` plus a button on Work and in the Experience section), or a print stylesheet on `/work/` makes "Save as PDF" produce a clean one-page resume. He chooses which, or both. |
-| Better link previews | todo | One designed Open Graph image in the site's style, plus a title and description for every page, so links look right on LinkedIn. JSON-LD `Person` data on the home page. |
+| Resume PDF button | on hold (2026-12-28) | Either he supplies a PDF (simplest: `public/resume.pdf` plus a button on Work and in the Experience section), or a print stylesheet on `/work/` makes "Save as PDF" produce a clean one-page resume. He chooses which, or both. |
+| Better link previews | done (2026-12-28) | One designed Open Graph image in the site's style, plus a title and description for every page, so links look right on LinkedIn. JSON-LD `Person` data on the home page. |
 | Analytics | **Ask first** | If he wants it: Cloudflare Web Analytics (no cookies, one small script). Nothing else. |
 
 ## Phase 4: game extras
+
+Next up. He wants to change the game (2026-12-28). Ask what he has in mind first.
 
 | Item | Status | Done when |
 | --- | --- | --- |

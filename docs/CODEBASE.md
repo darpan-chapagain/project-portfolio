@@ -4,7 +4,7 @@ How the site is built, file by file, and how to change each part safely. Read [`
 
 ## Big picture
 
-- **Astro 7, fully static.** Every page is an `.astro` file that renders to HTML at build time. There is no server code and no database. `npm run build` writes `./dist`, and Cloudflare serves it as static assets (`wrangler.jsonc`, 404s go to `404.html`).
+- **Astro 7, fully static.** Every page is an `.astro` file that renders to HTML at build time. The one exception is `/api/*`, see "Likes and comments". `npm run build` writes `./dist`, and Cloudflare serves it as static assets (`wrangler.jsonc`, 404s go to `404.html`).
 - **Content lives in data files**, not in page markup. Almost every word on the site comes from `src/data/site.ts` (the resume, board, levels), `src/data/game.ts` (the game script) or Markdown collections in `src/content/`.
 - **One client script for the whole site**, `src/scripts/motion.ts`, bundled by Vite. Pages add small inline scripts only where they need them (hero reel, work filters, the game).
 - **No images except one photo** (`public/me/chicago.webp`). Everything else is inline SVG doodles (`Doodle.astro`) or pixel art drawn in code (the game).
@@ -97,6 +97,21 @@ src/
 - Photos are shrunk in the browser, which also strips location data. GIFs and videos go up as they are, 20MB at most.
 - The page's security policy allows connections to the site and `api.github.com` only.
 
+## Likes and comments
+
+`worker/index.ts` answers `/api/*`. Everything else is served straight from `dist`.
+
+- Data lives in one Durable Object, `Talk`, with its own SQLite database. **Never rename or delete the class or its migration in `wrangler.jsonc`.** That deletes every comment.
+- The page side is `Talk.astro` and `scripts/talk.ts`. The vault side is `admin/talk.ts`.
+- Comments are plain text everywhere (`textContent`), and wait until he approves them.
+- Against spam: a hidden box, a minimum time on the page, limits per address, writes only from our own pages. Addresses are stored scrambled, with a salt that changes daily.
+- The vault sends his GitHub key to the worker once per unlock. The worker checks it with GitHub, never stores it, and returns a pass that lasts 12 hours.
+- Try it locally with `npm run build && npx wrangler dev`. `npm run dev` has no comments.
+
+## Link previews
+
+`pages/og/[card].png.ts` draws a 1200×630 picture for every page at build time, using `lib/og.ts` (satori, then sharp). New projects and posts get one on their own. A new page needs an entry in that file, named after its path with dashes, or the checks fail. `@fontsource/literata` stays on version 5: version 6 has no `.woff`, and satori can't read `.woff2`.
+
 ## Styling and theme
 
 - `styles/global.css` holds the tokens. Naming is from the chalkboard origin: `--ink` is the **page background**, `--paper` is the **text colour**. Light: `--ink: #ece5d5`, `--paper: #1c1915`. Dark: `--ink: #15130f`, `--paper: #e8e1d1`. Cards always use `--card` and `--card-ink`. Other tokens: `--chalk`, `--paper-dim`, `--postit`, `--shadow-soft`, `--measure`, the `--s-*` type scale, `--ease`.
@@ -148,11 +163,13 @@ The owner asked that the site never feel heavy. Measured 2026-11: home page abou
 
 ## Testing before you push
 
-There's no test suite in the repo yet (it's on the roadmap). What's been used so far, with Playwright and Chrome:
-- Build, serve `./dist` (`python3 -m http.server 4400 --directory dist`), load each page at 1280×720, 1366×768, 390×844 (phone) and 844×390 (phone sideways), in light and dark (`document.documentElement.dataset.theme = 'dark'`), and fail on any `pageerror`.
-- Check nothing overflows sideways on phones (`scrollWidth > innerWidth`).
-- For reveals, scroll in small steps and confirm every `[data-reveal]` gets `.is-in`.
-- For the game, use the debug hook to teleport forward and screenshot each level.
+`npm run check` (`scripts/check/run.mjs`, about 90 seconds) runs in a real browser against Cloudflare's local runtime:
+- the real site: every page at 1280, 390 and 320 wide, light and dark, for script errors, sideways scrolling, missing files and dead links
+- the site again with the sample posts in `scripts/check/fixtures`: reviews, notes, likes, comments, the vault (with a stand-in for GitHub) and every section of the game
+
+GitHub runs it on every push to `website` and emails him if it fails. Cloudflare deploys at the same time either way. It doesn't judge looks, so still open what you changed in both themes.
+
+For the game, `/play/?debug` lets you teleport forward and screenshot each level. For reveals, scroll in small steps and confirm every `[data-reveal]` gets `.is-in`.
 
 ## Gotchas
 

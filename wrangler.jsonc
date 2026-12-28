@@ -1,11 +1,18 @@
 {
-  // Cloudflare Workers with static assets. `npm run build` writes ./dist,
-  // then `npx wrangler deploy` uploads it.
+  // Cloudflare Workers. `npm run build` writes ./dist, then `npx wrangler deploy` uploads it.
+  // Pages are static files. Only /api/* runs code (worker/index.ts: likes and comments).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "darpan-chapagain-site",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // The comments live in this object's own SQLite database. Never delete or rename the class or its
+  // migration: that would delete every comment.
+  "durable_objects": { "bindings": [{ "name": "TALK", "class_name": "Talk" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Talk"] }]
 }

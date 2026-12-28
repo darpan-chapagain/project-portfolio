@@ -1,5 +1,6 @@
 import { templates, type Template } from './templates';
 import { checkKey, commit, forgetKey, listFiles, readBytes, readText, savedKey, useKey, type Change, type FileRef } from './github';
+import { closeTalk, likesFor, openTalk } from './talk';
 import { DIR, problems, read, slugify, write, type Data } from './post-file';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -33,6 +34,7 @@ async function enter() {
   $('desk-status').textContent = 'Getting your posts...';
   await load(await listFiles());
   $('desk-status').textContent = '';
+  openTalk((id) => entries.find((x) => x.id === id)?.data.title ?? id);
 }
 $('lock-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -49,7 +51,7 @@ $('lock-form').addEventListener('submit', async (e) => {
   } catch (err) { screen('lock'); $('lock-error').textContent = say(err); }
   btn.disabled = false;
 });
-$('lock-now').addEventListener('click', () => { forgetKey(); entries = []; $('lists').replaceChildren(); screen('lock'); $('key').focus(); });
+$('lock-now').addEventListener('click', () => { closeTalk(); forgetKey(); entries = []; $('lists').replaceChildren(); screen('lock'); $('key').focus(); });
 
 // ---- Desk ----
 const NOW = 'src/data/reading-now.json';
@@ -87,7 +89,11 @@ function drawDesk(broken: string[] = []) {
       li.append(open);
       if (x.data.draft) li.append(make('span', 'Draft', 'tag'));
       else { const a = make('a', 'View', 'when') as HTMLAnchorElement; a.href = `/writing/${x.id}/`; a.target = '_blank'; li.append(a); }
-      li.append(make('span', x.data.date, 'when'));
+      const likes = make('span', '', 'when');
+      likes.dataset.likes = x.id;
+      const n = likesFor(x.id);
+      if (n) likes.textContent = `${n} ${n === 1 ? 'like' : 'likes'}`;
+      li.append(likes, make('span', x.data.date, 'when'));
       ul.append(li);
     }
     box.append(ul);

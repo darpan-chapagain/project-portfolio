@@ -1,0 +1,26 @@
+# Tries the whole site in a real browser on every push. GitHub emails you if something fails.
+# Cloudflare deploys on its own, at the same time. This tells you when a deploy needs a look.
+name: Check the site
+on:
+  push:
+    branches: [website]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check

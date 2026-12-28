@@ -21,7 +21,7 @@ Personal portfolio for **Darpan Chapagain**, a technical product manager (4 year
 | Repo | https://github.com/darpan-chapagain/project-portfolio |
 | Branch that deploys | **`website`**. Every push to it goes live in about a minute. |
 | `main` | Only the original README. Leave it alone unless the owner asks. |
-| Hosting | Cloudflare Workers with static assets. Worker name `darpan-chapagain-site` (must match `wrangler.jsonc`). Build `npm run build`, deploy `npx wrangler deploy`, production branch `website`, preview builds off. |
+| Hosting | Cloudflare Workers with static assets, plus a small worker for likes and comments (`worker/index.ts`, `/api/*` only). Worker name `darpan-chapagain-site` (must match `wrangler.jsonc`). Build `npm run build`, deploy `npx wrangler deploy`, production branch `website`, preview builds off. |
 | Node | 22.23.4 or newer (pinned in `.node-version`; Astro 7 needs it). |
 | Stack | Astro 7 (static), TypeScript, plain CSS, Lenis for smooth scroll, canvas for the game. No UI framework, no CSS framework, no image files except one photo. |
 
@@ -35,7 +35,7 @@ npm run build      # writes ./dist; check it says "Complete!"
 
 Ship: commit to `website` and push. Cloudflare builds and deploys on its own. A clean build prints one expected warning: the `writing` collection is empty.
 
-Before you push, check your change in a real browser at desktop (1280×720) and phone (390×844) sizes, in **both light and dark themes**. Most regressions on this site have been layout overlaps on phones and things that only broke in one theme. For the game, use `/play/?debug` (see CODEBASE).
+Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright has no browser of its own). Then check your change in a real browser at desktop (1280×720) and phone (390×844) sizes, in **both light and dark themes**. Most regressions on this site have been layout overlaps on phones and things that only broke in one theme. For the game, use `/play/?debug` (see CODEBASE).
 
 ## Rules the owner has set (don't break these)
 
@@ -73,10 +73,13 @@ Live and working:
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 
 - Admin: `/secret-vault-only-i-know/`, for writing and editing posts. Unlocked with a GitHub key only he holds. Not linked anywhere, `noindex`, not in the sitemap.
+- Likes and comments under every post. Comments wait for his approval in the vault, where he can also reply.
+- Every page has its own link preview picture, drawn at build time.
+- Automatic checks run on GitHub on every push (`npm run check`).
 - Build notes: `/build-notes/`, project posts in a lab notebook. Joins the Writing menu once a post is published.
 
 Known open items (details in ROADMAP):
-- The Writing section is built (review and post layouts, filters, RSS) but has no posts yet. Likes, comments and a newsletter wait on his Phase 2 decisions.
+- The Writing section is built (reviews, build notes, RSS, likes and comments) but has no posts yet. He has put the newsletter and the resume PDF on hold (2026-12-28).
 - The only photo is 400×400. Swap in a higher-resolution original when he sends one.
 - His master resume in Google Drive ("00_Master_Resume.md") still has the old certifications list. It needs the Google Docs connector to edit.
 - Coursera verify links were taken from his own resume and haven't been opened by an agent (Coursera blocks automated readers).
