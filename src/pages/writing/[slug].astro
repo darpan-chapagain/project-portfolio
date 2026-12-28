@@ -37,7 +37,11 @@ const { title, summary, date, book, takeaway, art, draft, project } = p.data;
       {takeaway && <aside class="take"><p class="postit hand" style="--r:-2.5deg">{takeaway}</p></aside>}
       <div class="body">
         {project && <ProjectCard {...project} />}
-        <div class="prose"><Content /></div>
+        <div class="leaf">
+          <p class="running" aria-hidden="true">{book ? book.title : title}</p>
+          <div class="prose"><Content /></div>
+          <Doodle name="star" class="end" />
+        </div>
         <p class="reply">
           <Doodle name="envelope" class="reply-art" />
           <span>{book ? 'Read it too? Tell me where you disagree.' : 'Got a thought on this? I read every reply.'}<br />
@@ -107,9 +111,36 @@ const { title, summary, date, book, takeaway, art, draft, project } = p.data;
   .score :global(.stars) { font-size: 1.7rem; }
   .take .postit { margin: 0; max-width: 250px; }
 
-  .prose { max-width: var(--measure); font-size: var(--s-18); line-height: 1.7; overflow-wrap: break-word; }
+  /* A page from a book. Paper in both themes, like the other cards, so the text colours are set again here. */
+  .leaf {
+    --paper: #1c1915;
+    --paper-dim: #5b5549;
+    --chalk: #2f2b24;
+    --chalk-2: #7d7668;
+    --chalk-rgb: 47 43 36;
+    --accent: #8a6b0f;
+    position: relative;
+    max-width: 46rem;
+    padding: 2.2rem clamp(1.4rem, 6vw, 4.6rem) 2rem clamp(1.7rem, 7vw, 5.4rem);
+    border-radius: 2px 5px 5px 2px;
+    color: var(--paper);
+    /* The dip into the spine on the left, then flat cream paper. */
+    background: linear-gradient(90deg, rgb(70 52 20 / 0.26), rgb(70 52 20 / 0.09) 1.4rem, transparent 4rem), #fbf6e9;
+    /* The pages underneath. */
+    box-shadow: 3px 2px 0 #f1e8d3, 4px 3px 0 #cbbf9f, 7px 5px 0 #f1e8d3, 8px 6px 0 #cbbf9f, 11px 8px 0 #f1e8d3, 12px 9px 0 #cbbf9f, 0 30px 34px -18px var(--shadow-soft);
+  }
+  .running { margin: 0 0 2.4rem; text-align: center; font-size: var(--s-14); font-style: italic; color: var(--paper-dim); }
+  .leaf :global(.end) { width: 14px; margin: 2.4rem auto 0; color: var(--chalk-2); }
+  .prose { font-size: var(--s-18); line-height: 1.68; overflow-wrap: break-word; }
+  /* Set like a book: indents instead of gaps, and a drop cap to open. */
+  .prose :global(p) { margin: 0; hyphens: auto; text-wrap: pretty; }
+  .prose :global(p + p) { text-indent: 1.6em; }
+  .prose :global(> p:first-child) { display: flow-root; } /* keeps the drop cap out of whatever follows */
+  .prose :global(> p:first-child::first-letter) { float: left; margin: 0.05em 0.09em 0 0; font-family: var(--display); font-size: 5.75em; line-height: 0.76; color: var(--paper); }
+  .prose :global(ul), .prose :global(ol) { margin: 1.2rem 0; padding-left: 1.5em; }
+  @media (min-width: 861px) { .prose :global(> p) { text-align: justify; } }
   .prose :global(> :first-child) { margin-top: 0; }
-  .prose :global(h2) { font-family: var(--display); text-transform: uppercase; font-size: var(--s-36); line-height: 1; margin: 2.6rem 0 0.8rem; }
+  .prose :global(h2) { font-family: var(--display); text-transform: uppercase; font-size: var(--s-36); line-height: 1; margin: 2.4rem 0 0.8rem; }
   .prose :global(h3) { font-size: var(--s-21); font-weight: 650; margin: 2rem 0 0.5rem; }
   .prose :global(p), .prose :global(li) { color: var(--chalk); }
   .prose :global(li) { margin-bottom: 0.4rem; }
@@ -118,9 +149,7 @@ const { title, summary, date, book, takeaway, art, draft, project } = p.data;
   .prose :global(hr) { width: 5rem; margin: 2.5rem 0; border: 0; border-top: 1px dashed var(--chalk-2); }
 
   /* Code: a sheet of paper with the file name on top and a copy button. */
-  .prose :global(pre) { margin: 1.8rem 0; padding: 1rem 1.2rem; overflow-x: auto; border: 1px solid rgb(var(--chalk-rgb) / 0.22); background: rgb(var(--chalk-rgb) / 0.06); font-size: var(--s-14); line-height: 1.6; }
-  .prose :global(pre span) { color: var(--shiki-light); }
-  :global([data-theme='dark']) .prose :global(pre span) { color: var(--shiki-dark); }
+  .prose :global(pre) { margin: 1.8rem 0; padding: 1rem 1.2rem; overflow-x: auto; border: 1px solid rgb(var(--chalk-rgb) / 0.22); background: #f3ebd8 !important; font-size: var(--s-14); line-height: 1.6; }
   .prose :global(.code) { margin: 1.8rem 0; }
   .prose :global(.code pre) { margin: 0; }
   .prose :global(.code-bar) { display: flex; justify-content: space-between; align-items: end; gap: 1rem; font-family: var(--hand); color: var(--paper-dim); }

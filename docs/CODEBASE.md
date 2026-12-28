@@ -80,7 +80,7 @@ src/
 
 ### Clips and code in posts
 
-`src/lib/post-media.mjs` is wired up in `astro.config.mjs`. An image on its own line whose path starts with `/media/` becomes a framed figure, and an `.mp4` or `.webm` becomes a muted loop that plays only on screen (never by itself with reduced motion). The files live in `public/media/`. Keep clips under about 2MB. A code fence takes a file name: ```` ```ts title="shelf.ts" ````. Shiki writes both themes as CSS variables and `[slug].astro` picks one.
+`src/lib/post-media.mjs` is wired up in `astro.config.mjs`. An image on its own line whose path starts with `/media/` becomes a framed figure, and an `.mp4` or `.webm` becomes a muted loop that plays only on screen (never by itself with reduced motion). The files live in `public/media/`. Keep clips under about 2MB. A code fence takes a file name: ```` ```ts title="shelf.ts" ````. The text sits on `.leaf` in `[slug].astro`, a book page (running header, drop cap, indented paragraphs) that stays paper in both themes, so code uses one light palette.
 
 ## Styling and theme
 

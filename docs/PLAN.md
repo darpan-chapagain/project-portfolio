@@ -54,6 +54,7 @@ Order, top to bottom:
 ### Writing
 - He plans to **read books and post book reviews** and general posts.
 - He wants to **add his own cover image** to a review, shown on the same drawn book (2026-12-28).
+- What he writes sits on a **book page**, set in book type (2026-12-28).
 - Posts should have room for **code, projects, GIFs and small videos** of his apps (2026-12-28).
 - He wants **likes and comments** from visitors, and a **newsletter**. Not built yet (see ROADMAP).
 

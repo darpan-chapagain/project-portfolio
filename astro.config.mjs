@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     processor: satteri({ mdastPlugins: [mediaPlugin] }),
-    // Both palettes ship as CSS variables; the site's theme toggle picks one (see [slug].astro).
-    shikiConfig: { themes: { light: 'vitesse-light', dark: 'vitesse-dark' }, defaultColor: false, transformers: [codeTitle] },
+    // One light palette: code sits on the book page, which stays paper in both themes.
+    shikiConfig: { theme: 'vitesse-light', transformers: [codeTitle] },
   },
 });
