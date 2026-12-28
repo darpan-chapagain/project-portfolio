@@ -1,5 +1,7 @@
 // Everything personal lives here so it is easy to edit in one place.
 
+import reading from './reading-now.json';
+
 export const person = {
   name: 'Darpan Chapagain',
   first: 'Darpan',
@@ -300,9 +302,9 @@ export const board: { column: string; hint: string; cards: BoardCard[] }[] = [
   },
 ];
 
-// The book lying flat on the Writing page's shelf. Leave it null when there isn't one.
-// Example: { title: 'Book title', author: 'Author name', jacket: 'moss' }
-export const readingNow = null as { title: string; author: string; jacket?: 'rust' | 'moss' | 'indigo' | 'plum' | 'mustard' } | null;
+// The book lying flat on the Writing page's shelf. Edit it in the admin, or in reading-now.json (null for none):
+// { "title": "Book title", "author": "Author name", "jacket": "moss" }
+export const readingNow = reading as { title: string; author: string; jacket?: 'rust' | 'moss' | 'indigo' | 'plum' | 'mustard' } | null;
 
 // Captions for the rotating card in the hero. `art` names a doodle in Doodles.astro.
 // The hero reel opens on the real photo, plays through the doodles once, and comes back to rest on the photo.

@@ -113,7 +113,7 @@ const posts = (await getPosts()).slice(0, 3);
       />
       <div class="wrap">
         <div class="section-head" data-speed="-0.04">
-          <h2 id="reading-title" class="display">Reading pile</h2>
+          <h2 id="reading-title" class="display">Writing</h2>
           <p>Book reviews and notes on building software.</p>
         </div>
         <ul class="post-list">
@@ -124,10 +124,14 @@ const posts = (await getPosts()).slice(0, 3);
             </li>
           ))}
         </ul>
-        <a class="all-link" href="/writing/">
-          <span class="hand">Everything I've written</span>
-          <Doodle name="arrow" class="all-arrow" />
-        </a>
+        {[{ kind: 'review', href: '/writing/', label: 'All book reviews' }, { kind: 'post', href: '/build-notes/', label: 'All build notes' }]
+          .filter((l) => posts.some((p) => p.data.kind === l.kind))
+          .map((l) => (
+            <a class="all-link writing-link" href={l.href}>
+              <span class="hand">{l.label}</span>
+              <Doodle name="arrow" class="all-arrow" />
+            </a>
+          ))}
       </div>
     </section>
   )}
@@ -223,6 +227,7 @@ const posts = (await getPosts()).slice(0, 3);
 
   /* Reading */
   .muted { color: var(--paper-dim); font-size: var(--s-16); }
+  .writing-link { margin-right: 2.5rem; }
   .post-list { list-style: none; margin: 0; padding: 0; }
   .post-list li { padding-block: 1rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.18); }
   .post-list a { font-size: var(--s-24); }

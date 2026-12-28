@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+import NotebookCover from '../components/NotebookCover.astro';
+import { person } from '../data/site';
+import { getPosts, fmtDate, minutes } from '../lib/writing';
+import { pickJacket, type Jacket } from '../lib/jacket';
+import { mediaHtml } from '../lib/post-media.mjs';
+
+const posts = (await getPosts()).filter((p) => p.data.kind === 'post');
+// Oldest first, so a notebook keeps its colour as new ones arrive.
+let last: Jacket | undefined;
+const tint = new Map([...posts].reverse().map((p) => [p.id, (last = pickJacket(p.data.title, last))]));
+const [latest, ...rest] = posts;
+const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Build notes" description="Notes on projects I'm building, with code and clips.">
+  <section class="wrap page">
+    <h1 class="display echo">Build notes</h1>
+    <p class="intro">What I'm making and how it works. One notebook per post.</p>
+
+    {!latest ? (
+      <div class="empty">
+        <Doodle name="laptop" class="empty-art" />
+        <p>No notes yet. Until then, <a href={person.github}>my code is on GitHub</a>.</p>
+      </div>
+    ) : (
+      <article class="latest">
+        <div class="cover"><NotebookCover title={latest.data.title} art={latest.data.art} jacket={tint.get(latest.id)} date={month(latest.data.date)} /></div>
+        <div class="words">
+          <p class="meta">{fmtDate(latest.data.date)}<span class="gap">{minutes(latest)} min read</span>{latest.data.draft && <span class="draft hand">Draft</span>}</p>
+          <h2><a class="display" href={`/writing/${latest.id}/`}>{latest.data.title}</a></h2>
+          <p>{latest.data.summary}</p>
+          {latest.data.project && latest.data.project.stack.length > 0 && <p class="meta">{latest.data.project.stack.join(', ')}</p>}
+        </div>
+        {latest.data.project?.demo && <div class="demo"><Fragment set:html={mediaHtml(latest.data.project.demo)} /></div>}
+      </article>
+    )}
+
+    {rest.length > 0 && (
+      <ul class="stack">
+        {rest.map((p, i) => (
+          <li style={`--r:${[1.6, -1.8, 0.9, -1][i % 4]}deg`}>
+            <div class="cover"><NotebookCover title={p.data.title} art={p.data.art} jacket={tint.get(p.id)} date={month(p.data.date)} /></div>
+            <h2><a href={`/writing/${p.id}/`}>{p.data.title}</a>{p.data.draft && <span class="draft hand">Draft</span>}</h2>
+            <p>{p.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<script>
+  import { playClips } from '../scripts/post';
+  playClips();
+</script>
+
+<style>
+  .page { padding-top: clamp(8rem, 14vw, 10rem); padding-bottom: 6rem; min-height: 70svh; }
+  h1 { font-size: clamp(4.5rem, 12vw, 9rem); }
+  .intro { color: var(--chalk); margin: 1rem 0 3rem; }
+  .empty { display: flex; gap: 1.6rem; align-items: center; color: var(--chalk); }
+  .empty :global(.empty-art) { width: 120px; flex: none; }
+  .meta { margin: 0 0 0.6rem; color: var(--paper-dim); font-size: var(--s-16); }
+  .gap { margin-left: 1.1rem; }
+  .draft { margin-left: 1rem; padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); font-size: var(--s-16); }
+
+  .latest { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem clamp(1.8rem, 4vw, 3.4rem); align-items: center; padding-block: 2.6rem 3.4rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  .latest:not(:has(.demo)) { grid-template-columns: 230px minmax(0, 1fr); }
+  .latest .cover { transform: rotate(-2.5deg); transition: transform 400ms var(--ease); }
+  .latest:hover .cover, .stack li:hover .cover { transform: rotate(0deg) translateY(-6px); }
+  .latest h2 { font-size: clamp(2.5rem, 4.6vw, 3.9rem); line-height: 0.95; text-wrap: balance; }
+  .latest h2 a { text-decoration: none; line-height: inherit; }
+  .latest h2 a::after, .stack a::after { content: ''; position: absolute; inset: 0; }
+  .latest:hover h2 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.1em; }
+  .words p { margin: 0.8rem 0 0; }
+  .words .meta:first-child { margin: 0 0 0.6rem; }
+  /* Above the stretched link, so the clip's own controls still work. */
+  .demo { position: relative; z-index: 1; transform: rotate(1.2deg); }
+  .demo :global(.clip) { margin: 0; padding: 9px 9px 0; background: var(--card); color: var(--card-ink); box-shadow: 0 18px 26px -14px var(--shadow-soft); }
+  .demo :global(.clip:not(:has(figcaption))) { padding-bottom: 9px; }
+  .demo :global(video), .demo :global(img) { display: block; width: 100%; height: auto; }
+  .demo :global(figcaption) { padding: 0.45rem 0.3rem 0.6rem; font-family: var(--hand); line-height: 1.3; }
+
+  .stack { list-style: none; margin: 0; padding: 3rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 3rem clamp(2rem, 5vw, 4rem); border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  .stack li { position: relative; max-width: 250px; }
+  .stack .cover { transform: rotate(var(--r)); transition: transform 400ms var(--ease); }
+  .stack h2 { margin-top: 1.4rem; font-size: var(--s-21); font-weight: 650; line-height: 1.3; }
+  .stack p { margin: 0.3rem 0 0; font-size: var(--s-16); color: var(--chalk); }
+  @media (max-width: 960px) {
+    .latest, .latest:not(:has(.demo)) { grid-template-columns: 170px minmax(0, 1fr); }
+    .demo { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .latest, .latest:not(:has(.demo)) { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .latest .cover { width: 170px; }
+    .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.6rem; }
+  }
+</style>

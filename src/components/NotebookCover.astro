@@ -1,0 +1,35 @@
+---
+// A closed notebook with the post's title on the label. Used on Build notes.
+import Doodle from './Doodle.astro';
+import { jacketStyle, type Jacket } from '../lib/jacket';
+interface Props { title: string; art?: string; jacket?: Jacket; date: string }
+const { title, art = 'laptop', jacket, date } = Astro.props;
+const size = Math.max(8.5, Math.min(14, 62 / Math.sqrt(title.length)));
+---
+<div class="nb" style={jacketStyle(title, jacket)} aria-hidden="true">
+  <div class="front">
+    <span class="label display" style={`font-size:${size.toFixed(1)}cqw`}>{title}</span>
+    <Doodle name={art} class="nb-art" still />
+    <span class="date hand">{date}</span>
+  </div>
+</div>
+
+<style>
+  .nb { container-type: inline-size; position: relative; aspect-ratio: 3 / 4; filter: drop-shadow(0 12px 12px var(--shadow)); }
+  .nb::before { content: ''; position: absolute; inset: 1.6% -2.4% -1.8% 3%; border-radius: 0 10px 10px 0; background: #f4ecd9; box-shadow: inset -1px -1px 0 #cfc4a8; }
+  .front {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4cqw;
+    padding: 9cqw 8cqw 7cqw 17cqw;
+    border-radius: 3px 10px 10px 3px;
+    color: var(--type);
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 9%, transparent 9%), var(--jacket);
+  }
+  .label { padding: 5cqw 5cqw 4cqw; background: #fbf8f0; color: #1c1915; line-height: 0.98; overflow-wrap: anywhere; }
+  .front :global(.nb-art) { width: 46%; min-height: 0; margin: auto; }
+  .date { font-size: max(6.4cqw, 0.85rem); line-height: 1.2; }
+</style>

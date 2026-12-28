@@ -1,23 +1,28 @@
 ---
 import '../styles/global.css';
 import { person } from '../data/site';
+import { getPosts } from '../lib/writing';
 
 interface Props {
   title?: string;
   description?: string;
   /** Set on blog posts and reviews, for link previews. */
   article?: boolean;
+  /** Keep a page out of search engines. */
+  hidden?: boolean;
 }
-const { title, description = person.description, article = false } = Astro.props;
+const { title, description = person.description, article = false, hidden = false } = Astro.props;
 const fullTitle = title ? `${title} | ${person.name}` : `${person.name} | Technical product manager`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 // Two groups open a small menu; the label itself still goes to the main page of the group.
+// Build notes joins the menu once there is a post in it.
+const hasNotes = (await getPosts()).some((p) => p.data.kind === 'post');
 type Link = { href: string; label: string };
 const nav: (Link & { items?: Link[] })[] = [
   { href: '/work/', label: 'Work', items: [{ href: '/work/', label: 'Projects and resume' }, { href: '/how-i-build/', label: 'How I build' }] },
   { href: '/journey/', label: 'Journey', items: [{ href: '/journey/', label: 'The storyboard' }, { href: '/play/', label: 'Play the game' }] },
-  { href: '/writing/', label: 'Writing' },
+  { href: '/writing/', label: 'Writing', items: hasNotes ? [{ href: '/writing/', label: 'Reading pile' }, { href: '/build-notes/', label: 'Build notes' }] : undefined },
   { href: '/#contact', label: 'Contact' },
 ];
 const here = (href: string) => href.length > 2 && !href.includes('#') && path.startsWith(href);
@@ -30,7 +35,7 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {hidden ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ece5d5" />
     <link rel="alternate" type="application/rss+xml" title="Reading pile" href="/rss.xml" />
@@ -175,6 +180,7 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
   .topbar.scrolled .mark { font-size: 1.65rem; }
   .theme-toggle {
     display: grid;
+    flex: none;
     place-items: center;
     width: 2.2rem;
     height: 2.2rem;
@@ -261,6 +267,13 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
     .menu { left: 50%; translate: -50% -4px; min-width: 11rem; }
     .group.open .menu { translate: -50% 0; }
   }
+  @media (max-width: 430px) {
+    .top { gap: 0.4rem; }
+    .caret { width: 1.05rem; }
+    .top-link { font-size: 0.82rem; }
+    .theme-toggle { margin-left: 0.4rem; }
+    .topbar nav { padding-left: 0.4rem; }
+  }
   @media (max-width: 360px) {
     .topbar { padding-inline: 0.8rem; }
     .top { gap: 0.35rem; }
@@ -270,5 +283,12 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
     .mark { font-size: 1.45rem; }
     .mark { font-size: 1.7rem; }
     .topbar.scrolled .mark { font-size: 1.45rem; }
+  }
+  @media (max-width: 340px) {
+    .top { gap: 0.12rem; }
+    .caret { width: 0.8rem; }
+    .top-link { font-size: 0.76rem; }
+    .theme-toggle { width: 1.7rem; height: 1.7rem; margin-left: 0.2rem; }
+    .topbar nav { padding-left: 0; }
   }
 </style>

@@ -1,0 +1,152 @@
+---
+// One post or review: the whole page body between the navbar and the footer. The text goes in the slot.
+// The admin preview renders this too, so what you see there is the real thing.
+import BookCover from './BookCover.astro';
+import Notebook from './Notebook.astro';
+import Doodle from './Doodle.astro';
+import Stars from './Stars.astro';
+import { person } from '../data/site';
+import { fmtDate, minutes, type Post } from '../lib/writing';
+
+interface Props { post: Post; newer?: Post; older?: Post; preview?: boolean }
+const { post: p, newer, older, preview = false } = Astro.props;
+const { title, date, book, takeaway, art, draft } = p.data;
+---
+<article class="wrap post">
+  <a class="back" href={book ? '/writing/' : '/build-notes/'}>{book ? 'Reading pile' : 'Build notes'}</a>
+  {book ? (
+    <div class="sheet">
+      <div class="side"><div class="cover"><BookCover {...book} art={art} /></div>{preview && <div class="cover" data-photo hidden><BookCover {...book} coverSrc="" /></div>}</div>
+      <header>
+        <p class="meta">{fmtDate(date)}<span class="gap">{minutes(p)} min read</span>{draft && <span class="draft hand">Draft</span>}</p>
+        <h1 class="display">{title}</h1>
+        <div class="facts">
+          <p><cite>{book.title}</cite> by {book.author}</p>
+          {book.rating && <p class="score"><Stars rating={book.rating} /> <span class="hand" aria-hidden="true">{book.rating} out of 5</span></p>}
+        </div>
+      </header>
+      {takeaway && <aside class="take"><p class="postit hand" style="--r:-2.5deg">{takeaway}</p></aside>}
+      <div class="body">
+        <div class="leaf">
+          <p class="running" aria-hidden="true">{book.title}</p>
+          <div class="prose"><slot /></div>
+          <Doodle name="star" class="end" />
+        </div>
+      </div>
+    </div>
+  ) : (
+    <Notebook post={p}><div class="prose"><slot /></div></Notebook>
+  )}
+  <p class:list={['reply', { indent: book }]}>
+    <Doodle name="envelope" class="reply-art" />
+    <span>{book ? 'Read it too? Tell me where you disagree.' : 'Got a thought on this? I read every reply.'}<br />
+    <a href={`mailto:${person.email}?subject=${encodeURIComponent(`Re: ${title}`)}`}>Email me</a></span>
+  </p>
+  {(older || newer) && (
+    <nav class="more" aria-label="More writing">
+      {older && <a href={`/writing/${older.id}/`}><span class="hand">Older</span><span class="display">{older.data.title}</span></a>}
+      {newer && <a class="newer" href={`/writing/${newer.id}/`}><span class="hand">Newer</span><span class="display">{newer.data.title}</span></a>}
+    </nav>
+  )}
+</article>
+
+<script>
+  import { playClips, dressCode } from '../scripts/post';
+  dressCode();
+  playClips();
+</script>
+
+<style>
+  .post { padding-top: clamp(7.5rem, 12vw, 9rem); padding-bottom: 6rem; }
+  .back { font-size: var(--s-16); color: var(--paper-dim); }
+  /* Cover and sticky note on the left, words on the right. */
+  .sheet { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2.5rem clamp(2.5rem, 7vw, 6rem); margin-top: 2.2rem; }
+  .side { grid-area: 1 / 1; }
+  header { grid-area: 1 / 2; align-self: end; }
+  .take { grid-area: 2 / 1; }
+  .body { grid-area: 2 / 2; min-width: 0; }
+  .cover { transform: rotate(-2.5deg); }
+  .meta { margin: 0 0 0.8rem; color: var(--paper-dim); font-size: var(--s-16); }
+  .gap { margin-left: 1.1rem; }
+  .draft { margin-left: 1.1rem; padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); }
+  h1 { font-size: clamp(3rem, 7.5vw, 5.6rem); line-height: 0.93; max-width: 16ch; overflow-wrap: break-word; }
+  .facts { margin-top: 1.3rem; }
+  .facts p { margin: 0; }
+  .score { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.5rem !important; color: var(--paper-dim); }
+  .score :global(.stars) { font-size: 1.7rem; }
+  .take .postit { margin: 0; max-width: 250px; }
+
+  /* A page from a book. Paper in both themes, like the other cards, so the text colours are set again here. */
+  .leaf {
+    --paper: #1c1915;
+    --paper-dim: #5b5549;
+    --chalk: #2f2b24;
+    --chalk-2: #7d7668;
+    --chalk-rgb: 47 43 36;
+    --accent: #8a6b0f;
+    position: relative;
+    max-width: 46rem;
+    padding: 2.2rem clamp(1.4rem, 6vw, 4.6rem) 2rem clamp(1.7rem, 7vw, 5.4rem);
+    border-radius: 2px 5px 5px 2px;
+    color: var(--paper);
+    /* The dip into the spine on the left, then flat cream paper. */
+    background: linear-gradient(90deg, rgb(70 52 20 / 0.26), rgb(70 52 20 / 0.09) 1.4rem, transparent 4rem), #fbf6e9;
+    /* The pages underneath. */
+    box-shadow: 3px 2px 0 #f1e8d3, 4px 3px 0 #cbbf9f, 7px 5px 0 #f1e8d3, 8px 6px 0 #cbbf9f, 11px 8px 0 #f1e8d3, 12px 9px 0 #cbbf9f, 0 30px 34px -18px var(--shadow-soft);
+  }
+  .running { margin: 0 0 2.4rem; text-align: center; font-size: var(--s-14); font-style: italic; color: var(--paper-dim); }
+  .leaf :global(.end) { width: 14px; margin: 2.4rem auto 0; color: var(--chalk-2); }
+  .prose { font-size: var(--s-18); line-height: 1.68; overflow-wrap: break-word; }
+  /* Set like a book: indents instead of gaps, and a drop cap to open. */
+  .leaf .prose :global(p) { margin: 0; hyphens: auto; text-wrap: pretty; }
+  .leaf .prose :global(p + p) { text-indent: 1.6em; }
+  .leaf .prose :global(> p:first-child) { display: flow-root; } /* keeps the drop cap out of whatever follows */
+  .leaf .prose :global(> p:first-child::first-letter) { float: left; margin: 0.05em 0.09em 0 0; font-family: var(--display); font-size: 5.75em; line-height: 0.76; color: var(--paper); }
+  /* In the notebook, lines sit on the 28px grid. */
+  :global(.notebook) .prose { max-width: 42rem; margin-top: 56px; line-height: 28px; }
+  :global(.notebook) .prose :global(p) { margin: 0 0 28px; }
+  :global(.notebook) .prose :global(h2) { margin: 56px 0 14px; line-height: 42px; }
+  .prose :global(ul), .prose :global(ol) { margin: 1.2rem 0; padding-left: 1.5em; }
+  @media (min-width: 861px) { .leaf .prose :global(> p) { text-align: justify; } }
+  .prose :global(> :first-child) { margin-top: 0; }
+  .prose :global(h2) { font-family: var(--display); text-transform: uppercase; font-size: var(--s-36); line-height: 1; margin: 2.4rem 0 0.8rem; }
+  .prose :global(h3) { font-size: var(--s-21); font-weight: 650; margin: 2rem 0 0.5rem; }
+  .prose :global(p), .prose :global(li) { color: var(--chalk); }
+  .prose :global(li) { margin-bottom: 0.4rem; }
+  .prose :global(blockquote) { margin: 1.8rem 0; padding-left: 1.2rem; border-left: 2px solid var(--accent); font-style: italic; }
+  .prose :global(img) { height: auto; }
+  .prose :global(hr) { width: 5rem; margin: 2.5rem 0; border: 0; border-top: 1px dashed var(--chalk-2); }
+
+  /* Code: a sheet of paper with the file name on top and a copy button. */
+  .prose :global(pre) { margin: 1.8rem 0; padding: 1rem 1.2rem; overflow-x: auto; border: 1px solid rgb(var(--chalk-rgb) / 0.22); background: #f3ebd8 !important; font-size: var(--s-14); line-height: 1.6; }
+  .prose :global(.code) { margin: 1.8rem 0; }
+  .prose :global(.code pre) { margin: 0; }
+  .prose :global(.code-bar) { display: flex; justify-content: space-between; align-items: end; gap: 1rem; font-family: var(--hand); color: var(--paper-dim); }
+  .prose :global(.code-bar button) { min-height: 44px; padding: 0 0.2rem; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .prose :global(.code-bar span) { line-height: 44px; }
+
+  /* Clips, GIFs and pictures, framed like the instant photo on the home page. */
+  .post :global(.clip video), .post :global(.clip img) { display: block; width: 100%; height: auto; }
+  .post :global(.clip) { margin: 2.2rem 0; padding: 10px 10px 0; background: var(--card); color: var(--card-ink); box-shadow: 0 18px 26px -14px var(--shadow-soft); }
+  .post :global(.clip figcaption) { padding: 0.5rem 0.3rem 0.7rem; font-family: var(--hand); line-height: 1.3; }
+  .post :global(.clip:not(:has(figcaption))) { padding-bottom: 10px; }
+
+  .reply { display: flex; align-items: center; gap: 1.4rem; max-width: var(--measure); margin: 3rem 0 0; }
+  .reply.indent { margin-left: calc(250px + clamp(2.5rem, 7vw, 6rem)); }
+  .reply :global(.reply-art) { width: 74px; flex: none; transform: rotate(-5deg); }
+
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4.5rem; padding-top: 1.6rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  .more a { display: grid; gap: 0.3rem; align-content: start; text-decoration: none; }
+  .more .hand { color: var(--paper-dim); }
+  .more .display { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 0.98; }
+  .more a:hover .display { text-decoration: underline; text-decoration-thickness: 2px; }
+  .newer { grid-column: 2; text-align: right; }
+
+  @media (max-width: 860px) {
+    .sheet { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1.8rem; }
+    .side, header, .take, .body { grid-area: auto; }
+    .cover { width: 150px; margin-left: 0.3rem; }
+    .take .postit { max-width: 320px; }
+    .reply.indent { margin-left: 0; }
+  }
+</style>

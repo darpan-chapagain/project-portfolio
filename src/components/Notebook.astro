@@ -1,0 +1,86 @@
+---
+// The open spiral notebook a post is written in: header, project sticky note, taped clip, then the text (slot).
+import { mediaHtml } from '../lib/post-media.mjs';
+import { fmtDate, minutes, type Post } from '../lib/writing';
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, date, draft, project, takeaway } = post.data;
+---
+<div class="notebook">
+  <svg class="rings" width="44" height="100%" aria-hidden="true">
+    <defs>
+      <pattern id="ring" width="44" height="42" patternUnits="userSpaceOnUse">
+        <circle cx="32" cy="21" r="6" class="hole" />
+        <path d="M32 21 C28 8 4 8 4 20 C4 29 16 29 20 25" class="wire" />
+      </pattern>
+    </defs>
+    <rect width="44" height="100%" fill="url(#ring)" />
+  </svg>
+  <header>
+    <div class="titles">
+      <p class="meta hand">{fmtDate(date)}<span class="gap">{minutes(post)} min read</span>{draft && <span class="draft">Draft</span>}</p>
+      <h1 class="display">{title}</h1>
+    </div>
+    {project && (
+      <aside class="postit hand" style="--r:2.5deg" aria-label={`Project: ${project.name}`}>
+        <strong>{project.name}</strong>
+        {project.blurb && <span>{project.blurb}</span>}
+        {project.stack.length > 0 && <span>Built with {project.stack.join(', ')}.</span>}
+        {(project.live || project.repo) && (
+          <span class="links">{project.live && <a href={project.live}>Try it</a>}{project.repo && <a href={project.repo}>See the code</a>}</span>
+        )}
+      </aside>
+    )}
+  </header>
+  {project?.demo && <div class="taped"><Fragment set:html={mediaHtml(project.demo)} /></div>}
+  {takeaway && <p class="scribble hand">{takeaway}</p>}
+  <slot />
+</div>
+
+<style>
+  .notebook {
+    /* Paper in both themes, like the other cards. */
+    --paper: #1c1915;
+    --paper-dim: #5b5549;
+    --chalk: #2f2b24;
+    --chalk-2: #7d7668;
+    --chalk-rgb: 47 43 36;
+    --accent: #8a6b0f;
+    --pen: #33455f;
+    position: relative;
+    max-width: 1060px;
+    margin: 2.2rem auto 0;
+    padding: 56px clamp(1.2rem, 7vw, 5.6rem) 56px clamp(3.4rem, 10vw, 7.6rem);
+    border-radius: 4px 12px 12px 4px;
+    color: var(--paper);
+    background:
+      linear-gradient(#d98c78, #d98c78) clamp(2.5rem, 7vw, 5.4rem) 0 / 2px 100% no-repeat,
+      linear-gradient(#dfe4e2 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, #dfe4e2 1px, transparent 1px) 0 0 / 28px 28px,
+      #fbf8f0;
+    box-shadow: 5px 5px 0 #f4eedf, 6px 6px 0 #cfc4a8, 10px 10px 0 #f4eedf, 11px 11px 0 #cfc4a8, 0 40px 40px -20px var(--shadow-soft);
+  }
+  .rings { position: absolute; left: -16px; top: 0; }
+  .hole { fill: var(--ink); stroke: #cfc4a8; }
+  .wire { fill: none; stroke: #6f6a60; stroke-width: 3; stroke-linecap: round; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.8rem 3rem; }
+  .titles { flex: 1 1 24rem; min-width: 0; }
+  .meta { margin: 0 0 0.7rem; font-size: var(--s-18); color: var(--pen); }
+  .gap, .draft { margin-left: 1.1rem; }
+  .draft { padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); }
+  h1 { font-size: clamp(3rem, 7.2vw, 5.6rem); line-height: 0.93; overflow-wrap: break-word; text-wrap: balance; }
+  .postit { flex: 0 1 260px; display: grid; gap: 0.35rem; }
+  .postit strong { font-size: var(--s-21); line-height: 1.2; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+  .links a { padding-block: 0.3rem; }
+  .taped { position: relative; margin-top: 3rem; transform: rotate(-1deg); }
+  .taped::before, .taped::after { content: ''; position: absolute; z-index: 1; top: -13px; width: 100px; height: 27px; background: rgb(205 194 160 / 0.85); }
+  .taped::before { left: 8%; rotate: -4deg; }
+  .taped::after { right: 8%; rotate: 5deg; }
+  .notebook .taped :global(.clip) { margin: 0; background: #fff; }
+  .scribble { max-width: 30rem; margin: 2.4rem 0 0; font-size: var(--s-24); line-height: 1.3; color: var(--pen); transform: rotate(-1deg); }
+  @media (max-width: 560px) {
+    .notebook { margin-inline: 0.2rem -0.5rem; padding-block: 40px; }
+    .taped::before, .taped::after { width: 64px; height: 22px; top: -11px; }
+  }
+</style>
