@@ -1,0 +1,333 @@
+---
+// The admin. Not linked from anywhere and kept out of search, but the address is not the lock:
+// nothing here loads or saves without a GitHub key that can write to the repo (see src/admin/github.ts).
+import '../../styles/global.css';
+import Doodle from '../../components/Doodle.astro';
+import BookCover from '../../components/BookCover.astro';
+import NotebookCover from '../../components/NotebookCover.astro';
+import { doodles } from '../../lib/doodles';
+import { templates } from '../../admin/templates';
+
+const names = Object.keys(doodles).filter((n) => !['star', 'arrow'].includes(n));
+const jackets = ['rust', 'moss', 'indigo', 'plum', 'mustard'] as const;
+const swatch = { rust: '#9a452c', moss: '#4d5c39', indigo: '#33455f', plum: '#65394a', mustard: '#d3a63a' };
+const ratings = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1];
+// This page only ever talks to the site itself and to GitHub.
+const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.github.com ws:; object-src 'none'; base-uri 'none'; form-action 'none'";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <title>Vault</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () { var t; try { t = localStorage.getItem('theme'); } catch (e) {} document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; document.documentElement.classList.add('lite'); })();
+    </script>
+  </head>
+  <body>
+    <noscript><p class="wrap">The vault needs JavaScript.</p></noscript>
+
+    <!-- Locked -->
+    <main id="lock" class="screen lock" hidden>
+      <form id="lock-form" class="wrap lock-in">
+        <Doodle name="vault" class="lock-art" />
+        <div>
+          <h1 class="display">Vault</h1>
+          <label for="key">Your GitHub key</label>
+          <input id="key" type="password" autocomplete="current-password" spellcheck="false" required />
+          <label class="check"><input id="remember" type="checkbox" /> Keep it unlocked on this device</label>
+          <p class="error" id="lock-error" role="alert"></p>
+          <button class="btn main" type="submit">Unlock</button>
+          <details>
+            <summary>How do I get a key?</summary>
+            <ol>
+              <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">GitHub's new token page</a>.</li>
+              <li>Name it Vault and pick an expiry date.</li>
+              <li>Under Repository access, choose Only select repositories, then project-portfolio.</li>
+              <li>Under Permissions, set Contents to Read and write.</li>
+              <li>Generate it, copy it and paste it above. Don't share it with anyone.</li>
+            </ol>
+          </details>
+        </div>
+      </form>
+    </main>
+
+    <!-- The desk: everything written so far -->
+    <main id="desk" class="screen wrap" hidden>
+      <header class="bar">
+        <h1 class="display">Vault</h1>
+        <div class="bar-end"><a class="quiet" href="/" target="_blank">Open the site</a><button class="quiet" type="button" id="lock-now">Lock</button></div>
+      </header>
+      <div class="notice" id="unsaved" hidden></div>
+      <div class="desk-top">
+        <button class="btn main big" type="button" id="new">New post</button>
+        <form id="now-form" class="now">
+          <h2 class="hand">Reading now</h2>
+          <input id="now-title" aria-label="Title of the book you're reading" placeholder="Book title" />
+          <input id="now-author" aria-label="Its author" placeholder="Author" />
+          <button class="btn" type="submit">Put it on the shelf</button>
+        </form>
+      </div>
+      <p id="desk-status" class="status" role="status"></p>
+      <div id="lists"></div>
+    </main>
+
+    <!-- Pick a template -->
+    <main id="pick" class="screen wrap" hidden>
+      <header class="bar"><h1 class="display">Pick a template</h1><button class="quiet" type="button" data-home>Back</button></header>
+      {[{ kind: 'review', label: 'Book reviews' }, { kind: 'post', label: 'Build notes' }].map((g) => (
+        <section>
+          <h2 class="hand">{g.label}</h2>
+          <ul class="templates">
+            {templates.filter((t) => t.kind === g.kind).map((t) => (
+              <li>
+                <button type="button" data-template={t.id}>
+                  <span class="tpl-cover">
+                    {t.kind === 'review' ? <BookCover title={t.name} author="" art={t.art} /> : <NotebookCover title={t.name} art={t.art} date="" />}
+                  </span>
+                  <strong>{t.name}</strong>
+                  <span>{t.blurb}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+
+    <!-- The editor -->
+    <main id="edit" class="screen edit" hidden>
+      <header class="edit-bar">
+        <button class="quiet" type="button" data-home>Back</button>
+        <p id="edit-status" class="status" role="status"></p>
+        <div class="tabs" role="group" aria-label="Show"><button type="button" data-pane="write" aria-pressed="true">Write</button><button type="button" data-pane="look" aria-pressed="false">Preview</button></div>
+        <button class="btn" type="button" id="save-draft">Save draft</button>
+        <button class="btn main" type="button" id="publish">Publish</button>
+      </header>
+      <ul id="problems" class="problems" role="alert" hidden></ul>
+      <div class="panes" data-show="write">
+        <form id="fields" class="fields" autocomplete="off">
+          <label>Title<input name="title" class="title-in" /></label>
+          <label>Summary<textarea name="summary" rows="2" placeholder="One or two sentences for the list page"></textarea></label>
+          <div class="pair">
+            <label>Date<input name="date" type="date" /></label>
+            <label>Address<span class="slug"><span>/writing/</span><input name="slug" spellcheck="false" /></span></label>
+          </div>
+
+          <fieldset data-for="review">
+            <legend class="hand">The book</legend>
+            <div class="pair">
+              <label>Book title<input name="book.title" /></label>
+              <label>Author<input name="book.author" /></label>
+            </div>
+            <label>Rating
+              <select name="book.rating"><option value="">No rating</option>{ratings.map((r) => <option value={r}>{r} out of 5</option>)}</select>
+            </label>
+            <div class="file">
+              <span id="cover-label">Cover image</span>
+              <div class="file-row">
+                <button class="btn" type="button" data-pick="cover" aria-describedby="cover-name">Choose image</button>
+                <button class="quiet" type="button" id="cover-clear" hidden>Use a drawn cover</button>
+                <span class="file-name" id="cover-name">None, so one gets drawn.</span>
+              </div>
+            </div>
+            <div class="swatches" role="radiogroup" aria-label="Colour of the spine and drawn cover">
+              <span>Colour</span>
+              <label class="any"><input type="radio" name="book.jacket" value="" checked /><span>Any</span></label>
+              {jackets.map((j) => <label title={j}><input type="radio" name="book.jacket" value={j} aria-label={j} /><span style={`background:${swatch[j]}`}></span></label>)}
+            </div>
+          </fieldset>
+
+          <fieldset data-for="post">
+            <legend class="hand">The project</legend>
+            <label class="check"><input type="checkbox" name="hasProject" /> Show a project card</label>
+            <div id="project-fields">
+              <div class="pair">
+                <label>Name<input name="project.name" /></label>
+                <label>Built with<input name="project.stack" placeholder="Kotlin, SQLite" /></label>
+              </div>
+              <label>One line about it<input name="project.blurb" /></label>
+              <div class="pair">
+                <label>"Try it" link<input name="project.live" type="url" placeholder="https://" /></label>
+                <label>Code link<input name="project.repo" type="url" placeholder="https://github.com/" /></label>
+              </div>
+              <div class="file">
+                <span>Demo clip, GIF or picture</span>
+                <div class="file-row">
+                  <button class="btn" type="button" data-pick="demo" aria-describedby="demo-name">Choose file</button>
+                  <button class="quiet" type="button" id="demo-clear" hidden>Remove</button>
+                  <span class="file-name" id="demo-name">None</span>
+                </div>
+              </div>
+              <div class="pair" id="demo-fields">
+                <label>What it shows<input name="demo.alt" /></label>
+                <label>Caption<input name="demo.caption" /></label>
+              </div>
+            </div>
+          </fieldset>
+
+          <label>Handwritten note<input name="takeaway" placeholder="Optional. One line to remember." /></label>
+          <details class="doodles">
+            <summary>Doodle</summary>
+            <div role="radiogroup" aria-label="Doodle">
+              {names.map((n) => <label title={n}><input type="radio" name="art" value={n} aria-label={n} /><Doodle name={n} still /></label>)}
+            </div>
+          </details>
+
+          <div class="writer">
+            <div class="tools" role="toolbar" aria-label="Formatting">
+              <button type="button" data-do="heading">Heading</button>
+              <button type="button" data-do="bold"><b>Bold</b></button>
+              <button type="button" data-do="italic"><i>Italic</i></button>
+              <button type="button" data-do="link">Link</button>
+              <button type="button" data-do="list">List</button>
+              <button type="button" data-do="quote">Quote</button>
+              <button type="button" data-do="code">Code</button>
+              <button type="button" data-pick="media">Clip or picture</button>
+            </div>
+            <label class="sr-only" for="body">Your text</label>
+            <textarea id="body" name="body" spellcheck="true"></textarea>
+          </div>
+          <button class="quiet danger" type="button" id="delete" hidden>Delete this post</button>
+        </form>
+        <section class="look" aria-label="Preview">
+          <div class="look-bar" role="group" aria-label="Preview size"><button type="button" data-size="1280" aria-pressed="true">Desktop</button><button type="button" data-size="390" aria-pressed="false">Phone</button></div>
+          <div class="stage"><iframe id="frame" title="Preview" src="/secret-vault-only-i-know/preview/"></iframe></div>
+        </section>
+      </div>
+      <input id="file" type="file" hidden />
+    </main>
+
+    <dialog id="ask"><p id="ask-text"></p><form method="dialog"><button class="btn" value="no">Keep it</button><button class="btn danger" value="yes" id="ask-yes">Delete</button></form></dialog>
+
+    <script>
+      import '../../admin/app.ts';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  [hidden] { display: none !important; }
+  body::after { display: none; }
+  .screen { padding-block: 2rem 5rem; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+  .bar h1 { font-size: clamp(3rem, 7vw, 4.6rem); }
+  .bar-end { display: flex; gap: 1.2rem; }
+  .btn { min-height: 44px; padding: 0.3rem 1.1rem; border: 1.5px solid var(--paper); border-radius: 22px 20px 24px 19px; background: transparent; color: var(--paper); font: inherit; font-size: var(--s-16); cursor: pointer; }
+  .btn:hover { background: rgb(var(--chalk-rgb) / 0.1); }
+  .btn.main { background: var(--postit); border-color: var(--postit-ink); color: var(--postit-ink); }
+  .btn.main:hover { filter: brightness(1.06); }
+  .btn.big { font-size: var(--s-21); padding-inline: 1.8rem; min-height: 56px; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .quiet { min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.2rem; border: 0; background: none; color: var(--paper-dim); font: inherit; font-size: var(--s-16); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .danger { color: #a3301c !important; border-color: currentColor !important; }
+  [data-theme='dark'] .danger { color: #ec9a86 !important; }
+  .screen input:not([type='checkbox'], [type='radio']), .screen textarea, .screen select {
+    width: 100%; min-height: 44px; padding: 0.55rem 0.7rem; border: 1px solid rgb(var(--chalk-rgb) / 0.45); border-radius: 5px; background: var(--card); color: var(--card-ink); color-scheme: light; font: inherit; font-size: 1rem; line-height: 1.5;
+  }
+  .screen ::placeholder { color: rgb(var(--card-ink-rgb) / 0.62); opacity: 1; }
+  .check { display: flex !important; align-items: center; gap: 0.6rem; min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .error { color: #a3301c; margin: 0; }
+  [data-theme='dark'] .error { color: #ec9a86; }
+  .error:empty, .status:empty { display: none; }
+  .status { margin: 0; font-size: var(--s-16); color: var(--paper-dim); }
+
+  .lock { min-height: 100svh; display: grid; align-items: center; }
+  .lock-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2rem 5rem; }
+  .lock-in > div { flex: 0 1 25rem; display: grid; gap: 0.6rem; }
+  .lock-art { width: min(260px, 50vw); }
+  .lock h1 { font-size: 6rem; margin-bottom: 0.6rem; }
+  .lock .btn { justify-self: start; }
+  .lock details { margin-top: 0.8rem; font-size: var(--s-16); }
+  .lock summary { min-height: 32px; cursor: pointer; color: var(--paper-dim); }
+  .lock ol { padding-left: 1.2rem; }
+
+  .notice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; }
+  .notice-row p { flex: 1 1 14rem; }
+  .notice { margin-bottom: 2rem; padding: 0.9rem 1.2rem; background: var(--postit); color: var(--postit-ink); }
+  .notice p { margin: 0; }
+  .notice .btn, .notice .quiet { color: inherit; border-color: currentColor; }
+  .desk-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.6rem 3rem; margin-bottom: 2.4rem; }
+  .now { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem 0.7rem; flex: 0 1 40rem; }
+  .now h2 { grid-column: 1 / -1; font-size: var(--s-21); }
+  #lists h2 { margin: 2.2rem 0 0.4rem; font-size: var(--s-24); font-family: var(--hand); }
+  #lists ul { list-style: none; margin: 0; padding: 0; }
+  #lists li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.4rem; padding: 0.6rem 0; border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  #lists li > button { flex: 1 1 16rem; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  #lists li > button:hover { text-decoration: underline; }
+  #lists .when { color: var(--paper-dim); font-size: var(--s-16); }
+  #lists .tag { padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); font-family: var(--hand); font-size: var(--s-16); }
+
+  #pick section { margin-bottom: 3rem; }
+  #pick section h2 { font-size: var(--s-24); margin-bottom: 1.2rem; }
+  .templates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2.2rem 2rem; }
+  .templates button { display: grid; gap: 0.3rem; justify-items: start; align-content: start; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--s-16); line-height: 1.45; text-align: left; cursor: pointer; }
+  .templates strong { font-size: var(--s-18); margin-top: 0.9rem; }
+  .tpl-cover { display: block; width: 150px; transition: transform 300ms var(--ease); }
+  .templates button:hover .tpl-cover { transform: translateY(-6px) rotate(-2deg); }
+
+  .edit { padding: 0; height: 100dvh; display: flex; flex-direction: column; }
+  .edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; padding: 0.6rem clamp(0.8rem, 2vw, 1.6rem); border-bottom: 1px solid rgb(var(--chalk-rgb) / 0.25); }
+  .edit-bar .status { flex: 1 1 8rem; }
+  .problems { margin: 0; padding: 0.8rem 1.6rem 0.8rem 2.8rem; background: var(--postit); color: var(--postit-ink); font-size: var(--s-16); }
+  .panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .fields { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem clamp(0.9rem, 2vw, 1.8rem) 3rem; }
+  .fields > * { flex: none; }
+  .fields label, .file > span:first-child, .swatches > span { font-size: var(--s-16); }
+  .fields label:not(.check, .sr-only, .swatches label, .doodles label) { display: grid; gap: 0.25rem; align-content: start; }
+  .title-in { font-size: var(--s-24) !important; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.8rem; }
+  .slug { display: flex; align-items: center; gap: 0.2rem; }
+  .slug span { color: var(--paper-dim); }
+  fieldset { min-width: 0; margin: 0; padding: 0.4rem 1rem 1.1rem; border: 1px dashed rgb(var(--chalk-rgb) / 0.45); border-radius: 8px; display: grid; gap: 0.8rem; }
+  legend { padding: 0 0.4rem; font-size: var(--s-21); }
+  #project-fields { display: grid; gap: 0.8rem; }
+  .file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+  .file-name { font-size: var(--s-16); color: var(--paper-dim); overflow-wrap: anywhere; }
+  .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .swatches label { position: relative; cursor: pointer; }
+  .swatches input, .doodles input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .swatches label span { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 6px; font-size: var(--s-16); }
+  .swatches .any span { padding: 0 0.6rem; border: 1px solid rgb(var(--chalk-rgb) / 0.45); }
+  .swatches input:checked + span, .doodles input:checked + .doodle { outline: 2.5px solid var(--paper); outline-offset: 2px; }
+  .swatches input:focus-visible + span, .doodles input:focus-visible + .doodle { outline: 2.5px dashed var(--accent); outline-offset: 3px; }
+  .doodles summary { min-height: 32px; cursor: pointer; font-size: var(--s-16); }
+  .doodles > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.6rem; padding: 0.6rem 0.3rem; }
+  .doodles label { position: relative; }
+  .doodles .doodle { width: 100%; height: 60px; padding: 8px; border-radius: 6px; }
+  .writer { display: flex; flex-direction: column; }
+  .tools { position: sticky; top: -1.4rem; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0.2rem 0; background: var(--ink); }
+  .tools button { min-height: 44px; padding: 0 0.1rem; border: 0; background: none; color: var(--paper); font: inherit; font-size: var(--s-16); cursor: pointer; }
+  .tools button:hover { text-decoration: underline; }
+  #body { min-height: 32rem; field-sizing: content; padding: 1rem 1.1rem; font-size: 1.0625rem; line-height: 1.65; resize: vertical; }
+  #delete { align-self: flex-start; }
+
+  .look { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid rgb(var(--chalk-rgb) / 0.25); background: var(--ink-2); }
+  .look-bar { display: flex; justify-content: center; }
+  .look-bar button, .tabs button { min-height: 44px; padding: 0 0.8rem; border: 0; background: none; color: var(--paper-dim); font: inherit; font-size: var(--s-16); cursor: pointer; }
+  .look-bar button[aria-pressed='true'], .tabs button[aria-pressed='true'] { color: var(--paper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--ink); }
+  .tabs { display: none; }
+  @media (max-width: 900px) {
+    .tabs { display: flex; }
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    .panes[data-show='write'] .look, .panes[data-show='look'] .fields { display: none; }
+    .look { border-left: 0; }
+    .now { grid-template-columns: 1fr; flex: 1 1 100%; }
+    .edit-bar .status { order: 9; flex: 1 0 100%; }
+    .edit-bar .tabs { margin-left: auto; }
+    .edit-bar .btn { flex: 1 1 40%; }
+  }
+
+  dialog { max-width: 26rem; padding: 1.6rem; border: 1.5px solid var(--paper); border-radius: 10px; background: var(--ink); color: var(--paper); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+  dialog p { margin: 0 0 1.2rem; }
+  dialog form { display: flex; gap: 0.8rem; }
+</style>

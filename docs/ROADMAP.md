@@ -22,7 +22,8 @@ Why: he wants to post book reviews and posts. The section exists but is empty, a
 | First posts | waiting on Darpan | He writes 2 or 3 (a book review and a general post). An agent formats them from `src/content/writing/_template.md` (review) or `_template-post.md` (post) and lists any copy edits for approval. The home Reading pile appears on its own. |
 | Book review layout | done (2026-12-28) | Reviews show the book title, author and a star rating from the frontmatter, with his own cover image or a drawn cover when there isn't one. Works in both themes and on phones. |
 | Bookshelf, project card, clips and code blocks | done (2026-12-28) | The shelf fills from reviews. Posts can carry a project card, looping clips or GIFs, and code with a copy button. |
-| Pick a blog post design | waiting on Darpan | He picks from the three on the "Blog post designs" canvas (Lab notebook, Screening, Workbench). Then restyle the post page and the post thumbnails to match. |
+| Build notes page | done (2026-12-28) | `/build-notes/` lists project posts as notebooks. Built from design A, which was the agent's pick. Darpan still has to confirm it. |
+| Admin | done (2026-12-28) | `/secret-vault-only-i-know/`: templates, covers, clips, live preview, drafts, publish, delete. He needs to make a GitHub key to use it. |
 | RSS feed | done (2026-12-28) | `/rss.xml` via `@astrojs/rss`, linked in `<head>`. Needed later for the newsletter. |
 | Remove the "Reviews coming soon" lines | todo | Once the first review is up, update the hero reel caption and the home line that say reviews are coming. |
 

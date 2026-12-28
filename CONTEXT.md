@@ -72,6 +72,9 @@ Live and working:
 - Play: the game, 6 levels plus a sequel teaser, keyboard, mouse and touch controls, an always-visible controls strip under the game.
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 
+- Admin: `/secret-vault-only-i-know/`, for writing and editing posts. Unlocked with a GitHub key only he holds. Not linked anywhere, `noindex`, not in the sitemap.
+- Build notes: `/build-notes/`, project posts in a lab notebook. Joins the Writing menu once a post is published.
+
 Known open items (details in ROADMAP):
 - The Writing section is built (review and post layouts, filters, RSS) but has no posts yet. Likes, comments and a newsletter wait on his Phase 2 decisions.
 - The only photo is 400×400. Swap in a higher-resolution original when he sends one.

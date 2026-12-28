@@ -48,7 +48,9 @@ src/
 | `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
 | `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
 | `/play/` | `pages/play.astro` | The game: canvas, HUD, start screen, chapter cards, controls strip. |
-| `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list has filters (shown once there is both a review and a post). A review page shows a drawn cover, stars and a sticky note; a post shows a doodle instead. |
+| `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list shows reviews only; project posts are on Build notes. |
+| `/build-notes/` | `pages/build-notes.astro` | Project posts as notebooks, newest one large. |
+| `/secret-vault-only-i-know/` | `pages/secret-vault-only-i-know/` | The admin and its preview frame (see "The admin"). |
 | `/rss.xml` | `pages/rss.xml.ts` | RSS feed of published posts, linked in every `<head>`. |
 | 404 | `pages/404.astro` | Not found page. |
 
@@ -62,12 +64,13 @@ src/
 | `PlayRing.astro` | home | Circular text ring linking to `/play`. `compact` makes it smaller. |
 | `Stubs.astro` | home, work | Ticket stubs from `recognition`. |
 | `Toolkit.astro` | How I build | Sticky notes from `toolkit`. |
-| `Doodle.astro` | everywhere | Inline SVG drawings by name (`stupa`, `laptop`, `vault`, `peaks`, `arrow`, `kanban`, ...). Add new ones here. |
+| `Doodle.astro` | everywhere | Inline SVG drawings by name (`stupa`, `laptop`, `vault`, `peaks`, `arrow`, `kanban`, ...). The art is in `src/lib/doodles.ts`; add new ones there. |
 | `Sky.astro` | sections with doodles | Places doodles and stars absolutely inside a section. Marks the section with `data-sky` so the cursor lines connect its doodles. |
 | `Flags.astro` | hero | Prayer flags. |
 | `BookCover.astro` | writing | The book on a review. Shows `book.cover` (an image he adds beside the post), else a drawn jacket from the title, author, `art` doodle and `jacket` colour. |
-| `ProjectCard.astro` | writing | The project a post is about: demo clip, stack, links. From `project` in the frontmatter. |
-| `Shelf.astro` | writing | Bookshelf beside the title. One spine per review (newest 7, 4 on phones), linking to it. `readingNow` in `site.ts` adds the book lying flat and the line under the shelf. Colours come from `src/lib/jacket.ts`. |
+| `Article.astro` | writing, admin preview | A whole post or review, minus the text (slot). |
+| `Notebook.astro`, `NotebookCover.astro` | build notes | The open notebook a post sits in, and the closed one on the list. |
+| `Shelf.astro` | writing | Bookshelf beside the title. One spine per review (newest 7, 4 on phones), linking to it. `src/data/reading-now.json` adds the book lying flat and the line under the shelf. Colours come from `src/lib/jacket.ts`. |
 | `Stars.astro` | writing | Rating out of 5, halves allowed. |
 
 ## Content: where to edit what
@@ -80,7 +83,19 @@ src/
 
 ### Clips and code in posts
 
-`src/lib/post-media.mjs` is wired up in `astro.config.mjs`. An image on its own line whose path starts with `/media/` becomes a framed figure, and an `.mp4` or `.webm` becomes a muted loop that plays only on screen (never by itself with reduced motion). The files live in `public/media/`. Keep clips under about 2MB. A code fence takes a file name: ```` ```ts title="shelf.ts" ````. The text sits on `.leaf` in `[slug].astro`, a book page (running header, drop cap, indented paragraphs) that stays paper in both themes, so code uses one light palette.
+`src/lib/post-media.mjs` is wired up in `astro.config.mjs`. An image on its own line whose path starts with `/media/` becomes a framed figure, and an `.mp4` or `.webm` becomes a muted loop that plays only on screen (never by itself with reduced motion). The files live in `public/media/`. Keep clips under about 2MB. A code fence takes a file name: ```` ```ts title="shelf.ts" ````. Review text sits on `.leaf` in `Article.astro`, a book page (running header, drop cap, indented paragraphs) that stays paper in both themes, so code uses one light palette.
+
+## The admin
+
+`/secret-vault-only-i-know/` has no server. The page (code in `src/admin/`) talks to GitHub's API from the browser and commits to `website`, which deploys as usual.
+
+- **The lock is the GitHub key**, not the address. The repo is public, so the address is too. Never add a shared password or put a token in the repo.
+- `github.ts` makes one commit per save (post plus files) and refuses to overwrite a post that changed since it was opened.
+- `post-file.ts` reads and writes the Markdown file and checks it. **Keep `problems()` in step with `content.config.ts`**, or a save could stop the site from building.
+- `templates.ts` holds the starting points. `[[Brackets]]` are prompts, and a post can't be published while any are left.
+- `preview.ts` runs inside the frame and fills the real `Article` component. If you change that component's markup, check the preview. Code isn't coloured there, only on the site.
+- Photos are shrunk in the browser, which also strips location data. GIFs and videos go up as they are, 20MB at most.
+- The page's security policy allows connections to the site and `api.github.com` only.
 
 ## Styling and theme
 

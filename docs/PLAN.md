@@ -54,7 +54,9 @@ Order, top to bottom:
 ### Writing
 - He plans to **read books and post book reviews** and general posts.
 - He wants to **add his own cover image** to a review, shown on the same drawn book (2026-12-28).
-- What he writes sits on a **book page**, set in book type (2026-12-28).
+- **Build notes** is the project blog: its own page of notebooks, each post written in an open spiral notebook (design A).
+- He wants an **admin at `/secret-vault-only-i-know`** to manage posts, with templates to start from (2026-12-28).
+- What he writes in a review sits on a **book page**, set in book type (2026-12-28).
 - Posts should have room for **code, projects, GIFs and small videos** of his apps (2026-12-28).
 - He wants **likes and comments** from visitors, and a **newsletter**. Not built yet (see ROADMAP).
 

@@ -1,0 +1,4 @@
+/secret-vault-only-i-know/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: no-referrer

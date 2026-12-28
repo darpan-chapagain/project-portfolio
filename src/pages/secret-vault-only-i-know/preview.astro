@@ -1,0 +1,24 @@
+---
+// The page inside the editor's preview frame. It holds one empty review and one empty note, both the real
+// components, and fills whichever one the editor sends over.
+import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
+import type { Post } from '../../lib/writing';
+
+const base = { title: 'Title', date: new Date(0), summary: '', takeaway: 'Note', draft: true, art: 'book' };
+const review = { id: 'r', body: '', data: { ...base, kind: 'review', book: { title: 'Book', author: 'Author', rating: 5 } } } as unknown as Post;
+const note = { id: 'n', body: '', data: { ...base, kind: 'post', project: { name: 'Name', blurb: 'Blurb', stack: ['Stack'], live: 'https://example.com', repo: 'https://example.com', demo: { src: '/media/none.png', alt: '' } } } } as unknown as Post;
+---
+<Base title="Preview" hidden>
+  <div id="review" hidden><Article post={review} preview /></div>
+  <div id="note" hidden><Article post={note} preview /></div>
+</Base>
+
+<script>
+  import '../../admin/preview.ts';
+</script>
+
+<style is:global>
+  [hidden] { display: none !important; }
+  .prompt { padding: 0 0.2em; background: rgb(236 217 111 / 0.7); color: #2b2614; font-style: italic; }
+</style>
