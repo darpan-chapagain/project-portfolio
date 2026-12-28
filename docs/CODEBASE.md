@@ -48,7 +48,8 @@ src/
 | `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
 | `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
 | `/play/` | `pages/play.astro` | The game: canvas, HUD, start screen, chapter cards, controls strip. |
-| `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. |
+| `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list has filters (shown once there is both a review and a post). A review page shows a drawn cover, stars and a sticky note; a post shows a doodle instead. |
+| `/rss.xml` | `pages/rss.xml.ts` | RSS feed of published posts, linked in every `<head>`. |
 | 404 | `pages/404.astro` | Not found page. |
 
 ## Components
@@ -64,13 +65,15 @@ src/
 | `Doodle.astro` | everywhere | Inline SVG drawings by name (`stupa`, `laptop`, `vault`, `peaks`, `arrow`, `kanban`, ...). Add new ones here. |
 | `Sky.astro` | sections with doodles | Places doodles and stars absolutely inside a section. Marks the section with `data-sky` so the cursor lines connect its doodles. |
 | `Flags.astro` | hero | Prayer flags. |
+| `BookCover.astro` | writing | A drawn jacket from the book title, author, `art` doodle and `jacket` colour. Never use the real cover (copyright). |
+| `Stars.astro` | writing | Rating out of 5, halves allowed. |
 
 ## Content: where to edit what
 
 - **Name, links, roles, education, certifications, toolkit, board, hero frames, journey levels:** `src/data/site.ts`. Each export has a comment saying where it shows up.
 - **Projects:** edit the write-up in `README.md`, then run `npm run content`. That script deletes and regenerates every file in `src/content/projects/`, so never hand-edit those files. (Checked 2026-12-19: regenerating gives identical files, so README and site are in sync.) Facts the README doesn't hold (`company`, `client`, `art`, `group`, `featured`, `apps`, and the short names on the contact sheet) live in lookup tables at the top of `scripts/readme-to-projects.mjs`. Edit them there, then rerun the script.
 - **Home page picks:** `selectedWork` (3 project ids plus a lead line each) in `site.ts`.
-- **Blog posts and reviews:** copy `src/content/writing/_template.md` to a new file. `draft: true` hides it. Files starting with `_` are ignored.
+- **Blog posts and reviews:** copy `src/content/writing/_template.md` (review) or `_template-post.md` (post) to a new file. `draft: true` shows it in `npm run dev` with a Draft tag and keeps it out of the build. Always load posts through `getPosts()` in `src/lib/writing.ts`, which handles drafts and order. Files starting with `_` are ignored.
 - **Game words:** `src/data/game.ts` (see below).
 
 ## Styling and theme

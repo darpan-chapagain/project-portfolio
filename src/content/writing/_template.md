@@ -1,18 +1,22 @@
 ---
-# Copy this file, rename it (e.g. atomic-habits.md, no leading underscore) and fill it in.
+# Book review. Copy this file, rename it (e.g. atomic-habits.md, no leading underscore) and fill it in.
+# For a general post, copy _template-post.md instead.
 title: "What a book taught me about shipping"
 date: 2026-12-01
-kind: review            # review or post
+kind: review
 summary: "One or two sentences shown on the writing page."
-book:                   # delete this block for regular posts
+takeaway: "One line for the sticky note. Delete this line to skip it."
+art: compass            # doodle on the drawn cover: book, compass, key, lamp, tea, coins, peaks, plane... (all in Doodle.astro)
+book:
   title: "Book title"
   author: "Author name"
-  rating: 4             # 1 to 5, optional
-draft: true             # set to false to publish
+  rating: 4             # 1 to 5, halves work (3.5), optional
+  jacket: indigo        # rust, moss, indigo, plum or mustard. Delete to let the title pick.
+draft: true             # drafts show in `npm run dev` only. Set to false to publish.
 ---
 
-Write the post here in Markdown.
+Write the review here in Markdown.
 
 ## Use headings like this
 
-Paragraphs, **bold**, *italics*, [links](https://example.com) and lists all work.
+Paragraphs, **bold**, *italics*, [links](https://example.com), lists and quotes all work.

@@ -1,13 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Doodle from '../../components/Doodle.astro';
+import BookCover from '../../components/BookCover.astro';
+import Stars from '../../components/Stars.astro';
 import { person } from '../../data/site';
+import { getPosts, fmtDate, minutes } from '../../lib/writing';
 
-const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const posts = await getPosts();
+const count = (k: string) => posts.filter((p) => p.data.kind === k).length;
+const chips = [
+  { id: 'all', label: 'All', n: posts.length },
+  { id: 'review', label: 'Book reviews', n: count('review') },
+  { id: 'post', label: 'Posts', n: count('post') },
+];
+// Filters only earn their place once there is something to filter.
+const showChips = count('review') > 0 && count('post') > 0;
 ---
 <Base title="Writing" description="Book reviews and notes on building software.">
   <section class="wrap page">
@@ -23,30 +30,88 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'nu
         </div>
       </div>
     ) : (
-      <ul class="list">
-        {posts.map((p) => (
-          <li>
-            <p class="meta">{fmt(p.data.date)}{p.data.kind === 'review' && p.data.book && `. Review of ${p.data.book.title} by ${p.data.book.author}`}</p>
-            <a class="display" href={`/writing/${p.id}/`}>{p.data.title}</a>
-            <p>{p.data.summary}</p>
-          </li>
-        ))}
-      </ul>
+      <>
+        {showChips && (
+          <div class="filters" role="group" aria-label="Filter writing">
+            {chips.map((c, i) => (
+              <button type="button" class="chip" data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {c.label} <span class="n">{c.n}</span>
+                <svg class="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C18 1 30 9 46 5 S78 2 98 6" pathLength="1" /></svg>
+              </button>
+            ))}
+          </div>
+        )}
+        <ul class="list">
+          {posts.map((p, i) => (
+            <li data-kind={p.data.kind} style={`--r:${[-2.5, 1.8, -1.2, 2.4][i % 4]}deg`}>
+              <div class="thumb">
+                {p.data.book ? (
+                  <BookCover {...p.data.book} art={p.data.art} />
+                ) : (
+                  <div class="paper-shadow"><div class="torn note"><Doodle name={p.data.art ?? 'laptop'} still /></div></div>
+                )}
+              </div>
+              <div class="words">
+                <p class="meta">{fmtDate(p.data.date)}<span class="gap">{minutes(p)} min read</span>{p.data.draft && <span class="draft hand">Draft</span>}</p>
+                <h2><a class="display" href={`/writing/${p.id}/`}>{p.data.title}</a></h2>
+                {p.data.book && (
+                  <p class="byline"><span><cite>{p.data.book.title}</cite> by {p.data.book.author}</span>{p.data.book.rating && <Stars rating={p.data.book.rating} />}</p>
+                )}
+                <p class="summary">{p.data.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
     )}
   </section>
 </Base>
 
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-kind]'));
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const kind = chip.dataset.filter;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    items.forEach((el) => { el.hidden = kind !== 'all' && el.dataset.kind !== kind; });
+  }));
+</script>
+
 <style>
   .page { padding-top: clamp(8rem, 14vw, 10rem); padding-bottom: 6rem; min-height: 70svh; }
   h1 { font-size: clamp(4.5rem, 12vw, 9rem); }
-  .intro { color: var(--chalk); margin: 1rem 0 3rem; }
+  .intro { color: var(--chalk); margin: 1rem 0 2.5rem; }
   .empty { display: flex; gap: 1.6rem; align-items: center; color: var(--chalk); }
   .empty :global(.empty-art) { width: 120px; flex: none; }
   .empty p { margin: 0 0 0.4rem; }
-  .list { list-style: none; margin: 0; padding: 0; max-width: 760px; }
-  .list li { padding-block: 1.6rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.18); }
-  .list .display { font-size: clamp(2.2rem, 5vw, 3.2rem); text-decoration: none; }
-  .list .display:hover { text-decoration: underline; }
-  .meta { margin: 0 0 0.3rem; color: var(--paper-dim); font-size: var(--s-16); }
-  .list p:last-child { margin: 0.4rem 0 0; color: var(--chalk); }
+
+  /* Same chips as the Work page. They need JavaScript, so they hide without it. */
+  .filters { display: none; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-bottom: 1.2rem; }
+  :global(.js) .filters { display: flex; }
+  .chip { position: relative; padding: 0.3rem 0 0.7rem; border: 0; background: none; font: inherit; font-size: var(--s-16); color: var(--paper-dim); cursor: pointer; transition: color 250ms ease; }
+  .chip .n { font-family: var(--hand); font-size: 0.95em; margin-left: 0.15rem; opacity: 0.8; }
+  .chip:hover, .chip[aria-pressed='true'] { color: var(--paper); }
+  .squiggle { position: absolute; left: 0; bottom: 0.15rem; width: 100%; height: 8px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 450ms var(--ease); }
+  .squiggle path { vector-effect: none; }
+  .chip[aria-pressed='true'] .squiggle { stroke-dashoffset: 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: clamp(1.4rem, 5vw, 4rem); align-items: center; padding-block: 2.4rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  .list li[hidden] { display: none; }
+  .thumb { transform: rotate(var(--r)); transition: transform 400ms var(--ease); }
+  li:hover .thumb { transform: rotate(0deg) translateY(-6px); }
+  .note { display: grid; place-items: center; aspect-ratio: 1; padding: 1.6rem; }
+  h2 { max-width: 22ch; font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 0.95; }
+  h2 a { text-decoration: none; line-height: inherit; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  li:hover h2 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.1em; }
+  .meta, .byline { margin: 0 0 0.6rem; color: var(--paper-dim); font-size: var(--s-16); }
+  .gap { margin-left: 1.1rem; }
+  .draft { margin-left: 1.1rem; padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); }
+  .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; margin: 0.6rem 0 0; }
+  .summary { margin: 0.6rem 0 0; max-width: 58ch; color: var(--chalk); }
+  @media (max-width: 560px) {
+    .list li { grid-template-columns: 84px minmax(0, 1fr); gap: 1.2rem; align-items: start; padding-block: 1.8rem; }
+    .note { padding: 0.9rem; }
+  }
 </style>

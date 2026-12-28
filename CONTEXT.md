@@ -1,6 +1,6 @@
 # Context: darpan-chapagain.com.np
 
-Read this first. It's everything an AI assistant (or a person) needs to pick up work on this site without the old chat history. Last updated 2026-12-19.
+Read this first. It's everything an AI assistant (or a person) needs to pick up work on this site without the old chat history. Last updated 2026-12-28.
 
 Then read, in this order:
 
@@ -11,7 +11,7 @@ Then read, in this order:
 
 ## The site in one paragraph
 
-Personal portfolio for **Darpan Chapagain**, a technical product manager (4 years in fintech and SaaS, Nepal) now doing an M.S. in Computer Science at Wright State University in Fairborn, Ohio. He wants product management roles, ideally in fintech. The site is a sketchbook-style portfolio: paper and ink colours, hand-drawn SVG doodles, torn paper, sticky notes, ticket stubs. It has a home page that works as a short trailer, a resume-style Work page, a How I build page, a professional Journey storyboard, a Writing section (empty for now) and a small pixel game at `/play` that tells his story level by level.
+Personal portfolio for **Darpan Chapagain**, a technical product manager (4 years in fintech and SaaS, Nepal) now doing an M.S. in Computer Science at Wright State University in Fairborn, Ohio. He wants product management roles, ideally in fintech. The site is a sketchbook-style portfolio: paper and ink colours, hand-drawn SVG doodles, torn paper, sticky notes, ticket stubs. It has a home page that works as a short trailer, a resume-style Work page, a How I build page, a professional Journey storyboard, a Writing section (built, no posts yet) and a small pixel game at `/play` that tells his story level by level.
 
 ## Where things live
 
@@ -73,7 +73,7 @@ Live and working:
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 
 Known open items (details in ROADMAP):
-- No blog posts yet. He wants book reviews and posts, with likes and comments, and a newsletter.
+- The Writing section is built (review and post layouts, filters, RSS) but has no posts yet. Likes, comments and a newsletter wait on his Phase 2 decisions.
 - The only photo is 400×400. Swap in a higher-resolution original when he sends one.
 - His master resume in Google Drive ("00_Master_Resume.md") still has the old certifications list. It needs the Google Docs connector to edit.
 - Coursera verify links were taken from his own resume and haven't been opened by an agent (Coursera blocks automated readers).

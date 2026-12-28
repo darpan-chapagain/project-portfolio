@@ -1,42 +1,93 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BookCover from '../../components/BookCover.astro';
+import Doodle from '../../components/Doodle.astro';
+import Stars from '../../components/Stars.astro';
+import { getPosts, fmtDate, minutes } from '../../lib/writing';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
-  return posts.map((p) => ({ params: { slug: p.id }, props: { p } }));
+  const posts = await getPosts();
+  return posts.map((p, i) => ({ params: { slug: p.id }, props: { p, newer: posts[i - 1], older: posts[i + 1] } }));
 }
 
-const { p } = Astro.props;
+const { p, newer, older } = Astro.props;
 const { Content } = await render(p);
-const date = p.data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const { title, summary, date, book, takeaway, art, draft } = p.data;
 ---
-<Base title={p.data.title} description={p.data.summary}>
-  <article class="wrap post">
+<Base title={title} description={summary} article>
+  <article class:list={['wrap post', { review: book }]}>
     <a class="back" href="/writing/">All writing</a>
-    <header>
-      <p class="meta">{date}</p>
-      <h1 class="display">{p.data.title}</h1>
-      {p.data.book && (
-        <p class="book hand">
-          {p.data.book.title} by {p.data.book.author}
-          {p.data.book.rating && <span aria-label={`Rated ${p.data.book.rating} out of 5`}>{' '}{'★'.repeat(p.data.book.rating)}{'☆'.repeat(5 - p.data.book.rating)}</span>}
-        </p>
-      )}
-    </header>
-    <div class="prose"><Content /></div>
+    <div class="sheet">
+      <div class="side">
+        {book ? <div class="cover"><BookCover {...book} art={art} /></div> : <Doodle name={art ?? 'laptop'} class="post-art" />}
+      </div>
+      <header>
+        <p class="meta">{fmtDate(date)}<span class="gap">{minutes(p)} min read</span>{draft && <span class="draft hand">Draft</span>}</p>
+        <h1 class="display">{title}</h1>
+        {book && (
+          <div class="facts">
+            <p><cite>{book.title}</cite> by {book.author}</p>
+            {book.rating && <p class="score"><Stars rating={book.rating} /> <span class="hand" aria-hidden="true">{book.rating} out of 5</span></p>}
+          </div>
+        )}
+      </header>
+      {takeaway && <aside class="take"><p class="postit hand" style="--r:-2.5deg">{takeaway}</p></aside>}
+      <div class="prose"><Content /></div>
+    </div>
+    {(older || newer) && (
+      <nav class="more" aria-label="More writing">
+        {older && <a href={`/writing/${older.id}/`}><span class="hand">Older</span><span class="display">{older.data.title}</span></a>}
+        {newer && <a class="newer" href={`/writing/${newer.id}/`}><span class="hand">Newer</span><span class="display">{newer.data.title}</span></a>}
+      </nav>
+    )}
   </article>
 </Base>
 
 <style>
-  .post { padding-top: clamp(7.5rem, 12vw, 9rem); padding-bottom: 6rem; max-width: 780px; }
+  .post { padding-top: clamp(7.5rem, 12vw, 9rem); padding-bottom: 6rem; }
   .back { font-size: var(--s-16); color: var(--paper-dim); }
-  header { margin: 2rem 0 2.5rem; }
-  .meta { margin: 0 0 0.5rem; color: var(--paper-dim); font-size: var(--s-16); }
-  h1 { font-size: clamp(3rem, 8vw, 5.5rem); }
-  .book { font-size: var(--s-24); color: var(--accent); margin: 1rem 0 0; }
-  .prose { max-width: var(--measure); font-size: var(--s-18); line-height: 1.7; }
-  .prose :global(h2) { font-family: var(--display); text-transform: uppercase; font-size: var(--s-36); margin: 2.4rem 0 0.8rem; }
+  /* Cover and sticky note on the left, words on the right. */
+  .sheet { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2.5rem clamp(2.5rem, 7vw, 6rem); margin-top: 2.2rem; }
+  .side { grid-area: 1 / 1; }
+  header { grid-area: 1 / 2; align-self: end; }
+  .take { grid-area: 2 / 1; }
+  .prose { grid-area: 2 / 2; }
+  .cover { transform: rotate(-2.5deg); }
+  .side :global(.post-art) { width: min(200px, 100%); margin-top: 1.5rem; }
+  .meta { margin: 0 0 0.8rem; color: var(--paper-dim); font-size: var(--s-16); }
+  .gap { margin-left: 1.1rem; }
+  .draft { margin-left: 1.1rem; padding: 0.05rem 0.6rem; background: var(--postit); color: var(--postit-ink); }
+  h1 { font-size: clamp(3rem, 7.5vw, 5.6rem); line-height: 0.93; max-width: 16ch; overflow-wrap: break-word; }
+  .facts { margin-top: 1.3rem; }
+  .facts p { margin: 0; }
+  .score { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.5rem !important; color: var(--paper-dim); }
+  .score :global(.stars) { font-size: 1.7rem; }
+  .take .postit { margin: 0; max-width: 250px; }
+
+  .prose { max-width: var(--measure); font-size: var(--s-18); line-height: 1.7; overflow-wrap: break-word; }
+  .prose :global(> :first-child) { margin-top: 0; }
+  .prose :global(h2) { font-family: var(--display); text-transform: uppercase; font-size: var(--s-36); line-height: 1; margin: 2.6rem 0 0.8rem; }
+  .prose :global(h3) { font-size: var(--s-21); font-weight: 650; margin: 2rem 0 0.5rem; }
   .prose :global(p), .prose :global(li) { color: var(--chalk); }
-  .prose :global(blockquote) { margin: 1.5rem 0; padding-left: 1.2rem; border-left: 2px solid var(--accent); font-style: italic; }
+  .prose :global(li) { margin-bottom: 0.4rem; }
+  .prose :global(blockquote) { margin: 1.8rem 0; padding-left: 1.2rem; border-left: 2px solid var(--accent); font-style: italic; }
+  .prose :global(img) { height: auto; }
+  .prose :global(hr) { width: 5rem; margin: 2.5rem 0; border: 0; border-top: 1px dashed var(--chalk-2); }
+  .prose :global(pre) { overflow-x: auto; padding: 1rem 1.2rem; font-size: var(--s-14); line-height: 1.55; }
+
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4.5rem; padding-top: 1.6rem; border-top: 1px solid rgb(var(--chalk-rgb) / 0.2); }
+  .more a { display: grid; gap: 0.3rem; align-content: start; text-decoration: none; }
+  .more .hand { color: var(--paper-dim); }
+  .more .display { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 0.98; }
+  .more a:hover .display { text-decoration: underline; text-decoration-thickness: 2px; }
+  .newer { grid-column: 2; text-align: right; }
+
+  @media (max-width: 860px) {
+    .sheet { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1.8rem; }
+    .side, header, .take, .prose { grid-area: auto; }
+    .cover { width: 150px; margin-left: 0.3rem; }
+    .side :global(.post-art) { width: 120px; margin-top: 0; }
+    .take .postit { max-width: 320px; }
+  }
 </style>

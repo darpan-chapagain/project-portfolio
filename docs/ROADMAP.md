@@ -19,9 +19,9 @@ Why: he wants to post book reviews and posts. The section exists but is empty, a
 
 | Item | Status | Done when |
 | --- | --- | --- |
-| First posts | waiting on Darpan | He writes 2 or 3 (a book review and a general post). An agent formats them from `src/content/writing/_template.md` and lists any copy edits for approval. The home Reading pile appears on its own. |
-| Book review layout | todo | Reviews show the book title, author and a star rating from the frontmatter, with a doodle instead of a cover image (no copyrighted covers). Works in both themes and on phones. |
-| RSS feed | todo | `/rss.xml` via `@astrojs/rss`, linked in `<head>`. Needed later for the newsletter. |
+| First posts | waiting on Darpan | He writes 2 or 3 (a book review and a general post). An agent formats them from `src/content/writing/_template.md` (review) or `_template-post.md` (post) and lists any copy edits for approval. The home Reading pile appears on its own. |
+| Book review layout | done (2026-12-28) | Reviews show the book title, author and a star rating from the frontmatter, with a doodle instead of a cover image (no copyrighted covers). Works in both themes and on phones. |
+| RSS feed | done (2026-12-28) | `/rss.xml` via `@astrojs/rss`, linked in `<head>`. Needed later for the newsletter. |
 | Remove the "Reviews coming soon" lines | todo | Once the first review is up, update the hero reel caption and the home line that say reviews are coming. |
 
 ## Phase 2: likes, comments and a newsletter

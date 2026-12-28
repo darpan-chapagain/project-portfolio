@@ -1,0 +1,65 @@
+---
+// A jacket drawn for the review: title, author and a doodle on coloured paper.
+// Never the publisher's cover, which is copyrighted.
+import Doodle from './Doodle.astro';
+
+interface Props {
+  title: string;
+  author: string;
+  art?: string;
+  jacket?: 'rust' | 'moss' | 'indigo' | 'plum' | 'mustard';
+}
+const { title, author, art = 'book', jacket } = Astro.props;
+const jackets = ['rust', 'moss', 'indigo', 'plum', 'mustard'] as const;
+// Without a chosen colour, the title picks one, so a book always keeps the same jacket.
+const sum = [...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+const colour = jacket ?? jackets[sum % jackets.length];
+// Size the title to the jacket: long words and long titles both need smaller type.
+const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
+const size = Math.max(8, Math.min(26, 190 / longest, 88 / Math.sqrt(title.length)));
+---
+<div class={`book ${colour}`} aria-hidden="true">
+  <div class="front">
+    <span class="title display" style={`font-size:${size.toFixed(1)}cqw`}>{title}</span>
+    <Doodle name={art} class="cover-art" still />
+    <span class="author">{author}</span>
+  </div>
+</div>
+
+<style>
+  .book {
+    --jacket: #9a452c;
+    --type: #fbf4e4;
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 2 / 3;
+    filter: drop-shadow(0 10px 12px var(--shadow));
+  }
+  .moss { --jacket: #4d5c39; }
+  .indigo { --jacket: #33455f; }
+  .plum { --jacket: #65394a; }
+  .mustard { --jacket: #d3a63a; --type: #231c0c; }
+  /* The page block, peeking out past the jacket. */
+  .book::before {
+    content: '';
+    position: absolute;
+    inset: 1.2% -2.6% -1.6% 3%;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(90deg, #f4ecd9 0 1.5px, #cfc4a8 1.5px 2.5px);
+  }
+  .front {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3cqw;
+    padding: 9cqw 8cqw 7cqw 13cqw;
+    border-radius: 1px 3px 3px 1px;
+    color: var(--type);
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1.5%, transparent 4% 5.5%, rgb(0 0 0 / 0.2) 6.5%, transparent 8.5%), var(--jacket);
+  }
+  .title { line-height: 0.94; overflow-wrap: anywhere; }
+  .front :global(.cover-art) { width: 62%; max-height: 40cqh; margin: auto; min-height: 0; flex: 0 1 auto; }
+  .author { font-family: var(--hand); font-size: max(8.4cqw, 0.62rem); line-height: 1.15; }
+</style>
