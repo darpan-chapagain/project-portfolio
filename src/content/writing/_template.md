@@ -11,7 +11,8 @@ book:
   title: "Book title"
   author: "Author name"
   rating: 4             # 1 to 5, halves work (3.5), optional
-  jacket: indigo        # rust, moss, indigo, plum or mustard. Delete to let the title pick.
+  # cover: ./my-book.jpg # your own cover image, saved in this folder. Delete the # to use it. Without one, a cover is drawn.
+  jacket: indigo        # colour of the spine and the drawn cover: rust, moss, indigo, plum or mustard. Delete to let the title pick.
 draft: true             # drafts show in `npm run dev` only. Set to false to publish.
 ---
 

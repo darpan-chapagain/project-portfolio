@@ -1,0 +1,93 @@
+---
+// The bookshelf beside the Writing title. One spine per review, newest first, each linking to its page.
+// The book lying flat is `readingNow` in site.ts.
+import Doodle from './Doodle.astro';
+import { jacketStyle, seed } from '../lib/jacket';
+import { readingNow } from '../data/site';
+import type { Post } from '../lib/writing';
+
+interface Props { reviews: Post[] }
+const books = Astro.props.reviews.slice(0, 7).map((p, i) => {
+  const { title, jacket } = p.data.book!;
+  const name = title.split(':')[0]; // subtitles don't fit on a spine
+  const n = seed(title);
+  const h = 168 + (n % 5) * 11;
+  const w = 38 + (n % 4) * 5;
+  const size = Math.max(13, Math.min(w * 0.66, (h - 44) / (name.length * 0.4)));
+  return { href: `/writing/${p.id}/`, name, style: `${jacketStyle(title, jacket)};--h:${h}px;--w:${w}px;--fs:${size.toFixed(1)}px;--i:${i}` };
+});
+---
+<div class="shelf" data-reveal>
+  <div class="row">
+    {books.length > 0 ? (
+      <ul class="spines" aria-label="Books I've reviewed">
+        {books.map((b) => (
+          <li><a class="spine" href={b.href} style={b.style}><span class="display">{b.name}</span></a></li>
+        ))}
+      </ul>
+    ) : <Doodle name="stupa" class="stupa" />}
+    <Doodle name="lamp" class="lamp" />
+    <div class="flat-pile">
+      <Doodle name="tea" class="tea" />
+      {readingNow && <div class="flat" style={jacketStyle(readingNow.title, readingNow.jacket)} aria-hidden="true"><span class="display">{readingNow.title.split(':')[0]}</span></div>}
+    </div>
+  </div>
+  <svg class="plank" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3 C80 1 170 4 260 2.5 S360 3 399 2 V11 C300 13 210 10 120 12 S30 11 1 12 Z" /></svg>
+  {readingNow && <p class="now"><span class="hand">Reading now</span> <cite>{readingNow.title}</cite> by {readingNow.author}</p>}
+</div>
+
+<style>
+  .row { display: flex; align-items: flex-end; gap: clamp(0.8rem, 2vw, 1.6rem); padding-inline: 0.8rem; }
+  .spines { display: flex; align-items: flex-end; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .spine {
+    display: flex;
+    align-items: center;
+    width: var(--w);
+    height: var(--h);
+    padding: 20px 0 24px;
+    overflow: hidden;
+    border-radius: 3px 3px 1px 1px;
+    color: var(--type);
+    text-decoration: none;
+    background:
+      linear-gradient(var(--type), var(--type)) 0 10px / 100% 1.5px no-repeat,
+      linear-gradient(var(--type), var(--type)) 0 calc(100% - 14px) / 100% 1.5px no-repeat,
+      linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 22% 72%, rgb(0 0 0 / 0.25)),
+      var(--jacket);
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .spine:hover, .spine:focus-visible { transform: translateY(-16px); }
+  .spine span { writing-mode: vertical-rl; width: 100%; max-height: 100%; line-height: var(--w); font-size: var(--fs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf :global(.lamp) { width: 74px; flex: none; margin-bottom: -5px; }
+  .shelf :global(.stupa) { width: 132px; flex: none; margin-bottom: -6px; }
+  .flat-pile { flex: 0 1 170px; min-width: 96px; }
+  .flat-pile :global(.tea) { width: 62px; margin: 0 auto -3px; }
+  .flat {
+    position: relative;
+    height: 36px;
+    padding: 0 14px 0 18px;
+    border-radius: 1px 3px 3px 1px;
+    color: var(--type);
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 8%), linear-gradient(rgb(0 0 0 / 0.02) 60%, rgb(0 0 0 / 0.25)), var(--jacket);
+  }
+  .flat span { display: block; line-height: 37px; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* A bookmark hanging out of the one that isn't finished. */
+  .flat::after { content: ''; position: absolute; right: 16px; top: 100%; z-index: 1; width: 11px; height: 30px; background: var(--postit); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  .plank { display: block; width: 100%; height: 14px; overflow: visible; fill: var(--ink-2); stroke: var(--paper); stroke-width: 1.6; stroke-linejoin: round; }
+  .plank path { vector-effect: non-scaling-stroke; }
+  .now { margin: 0.9rem 3rem 0 0.8rem; font-size: var(--s-16); color: var(--paper-dim); }
+  .now .hand { margin-right: 0.5rem; color: var(--paper); }
+
+  .js .shelf:not(.is-in) .spine { opacity: 0; }
+  .shelf.is-in .spine { animation: slot 600ms cubic-bezier(0.25, 1.3, 0.5, 1) backwards; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes slot { from { opacity: 0; transform: translateY(-46px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 560px) {
+    .row { gap: 0.7rem; padding-inline: 0.3rem; }
+    .spines { flex: 0 1 auto; }
+    .spines li:nth-child(n + 5) { display: none; }
+    .shelf :global(.lamp) { width: 54px; }
+    .spines ~ :global(.lamp) { display: none; }
+    .now { margin-left: 0.3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .js .shelf:not(.is-in) .spine { opacity: 1; } }
+</style>

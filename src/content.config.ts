@@ -31,7 +31,7 @@ const projects = defineCollection({
 // Blog posts and book reviews. Files starting with _ are ignored (see _template.md).
 const writing = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/writing' }),
-  schema: z
+  schema: ({ image }) => z
     .object({
       title: z.string(),
       date: z.coerce.date(),
@@ -46,7 +46,20 @@ const writing = defineCollection({
           title: z.string(),
           author: z.string(),
           rating: z.number().min(1).max(5).multipleOf(0.5).optional(),
+          /** Your own cover image, saved beside the post: ./my-book.jpg. Without one, a cover is drawn. */
+          cover: image().optional(),
           jacket: z.enum(['rust', 'moss', 'indigo', 'plum', 'mustard']).optional(),
+        })
+        .optional(),
+      /** The project card at the top of a post. Clips and GIFs live in public/media/. */
+      project: z
+        .object({
+          name: z.string(),
+          blurb: z.string().optional(),
+          stack: z.array(z.string()).default([]),
+          repo: z.string().url().optional(),
+          live: z.string().url().optional(),
+          demo: z.object({ src: z.string().startsWith('/media/'), alt: z.string(), caption: z.string().optional() }).optional(),
         })
         .optional(),
       draft: z.boolean().default(false),

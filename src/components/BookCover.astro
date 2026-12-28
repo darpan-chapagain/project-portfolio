@@ -1,44 +1,40 @@
 ---
-// A jacket drawn for the review: title, author and a doodle on coloured paper.
-// Never the publisher's cover, which is copyrighted.
+// The book on a review. Shows `cover` when the review has one, else a drawn jacket:
+// title, author and a doodle on coloured paper.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Doodle from './Doodle.astro';
+import { jacketStyle, type Jacket } from '../lib/jacket';
 
 interface Props {
   title: string;
   author: string;
   art?: string;
-  jacket?: 'rust' | 'moss' | 'indigo' | 'plum' | 'mustard';
+  jacket?: Jacket;
+  cover?: ImageMetadata;
 }
-const { title, author, art = 'book', jacket } = Astro.props;
-const jackets = ['rust', 'moss', 'indigo', 'plum', 'mustard'] as const;
-// Without a chosen colour, the title picks one, so a book always keeps the same jacket.
-const sum = [...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
-const colour = jacket ?? jackets[sum % jackets.length];
+const { title, author, art = 'book', jacket, cover } = Astro.props;
 // Size the title to the jacket: long words and long titles both need smaller type.
 const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
 const size = Math.max(8, Math.min(26, 190 / longest, 88 / Math.sqrt(title.length)));
 ---
-<div class={`book ${colour}`} aria-hidden="true">
+<div class="book" style={jacketStyle(title, jacket)} aria-hidden="true">
+  {cover ? <Image class="photo" src={cover} alt="" width={500} /> : (
   <div class="front">
     <span class="title display" style={`font-size:${size.toFixed(1)}cqw`}>{title}</span>
     <Doodle name={art} class="cover-art" still />
     <span class="author">{author}</span>
   </div>
+  )}
 </div>
 
 <style>
   .book {
-    --jacket: #9a452c;
-    --type: #fbf4e4;
     container-type: inline-size;
     position: relative;
     aspect-ratio: 2 / 3;
     filter: drop-shadow(0 10px 12px var(--shadow));
   }
-  .moss { --jacket: #4d5c39; }
-  .indigo { --jacket: #33455f; }
-  .plum { --jacket: #65394a; }
-  .mustard { --jacket: #d3a63a; --type: #231c0c; }
   /* The page block, peeking out past the jacket. */
   .book::before {
     content: '';
@@ -59,6 +55,10 @@ const size = Math.max(8, Math.min(26, 190 / longest, 88 / Math.sqrt(title.length
     color: var(--type);
     background: linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1.5%, transparent 4% 5.5%, rgb(0 0 0 / 0.2) 6.5%, transparent 8.5%), var(--jacket);
   }
+  /* Keeps the cover's own shape, so nothing gets cropped. */
+  .book:has(.photo) { aspect-ratio: auto; }
+  .photo { position: relative; display: block; width: 100%; height: auto; border-radius: 1px 3px 3px 1px; }
+  .book:has(.photo)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 1.5%, transparent 4% 5.5%, rgb(0 0 0 / 0.18) 6.5%, transparent 8.5%); }
   .title { line-height: 0.94; overflow-wrap: anywhere; }
   .front :global(.cover-art) { width: 62%; max-height: 40cqh; margin: auto; min-height: 0; flex: 0 1 auto; }
   .author { font-family: var(--hand); font-size: max(8.4cqw, 0.62rem); line-height: 1.15; }

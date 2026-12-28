@@ -11,6 +11,7 @@ Source for my personal site. Built with [Astro](https://astro.build), hosted on 
 | Name, links, roles, education, toolkit, How I build board, journey levels | `src/data/site.ts` |
 | Project write-ups | `README.md`, then run `npm run content` |
 | Blog posts and book reviews | `src/content/writing/` (copy `_template.md` for a review, `_template-post.md` for a post) |
+| The book you're reading now | `readingNow` in `src/data/site.ts` |
 | The game at /play: scenes, lines, bosses | `src/data/game.ts` (levels themselves come from `levels` in `src/data/site.ts`) |
 
 ## Commands

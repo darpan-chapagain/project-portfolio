@@ -65,7 +65,9 @@ src/
 | `Doodle.astro` | everywhere | Inline SVG drawings by name (`stupa`, `laptop`, `vault`, `peaks`, `arrow`, `kanban`, ...). Add new ones here. |
 | `Sky.astro` | sections with doodles | Places doodles and stars absolutely inside a section. Marks the section with `data-sky` so the cursor lines connect its doodles. |
 | `Flags.astro` | hero | Prayer flags. |
-| `BookCover.astro` | writing | A drawn jacket from the book title, author, `art` doodle and `jacket` colour. Never use the real cover (copyright). |
+| `BookCover.astro` | writing | The book on a review. Shows `book.cover` (an image he adds beside the post), else a drawn jacket from the title, author, `art` doodle and `jacket` colour. |
+| `ProjectCard.astro` | writing | The project a post is about: demo clip, stack, links. From `project` in the frontmatter. |
+| `Shelf.astro` | writing | Bookshelf beside the title. One spine per review (newest 7, 4 on phones), linking to it. `readingNow` in `site.ts` adds the book lying flat and the line under the shelf. Colours come from `src/lib/jacket.ts`. |
 | `Stars.astro` | writing | Rating out of 5, halves allowed. |
 
 ## Content: where to edit what
@@ -75,6 +77,10 @@ src/
 - **Home page picks:** `selectedWork` (3 project ids plus a lead line each) in `site.ts`.
 - **Blog posts and reviews:** copy `src/content/writing/_template.md` (review) or `_template-post.md` (post) to a new file. `draft: true` shows it in `npm run dev` with a Draft tag and keeps it out of the build. Always load posts through `getPosts()` in `src/lib/writing.ts`, which handles drafts and order. Files starting with `_` are ignored.
 - **Game words:** `src/data/game.ts` (see below).
+
+### Clips and code in posts
+
+`src/lib/post-media.mjs` is wired up in `astro.config.mjs`. An image on its own line whose path starts with `/media/` becomes a framed figure, and an `.mp4` or `.webm` becomes a muted loop that plays only on screen (never by itself with reduced motion). The files live in `public/media/`. Keep clips under about 2MB. A code fence takes a file name: ```` ```ts title="shelf.ts" ````. Shiki writes both themes as CSS variables and `[slug].astro` picks one.
 
 ## Styling and theme
 
