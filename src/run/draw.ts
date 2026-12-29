@@ -3,7 +3,7 @@ import { bigText, flipped, H, HAND, iconSprites, makePerson, Pen, readPal, sprit
 import * as S from '../game/scenery';
 import { himalaya, ocean, range, terrace, usa } from '../game/shots';
 import { wear } from '../sketch/wardrobe';
-import { LEVELS, ROWS, T, type Foe, type Level, type Tip } from './levels';
+import { ALL_SKILLS, LEVELS, ROWS, T, type Foe, type Level, type Tip } from './levels';
 import { FLOOR, LIFE, lives, type World } from './world';
 
 const FOES: Record<Foe, string[]> = {
@@ -24,7 +24,7 @@ const SKIN: Record<Level['look'], Skin> = {
 };
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a: string, b: string, k: number) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-const INK = '#1c1915';
+const INK = '#1c1915', LEVELS_LOOK = LEVELS.map((l) => l().look);
 
 export class View {
   p: Pen; x: CanvasRenderingContext2D; pal!: Pal; icons!: Record<string, Sprite>; people = new Map<string, FrameSet>(); foes!: Record<Foe, [Sprite, Sprite]>;
@@ -98,7 +98,7 @@ export class View {
         p.c(INK); if (open(-1, 0)) p.v(X, Y, Y + 15); if (open(1, 0)) p.v(X + 15, Y, Y + 15);
       } else if (v === 2) { p.c(top).rect(X, Y, T, 5); p.c(INK).h(X, X + 15, Y); p.h(X, X + 15, Y + 5); if (open(-1, 0)) p.v(X, Y, Y + 5); if (open(1, 0)) p.v(X + 15, Y, Y + 5); }
       else if (v === 3) { p.panel(X, Y, T, T, this.tone('#cf7d5d'), INK); p.c(INK).h(X, X + 15, Y + 7); p.v(X + 7, Y, Y + 7); p.v(X + 4, Y + 7, Y + 15); p.v(X + 11, Y + 7, Y + 15); }
-      else if (v === 4) { const g = Math.floor(t * 3 + c) % 5 === 0; p.panel(X, Y, T, T, g ? '#fff0b8' : '#ecd96f', INK); p.c('#c4a43c'); for (const [i, j] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.px(X + i, Y + j); bigText(p.c(INK), '?', X + 5, Y + 3, 2); }
+      else if (v === 4) { const g = Math.floor(t * 3 + c) % 5 === 0; const sk = l.items.get(r * l.cols + c)?.kind === 'skill'; if (sk) { const o = Math.floor(t * 3 + c) % 2; p.c('#fbf8f0').box(X - 1 - o, Y - 1 - o, T + 2 + o * 2, T + 2 + o * 2); } p.panel(X, Y, T, T, sk ? (g ? '#c6e2c0' : '#8fb487') : g ? '#fff0b8' : '#ecd96f', INK); p.c(sk ? '#5f8a5a' : '#c4a43c'); for (const [i, j] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.px(X + i, Y + j); bigText(p.c(INK), '?', X + 5, Y + 3, 2); }
       else if (v === 5) { p.panel(X, Y, T, T, this.tone('#b9b3a7'), INK); p.c(INK); for (const [i, j] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.px(X + i, Y + j); }
       else { p.panel(X - 1, Y - 1, T + 2, T + 2, v === 7 ? '#8fb487' : '#fbf8f0', INK); x.drawImage(this.icons.bank, X + 8 - Math.floor(this.icons.bank.width / 2), Y + 8 - Math.floor(this.icons.bank.height / 2)); if (v === 6 && Math.floor(t * 3) % 2) p.c('#d9674d').rect(X + 12, Y - 3, 4, 4); }
     }
@@ -129,6 +129,7 @@ export class View {
       else if (e.k === 'spring') { const c = e.t < 0.14 ? 4 : 0; p.c(INK); for (let i = 0; i < 3; i++) p.line(sx - 6, e.y - 1 - i * 2, sx + 6, e.y - 2 - i * 2); p.panel(sx - 8, e.y - 9 + (e.t < 0.05 ? 3 : -c), 17, 4, '#d9674d', INK); }
       else if (e.k === 'mate' || e.k === 'talk') { if (e.who) { const q = this.who(e.who), f = w.p.x > e.x ? q.r : q.l, dip = e.k === 'mate' && e.t < 0.15 ? 3 : 0; this.big(f[e.k === 'mate' && e.t < 0.6 ? 'jump' : 'idle'], sx, e.y + dip, 1 - dip * 0.05, 1); if (e.k === 'mate') { p.c('#ecd96f'); const y = e.y - 27 - Math.abs(Math.sin(t * 4)) * 4; for (let i = 0; i < 4; i++) p.h(sx - 3 + i, sx + 3 - i, y + i); } } }
       else if (e.k === 'hug') { if (!e.out) continue; if (e.walk) { const q = this.who(e.who); this.big(q.r[Math.floor(t * 8 + e.at) % 2 ? 'walkA' : 'walkB'], sx, e.y, 1); continue; } if (w.cine?.cheer) { const q = this.who(e.who), up = Math.round(Math.abs(Math.sin(t * 7 + e.at)) * 7); this.big(q.r[up > 2 ? 'jump' : 'cry'], sx, e.y - up, 1); this.tears(sx + 2, e.y - up - q.h + 8, e.x); x.drawImage(this.heart, sx - 3, Math.round(e.y - q.h - 16 + Math.sin(t * 3 + e.at) * 3)); continue; } const q = this.who(e.who), hug = e.done && w.p.hug > 0 && Math.abs(w.p.x - e.x) < 20; this.big(q.l[hug ? 'hug' : 'cry'], sx, e.y + Math.round(Math.abs(Math.sin(t * 6 + e.x))), 1); this.tears(sx - 4, e.y - q.h + 8, e.x); if (e.done) x.drawImage(this.heart, sx - 3, Math.round(e.y - q.h - 12 + Math.sin(t * 3) * 2)); }
+      else if (e.k === 'card') { if (!e.got) this.postcard(sx, e.y + Math.sin(t * 2) * 2, w.n); }
       else if (e.k === 'tip') this.tip(e.what, sx, e.y, t);
       else if (e.k === 'foe') {
         const s = this.foes[e.look][e.vx > 0 ? 1 : 0];
@@ -168,6 +169,41 @@ export class View {
     this.big(f[pose], q.x - w.cam, q.y, 1 - q.squash, 1 + q.squash * 0.8);
     if (q.hug > 0 || (w.lv.look === 'night' && w.outfit.includes('tika') && w.mode === 'run')) this.tears(q.x - w.cam + 2, q.y - 14, 3);
     if (w.spin > 0) { this.p.c('#ecd96f'); for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 9, r = 12 + (0.7 - w.spin) * 26; this.p.rect(q.x - w.cam + Math.cos(a) * r, q.y - 11 + Math.sin(a) * r, 2, 2); } }
+  }
+
+  /** A postcard from each level: a little view, a stamp, a wax-red edge. */
+  postcard(x: number, y: number, n: number, p = this.p) {
+    const s = SKIN[LEVELS_LOOK[n]], X = Math.round(x - 10), Y = Math.round(y - 7);
+    p.panel(X, Y, 20, 14, '#fbf8f0', INK); p.c(s.sky[0]).rect(X + 2, Y + 2, 16, 10); p.tri(X + 3, Y + 11, X + 8, Y + 5, X + 13, Y + 11, s.body); p.c(s.top).h(X + 2, X + 17, Y + 11); p.c('#d9674d').rect(X + 14, Y + 3, 3, 3);
+  }
+
+  /** The last scene: a phone call, Ohio on the left, home on the right. */
+  private call(w: World) {
+    const { p, pal, x } = this, t = w.clock, c = w.cine!, ring = c.t < 2.2, half = 160;
+    const sky = (x0: number, a: string, b: string) => { for (let i = 0; i < 9; i++) p.c(mix(a, b, i / 8)).rect(x0, i * 17, half, 17); };
+    // evening in Ohio
+    sky(0, pal.dark ? '#10132a' : '#3c4a7c', pal.dark ? '#3a3558' : '#b99bb0');
+    p.c('#fbf8f0'); for (let i = 0; i < 26; i++) p.px(S.hash(i * 3.3) * 158, 14 + S.hash(i * 9.1) * 56);
+    for (let i = 0; i < 7; i++) { const tx = 4 + i * 25, hh = 28 + S.hash(i) * 22; for (let j = 0; j < 3; j++) p.tri(tx, 150 - hh + j * hh * 0.24, tx - 9 - j * 2, 150 - hh * 0.55 + j * hh * 0.24, tx + 9 + j * 2, 150 - hh * 0.55 + j * hh * 0.24, pal.dark ? '#22372f' : '#4d6d5c'); }
+    p.c(this.tone('#ffffff')).rect(0, 146, half, 34); p.c(INK).h(0, half, 146);
+    const me = wear(w.outfit, pal); this.big(me.r.idle, 76, 152, 2.4);
+    // the next morning in Kathmandu
+    x.save(); x.beginPath(); x.rect(half, 0, half, H); x.clip();
+    sky(half, pal.dark ? '#33507e' : '#8fc3de', pal.dark ? '#b9796a' : '#f8dfb4'); p.c('#fff0b8').disc(292, 50, 13); p.c('#f7d774').disc(292, 50, 10);
+    range(p, pal, 132, 44, 3.1, 0, { snow: true, line: pal.dark ? '#57608a' : '#8fa3b5', rock: pal.dark ? '#4a5078' : '#b4c4cf', fill: pal.dark ? '#2e3558' : '#d3dfe4' });
+    p.c(this.tone('#c0674a')).rect(half, 146, half, 34); p.c(INK).h(half, W, 146); for (let q = half; q < W; q += 8) p.v(q, 146, 150);
+    const fam = ['hajurbuwa', 'aama', 'bhai', 'buwa', 'hajuraama'], up = (i: number) => (c.cheer ? Math.round(Math.abs(Math.sin(t * 7 + i)) * 6) : 0);
+    [0, 4, 3, 1, 2].forEach((i) => { const q = this.who(fam[i]), X = [180, 200, 226, 252, 280][i]; this.big(q.l[up(i) > 2 ? 'jump' : 'idle'], X, 152 - up(i), i === 1 || i === 2 ? 2 : 1.75); if (c.cheer) x.drawImage(this.heart, X - 3, Math.round(152 - q.h * 2 - 16 + Math.sin(t * 3 + i) * 3)); });
+    x.restore(); p.c(INK).rect(half - 2, 0, 4, H);
+    // both phones, and the line between them
+    for (const [X, Y] of [[92, 126], [212, 126]]) { const o = ring ? Math.round(Math.sin(t * 40)) : 0; this.big(this.icons.phone, X + o, Y, 1); if (ring && Math.floor(t * 4) % 2) { p.c('#ecd96f').circle(X, Y - 6, 10); p.circle(X, Y - 6, 13); } }
+    const lab = (s: string, X: number) => { const n = s.length * 4 + 7; p.panel(X - n / 2, 18, n, 11, '#fbf8f0', INK); p.c(INK).text(s, X, 21, 'center'); }; lab('FAIRBORN', 80); lab('KATHMANDU', 240);
+    if (ring) { p.panel(112, 34, 97, 15, '#ecd96f', INK); p.c(INK).text('CALLING HOME' + '.'.repeat(1 + (Math.floor(t * 3) % 3)), 118, 39); }
+  }
+
+  /** Small pictures for the end screen. */
+  chip(kind: 'skill' | 'card', i: number) {
+    const c = document.createElement('canvas'); if (kind === 'skill') { const s = this.icons[ALL_SKILLS[i].icon]; c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); } else { c.width = 20; c.height = 14; this.postcard(10, 7, i, new Pen(c.getContext('2d')!)); } return c;
   }
 
   /** The controls, drawn where you need them: keys on a computer, a tapping hand on a phone. */
@@ -230,6 +266,7 @@ export class View {
     x.save(); if (w.shake > 0) x.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 5));
     if (w.mode === 'fly') this.flight(w);
     else if (w.cine?.view === 'terrace') this.night(w);
+    else if (w.cine?.view === 'call' || (w.mode === 'end' && w.n === LEVELS.length - 1)) { if (w.cine) this.call(w); else p.c('#0d0c0a').rect(0, 0, W, H); }
     else {
       const far = Math.min(1, w.cam / Math.max(1, w.lv.end * T - W)), k = w.lv.look === 'night' ? (w.dawn ? 0.95 : far * 0.3) : far, cam = w.cam; w.cam = Math.round(cam);
       this.sky(w.lv, k, w.boss?.kind === 'outage' && !w.boss.dead ? 1 : 0); this.back(w, k); this.tiles(w); this.things(w); this.boss(w); this.shots(w); this.hero(w);
@@ -241,6 +278,6 @@ export class View {
     if (w.cine) { const h = Math.round(Math.min(1, w.cine.t * 3) * 12); p.c('#0d0c0a').rect(0, 0, W, h); p.rect(0, H - h, W, h); }
     if (w.mode === 'fly') for (const b of w.bits) p.c(b.col).rect(b.x, b.y, 2, 2);
     x.restore();
-    if (w.iris < 1 && w.t > 0) { const back = w.cine?.view === 'terrace', cx = w.mode === 'fly' ? 92 : back ? 133 : w.p.x - w.cam, cy = w.mode === 'fly' || back ? 80 : w.p.y - 12, r = w.iris * w.iris * 340; p.c('#0d0c0a'); for (let y = 0; y < H; y++) { const d = r * r - (y - cy) * (y - cy); if (d <= 0) p.h(0, W, y); else { const q = Math.sqrt(d); if (cx - q > 0) p.h(0, cx - q, y); if (cx + q < W) p.h(cx + q, W, y); } } }
+    if (w.iris < 1 && w.t > 0) { const back = w.cine?.view === 'terrace' || w.cine?.view === 'call', cx = w.mode === 'fly' ? 92 : w.cine?.view === 'call' ? 160 : back ? 133 : w.p.x - w.cam, cy = w.mode === 'fly' || back ? 80 : w.p.y - 12, r = w.iris * w.iris * 340; p.c('#0d0c0a'); for (let y = 0; y < H; y++) { const d = r * r - (y - cy) * (y - cy); if (d <= 0) p.h(0, W, y); else { const q = Math.sqrt(d); if (cx - q > 0) p.h(0, cx - q, y); if (cx + q < W) p.h(cx + q, W, y); } } }
   }
 }

@@ -14,6 +14,7 @@ export type Ent =
   | { k: 'talk'; who: string; x: number; y: number; line: string; said?: boolean; reply?: string }
   | { k: 'hug'; who: string; x: number; y: number; line: string; done?: boolean; tika?: boolean; at: number; out?: boolean; walk?: boolean }
   | { k: 'scene'; x: number; y: number; done?: boolean }
+  | { k: 'card'; x: number; y: number; got?: boolean }
   | { k: 'tip'; x: number; y: number; what: Tip }
   | { k: 'deco'; type: string; x: number; sign?: string; note?: string };
 export type Boss = 'clock' | 'outage' | 'records' | 'queue' | 'deadline';
@@ -50,6 +51,8 @@ class Build {
   hug(x: number, who: string, line: string, tika = false) { this.ents.push({ k: 'hug', who, x: x * T + 8, y: 9 * T, line, tika, at: x * T + 8 }); return this; }
   /** The cutscene at home starts here. It needs a 'familyhome' a little further on. */
   scene(x: number) { this.ents.push({ k: 'scene', x: x * T, y: 9 * T }); return this; }
+  /** The level's one hidden postcard. */
+  card(x: number, r: number) { this.ents.push({ k: 'card', x: x * T + 8, y: r * T + 8 }); return this; }
   /** A control shown in the world: keys on a computer, a tapping hand on a phone. */
   tip(x: number, r: number, what: Tip) { this.ents.push({ k: 'tip', x: x * T, y: r * T, what }); return this; }
   deco(type: string, x: number, sign?: string, note?: string) { this.ents.push({ k: 'deco', type, x: x * T, sign, note }); return this; }
@@ -70,7 +73,7 @@ export const LEVELS: (() => Level)[] = [
     .s(33, 6, 3, 1.5).g(36, 46).tip(39, 2, 'sprint').talk(37, '', 'Class by day. Client work by night.').h(41, 8).h(42, 7).h(43, 6, 2).s(43, 4, 2).e('clock', 39)
     .p(47, 6, 2).p(50, 5, 2).s(50, 4, 2).f('clock', 52, 5)
     .g(53, 65).e('clock', 57).spring(59).p(60, 3, 4).s(60, 2, 4).q(61, 6).e('clock', 63).talk(64, '', 'Assignment due tomorrow. Sleep? Later.')
-    .s(66, 6, 2, 1).g(68, 109).deco('stupa', 95)),
+    .s(66, 6, 2, 1).card(62, 1).g(68, 109).deco('stupa', 95)),
   make({
     id: 'proshore', name: 'Proshore', when: 'Remote, 2021 to 2023', look: 'windows', outfit: 'support', cols: 112, end: 101,
     boss: { kind: 'outage', at: 76, name: 'The Outage', outfit: 'pyjamas', hint: 'Dodge the lightning. Planes reach it up there.', won: '14 straight days. Everything syncs again.' },
@@ -83,7 +86,7 @@ export const LEVELS: (() => Level)[] = [
     .p(42, 6, 3).s(42, 5, 3).p(46, 6, 3).s(46, 4, 3).f('bug', 49, 4)
     .g(50, 58).skill(52, 5, 'Scrum', 'board').e('bug', 54).e('bug', 57).spring(56)
     .p(59, 4, 3).s(59, 3, 3).p(63, 5, 3).skill(64, 2, 'Public speaking', 'mic')
-    .g(67, 111).talk(69, 'sellerUS', "Orders aren't syncing!", "I'm on it.")),
+    .card(60, 1).g(67, 111).talk(69, 'sellerUS', "Orders aren't syncing!", "I'm on it.")),
   make({
     id: 'f1soft', name: 'F1Soft', when: 'Kathmandu, 2023 to 2024', look: 'bank', outfit: 'office', cols: 110, end: 99,
     boss: { kind: 'records', at: 74, name: '100,000 Records', hint: 'Planes knock files out of the air.', won: 'All moved. Zero data loss.' },
@@ -93,7 +96,7 @@ export const LEVELS: (() => Level)[] = [
     .h(17, 8).h(18, 7).h(19, 6, 2).s(19, 4, 2).s(21, 4, 3, 1)
     .g(24, 33).bank(26, 5).e('file', 28).skill(29, 5, 'Large Scale Scrum', 'teams').e('file', 32)
     .lift(35, 8, 3, 0, -3, 3.6).s(35, 3, 3).p(39, 5, 2)
-    .g(41, 50).bank(43, 5).spring(46).p(47, 3, 4).s(47, 2, 4).e('file', 48).f('file', 51, 5)
+    .g(41, 50).bank(43, 5).spring(46).p(47, 3, 4).s(47, 2, 4).card(50, 0.7).e('file', 48).f('file', 51, 5)
     .s(51, 6, 2, 1).g(53, 62).bank(55, 5).q(56, 5, { kind: 'momo' }).e('file', 58).skill(58, 5, 'Multi-client delivery', 'phones').talk(61, 'exec', 'We go live Friday. Right?', 'On it.')
     .p(64, 6, 2).s(64, 5, 2).g(67, 109)),
   make({
@@ -103,7 +106,7 @@ export const LEVELS: (() => Level)[] = [
   }, (b) => b
     .g(0, 9).deco('office', 1, 'AMNIL').talk(7, 'supervisor', 'I need you to lead this team.', "I'm ready.")
     .belt(10, 19, 1).e('ticket', 14).s(12, 6, 4, 1).e('ticket', 18)
-    .g(20, 30).mate(24.6, 'intern', 'Jump on my shoulders!').h(26, 5, 2).s(24, 3, 3).skill(29, 5, 'Core banking integrations', 'bank')
+    .g(20, 30).mate(24.6, 'intern', 'Jump on my shoulders!').h(26, 5, 2).s(24, 3, 3).card(27.5, 1).skill(29, 5, 'Core banking integrations', 'bank')
     .s(31, 6, 2, 1).belt(33, 42, -1).e('ticket', 36).br(37, 5).q(38, 5, { kind: 'momo' }).br(39, 5).e('ticket', 41)
     .lift(44, 7, 3, 3, -2, 4.4).s(45, 4, 4)
     .g(51, 63).e('ticket', 53).mate(57.6, 'junior', 'Up you go!').h(59, 4, 2).s(59, 1, 2).skill(62, 5, 'Mentoring PMs', 'mentor').talk(63, 'intern2', 'Client wants it yesterday.', 'Then we cut scope, not quality.')
@@ -113,7 +116,7 @@ export const LEVELS: (() => Level)[] = [
     clear: { outfit: 'jacket+tika+mala', title: 'Kathmandu to Ohio', line: '2025.' },
   }, (b) => b
     .g(0, 9).s(4, 6, 3).talk(5, '', 'The last night at home.').s(10, 6, 2, 1)
-    .g(12, 19).p(14, 6, 3).s(14, 5, 3).s(20, 5, 2, 1)
+    .g(12, 19).p(14, 6, 3).s(14, 5, 3).card(15, 2).s(20, 5, 2, 1)
     .g(22, 83).deco('familyhome', 33).scene(32.5)
     .hug(42, 'hajurbuwa', 'Our blessings go with you.').hug(45, 'hajuraama', 'Come, let me put your tika.', true)
     .hug(48, 'buwa', "Go. We're proud of you.").hug(51, 'aama', 'Eat on time. Call every day.').hug(54, 'bhai', 'Bring me something from America!').s(57, 7, 7)),
@@ -127,6 +130,9 @@ export const LEVELS: (() => Level)[] = [
     .p(28, 6, 2).p(31, 5, 2).s(31, 4, 2)
     .g(34, 45).talk(35, 'friend', 'Library till midnight?').h(38, 8).h(39, 7).h(40, 7).skill(40, 3, 'Game systems', 'controller').e('deadline', 43).f('deadline', 46, 5)
     .lift(47, 8, 3, 3, -2, 4).s(48, 5, 4)
-    .g(54, 64).e('deadline', 57).skill(57, 5, 'Computer vision', 'eye').spring(60).p(61, 3, 4).s(61, 2, 4).e('deadline', 63)
+    .g(54, 64).e('deadline', 57).skill(57, 5, 'Computer vision', 'eye').spring(60).p(61, 3, 4).s(61, 2, 4).card(63.5, 0.7).e('deadline', 63)
     .p(66, 6, 2).s(66, 5, 2).g(69, 113)),
 ];
+
+/** Every skill in the game, in story order, with the level it's in. */
+export const ALL_SKILLS = LEVELS.flatMap((make, n) => { const l = make(); return [...[...l.items.values()].flatMap((i) => (i.kind === 'skill' ? [{ name: i.name, icon: i.icon, n }] : [])), ...(l.clear.skill ? [{ name: l.clear.skill[0], icon: l.clear.skill[1], n }] : [])]; });

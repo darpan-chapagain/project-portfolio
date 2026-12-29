@@ -30,6 +30,13 @@
 .run .go.alt{background:#fbf8f0}
 .run .go:hover{background:#fff0b8}
 .run button:focus-visible,.run a:focus-visible{outline:3px solid #d9674d;outline-offset:3px}
+.run .got{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:880px;line-height:1}
+.run .got li{display:flex;align-items:center;gap:6px;background:#fbf8f0;color:#1c1915;border:2px solid #1c1915;padding:4px 8px;font-weight:700;font-size:14px;padding-block:5px 3px}
+.run .got canvas{width:22px;height:22px;aspect-ratio:auto;outline:0;margin-top:-2px}
+.run .got .pc{padding:3px}.run .got .pc canvas{width:40px;height:28px;margin:0}
+.run .got .no{background:none;color:#fbf8f0;border:2px dashed #fbf8f099;font-weight:400}.run .got .no canvas{filter:grayscale(1);opacity:.45}
+.run>.got{margin-top:16px;gap:6px}.run>.got:empty{display:none}.run>.got .no{color:var(--paper);border-color:var(--chalk-2)}
+.run:fullscreen{background:var(--ink);align-content:center;padding:0}.run:fullscreen .screen{width:min(100vw,calc(100vh*16/9));max-width:none;border:0}.run:fullscreen .keys{display:none}
 .run .row,.run .levels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .run .levels span{font-size:clamp(13px,1.8vw,18px)}
 .run .levels button{width:40px;height:40px;border:2px solid #fbf8f0;background:none;color:#fbf8f0;font:700 17px/1 HAND;padding-top:.25em;cursor:pointer}

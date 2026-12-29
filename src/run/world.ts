@@ -10,11 +10,11 @@ export type Shot = { k: 'plane' | 'wave' | 'file' | 'bolt'; x: number; y: number
 export type BossState = { kind: Boss; x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; safe: number; st: string; t: number; n: number; dead: number; intro: number; chip: number; trail: { x: number }[] };
 type Talk = { who: string; line: string; x: number; y: number; me: boolean; left: number; fix?: boolean };
 /** A cutscene: `view` says what fills the frame; the rest is the house and who's in it. */
-export type Cine = { kind: 'home' | 'bye'; t: number; view: 'level' | 'terrace'; x0: number; door: number; lit: number[]; open: boolean; hidden: boolean; dawn: number; shoot: number; cam: number; cheer: boolean };
+export type Cine = { kind: 'home' | 'bye' | 'call'; t: number; view: 'level' | 'terrace' | 'call'; x0: number; door: number; lit: number[]; open: boolean; hidden: boolean; dawn: number; shoot: number; cam: number; cheer: boolean };
 /** One stomp takes a whole life off a boss. A paper plane takes a quarter. */
 export const LIFE = 4;
 export const lives = (b: { hp: number }) => Math.ceil(b.hp / LIFE);
-const BEATS = { home: [2.6, 5, 6.8, 8.6, 11.6, 13.9, 17.8], bye: [4.1] };
+const BEATS = { home: [2.6, 5, 6.8, 8.6, 11.6, 13.9, 17.8], bye: [4.1], call: [2.2, 4, 5.8, 7.6, 10] };
 
 export class World {
   n = 0; lv!: Level; ents: Ent[] = []; grid!: Uint8Array;
@@ -25,7 +25,7 @@ export class World {
   stars = 0; skills: string[] = []; banks = 0; outfit = ''; spin = 0;
   shots: Shot[] = []; bumps: { c: number; r: number; t: number }[] = []; bits: { x: number; y: number; vx: number; vy: number; life: number; col: string }[] = [];
   pops: { x: number; y: number; icon: string; t: number; text?: string }[] = [];
-  cine: Cine | null = null; dawn = 0; slow = 0; time = 0; thrower = false;
+  cine: Cine | null = null; dawn = 0; slow = 0; time = 0; thrower = false; cards: number[] = [];
   boss: BossState | null = null; bossOn = false; talk: Talk | null = null; toast = ''; toastT = 0; banner = ''; bannerSub = ''; tag = '';
   fly = { y: 80, vy: 0, k: 0, part: 0, wipe: 0, stars: [] as { x: number; y: number; on: boolean }[], storms: [] as { x: number; y: number }[], inv: 0 };
   hurts = 0; falls = 0; iris = 1; poleY = 0;
@@ -172,6 +172,7 @@ export class World {
           else if (p.vy > 20 && p.y < e.y - 3) { this.pop(e, Math.min(5, ++p.combo)); this.freeze = 0.045; p.vy = this.held ? -JUMP : -200; p.on = false; }
           else this.hurt(p.x < e.x ? -1 : 1);
         }
+      } else if (e.k === 'card') { if (!e.got && Math.abs(e.x - p.x) < 14 && Math.abs(e.y - (p.y - 11)) < 18) { e.got = true; if (!this.cards.includes(this.n)) this.cards.push(this.n); this.stars += 10; this.note(`Postcard found! ${this.cards.length} of ${LEVELS.length}`); this.burst(e.x, e.y, '#fbf8f0', 26, 130); }
       } else if (e.k === 'spring' || e.k === 'mate') {
         e.t += dt; const top = e.y - (e.k === 'mate' ? 18 : 9);
         if (e.k === 'mate' && e.line && Math.abs(e.x - p.x) < 70) { this.say(e.who, e.line, e.x, e.y - 24); e.line = ''; }
@@ -294,6 +295,14 @@ export class World {
       if (at(4.1)) this.takeOff();
       return;
     }
+    if (c.kind === 'call') {
+      // the end: his mother asked him to call every day
+      c.view = t < 0.5 ? 'level' : 'call'; this.iris = t < 0.5 ? 1 - span(0, 0.45) : t < 9.2 ? span(0.5, 1) : 1 - span(9.4, 9.95); c.cheer = t > 7.6;
+      const says = (who: string, s: string, sx: number, sy: number) => { this.say(who, s, sx, sy); this.talk!.fix = true; this.talk!.left = 1.7; };
+      if (at(2.2)) says('aama', 'Did you eat?', 200, 88); if (at(4)) says('', 'Yes, Aama.', 76, 88); if (at(5.8)) says('bhai', "Where's my present?", 224, 100); if (at(7.6)) says('', 'Coming soon.', 76, 88);
+      if (t >= 10) { this.cine = null; this.iris = 1; this.mode = 'end'; }
+      return;
+    }
     // in the front door, and up through the house
     c.open = (t > 0.8 && t < 1.5) || (t > 11.9 && t < 17.4); c.hidden = t > 1.15 && t < 12.1; c.lit = t < 1.4 ? [] : t < 1.9 ? [1] : t < 2.6 ? [1, 4] : t > 11.6 && t < 12 ? [1] : [];
     // the last night on the terrace
@@ -318,7 +327,7 @@ export class World {
     if (this.t < 0.7) { p.y = this.poleY + (FLOOR - this.poleY) * Math.min(1, this.t / 0.6); p.on = false; }
     else if (!this.banner) { p.y = FLOOR; p.on = true; this.banner = lv.clear.title; this.bannerSub = lv.clear.line; this.spin = 0.7; this.outfit = lv.clear.outfit; this.burst(p.x, p.y - 14, '#ecd96f', 40, 150); }
     else if (this.t > 2.2 && this.n < LEVELS.length - 1) { p.face = 1; p.x += 70 * dt; p.step += 70 * dt; }
-    if (this.t > 3.6) { if (this.n < LEVELS.length - 1) { this.mode = 'next'; } else this.mode = 'end'; }
+    if (this.t > 3.6) { if (this.n < LEVELS.length - 1) { this.mode = 'next'; } else this.roll('call'); }
   }
 
   private flight(dt: number, k: Keys) {
