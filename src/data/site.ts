@@ -318,7 +318,7 @@ export const heroFrames: { art?: string; photo?: string; alt?: string; caption: 
 ];
 
 export type Level = {
-  /** Stable key. The game at /play looks up this level's script in src/data/game.ts by it. */
+  /** Stable key. The Journey page uses it. The game at /play has its own chapters in src/sketch. */
   id: string;
   n: number;
   place: string;

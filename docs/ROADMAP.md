@@ -50,13 +50,13 @@ Built on Cloudflare (option A), with a Durable Object instead of D1 because it n
 
 ## Phase 4: game extras
 
-Next up. He wants to change the game (2026-12-28). Ask what he has in mind first.
+The sketchbook game replaced the side-scroller on 2026-12-29.
 
 | Item | Status | Done when |
 | --- | --- | --- |
-| The sequel level | waiting on Darpan | When he lands his next role. Add a level to `levels` in `site.ts` and its script in `game.ts`, replace the "Coming soon" poster. The game already supports new levels in between. |
+| The sequel chapter | waiting on Darpan | When he lands his next role. Add a chapter file in `src/sketch/` and put it in `book` in `main.ts`. |
 | Remember progress | todo | The game saves the furthest level in local storage and offers "Continue" or "Start over" on the start screen. |
-| Level select | todo | After finishing once, the start screen lists the levels to jump to. |
+| Level select | done (2026-12-29) | The chapter tabs open any chapter from the start. |
 | Sound | **Ask first** | Small sound effects, off by default, with a mute toggle in the HUD. Only if he wants it, because it adds weight. |
 
 ## Done

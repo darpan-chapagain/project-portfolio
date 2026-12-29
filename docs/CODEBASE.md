@@ -5,7 +5,7 @@ How the site is built, file by file, and how to change each part safely. Read [`
 ## Big picture
 
 - **Astro 7, fully static.** Every page is an `.astro` file that renders to HTML at build time. The one exception is `/api/*`, see "Likes and comments". `npm run build` writes `./dist`, and Cloudflare serves it as static assets (`wrangler.jsonc`, 404s go to `404.html`).
-- **Content lives in data files**, not in page markup. Almost every word on the site comes from `src/data/site.ts` (the resume, board, levels), `src/data/game.ts` (the game script) or Markdown collections in `src/content/`.
+- **Content lives in data files**, not in page markup. Almost every word on the site comes from `src/data/site.ts` (the resume, board, levels), `src/sketch/` (the game's chapters) or Markdown collections in `src/content/`.
 - **One client script for the whole site**, `src/scripts/motion.ts`, bundled by Vite. Pages add small inline scripts only where they need them (hero reel, work filters, the game).
 - **No images except one photo** (`public/me/chicago.webp`). Everything else is inline SVG doodles (`Doodle.astro`) or pixel art drawn in code (the game).
 
@@ -28,14 +28,14 @@ src/
   pages/                   one file per route (see below)
   components/              reusable sections (see below)
   data/site.ts             nearly all site content
-  data/game.ts             the game's level scripts, cast and sequel
+  sketch/                  the game: one file per chapter (see "The game")
   content.config.ts        schemas for the two Markdown collections
   content/projects/        generated, one .md per project (don't hand-edit)
   content/writing/         blog posts and book reviews (_template.md to copy)
   scripts/motion.ts        smooth scroll, theme toggle, reveals, parallax, cursor lines
   styles/global.css        tokens, fonts, shared pieces (torn paper, post-its, frames)
   fonts/                   two tiny IPA subsets of Charis SIL for the pronunciation line
-  game/                    the game engine and its art (see "The game")
+  game/                    pixel art the game draws with (people, scenery, film shots)
 ```
 
 ## Pages
@@ -47,7 +47,7 @@ src/
 | `/work/<id>/` | `pages/work/[slug].astro` | One project case study, from `src/content/projects`. |
 | `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
 | `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
-| `/play/` | `pages/play.astro` | The game: canvas, HUD, start screen, chapter cards, controls strip. |
+| `/play/` | `pages/play.astro` | The game: a notebook with chapter tabs, a canvas, speech bubbles and hints. |
 | `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list shows reviews only; project posts are on Build notes. |
 | `/build-notes/` | `pages/build-notes.astro` | Project posts as notebooks, newest one large. |
 | `/secret-vault-only-i-know/` | `pages/secret-vault-only-i-know/` | The admin and its preview frame (see "The admin"). |
@@ -79,7 +79,7 @@ src/
 - **Projects:** edit the write-up in `README.md`, then run `npm run content`. That script deletes and regenerates every file in `src/content/projects/`, so never hand-edit those files. (Checked 2026-12-19: regenerating gives identical files, so README and site are in sync.) Facts the README doesn't hold (`company`, `client`, `art`, `group`, `featured`, `apps`, and the short names on the contact sheet) live in lookup tables at the top of `scripts/readme-to-projects.mjs`. Edit them there, then rerun the script.
 - **Home page picks:** `selectedWork` (3 project ids plus a lead line each) in `site.ts`.
 - **Blog posts and reviews:** copy `src/content/writing/_template.md` (review) or `_template-post.md` (post) to a new file. `draft: true` shows it in `npm run dev` with a Draft tag and keeps it out of the build. Always load posts through `getPosts()` in `src/lib/writing.ts`, which handles drafts and order. Files starting with `_` are ignored.
-- **Game words:** `src/data/game.ts` (see below).
+- **Game words:** the chapter files in `src/sketch/` (see below).
 
 ### Clips and code in posts
 
@@ -135,23 +135,23 @@ In `Base.astro`. `nav` is a list where Work and Journey have `items`: the label 
 
 ## The game (`/play`)
 
-**Data flow.** `pages/play.astro` merges `levels` from `site.ts` with `script` from `game.ts` (matched by `id`), serialises it as JSON into the page, and calls `startGame(root, data)` from `game/engine.ts`. A level with no script still gets a generic street, one building and its chapter card.
+A pop-up sketchbook (it replaced the side-scroller on 2026-12-29). Each chapter is a list of **scenes**: a page the player taps, drags or draws on, then a level up page with a corner to pull.
 
-**Writing a level** (`LevelScript` in `game.ts`):
-- `scene`, `length` (pixels of street), `building` (type, position, sign text), `props`, `npcs` (from `cast`).
-- `beats`: things that happen when the player reaches `at` (an x position inside the level). A beat can have `lines` (speech bubbles; `who` is a cast key, leave it out for the player's own thought), `lock` (hold the player until the lines finish) and an `action` for scripted moments: `build` (walk to a desk, progress bar, optional rating change), `grind` (DAY 1 to 14 counter), `levelUp` (Mario-style power-up), `join` / `leaveParty` (followers), `fold`, `goHome`, `farewell` (crying and hugs), `lookBack`, `mirror`.
-- `skills` (where the level's skill pickups float; names come from `unlocked` in `site.ts`, icons from `skillIcons`), `boss`, `reward`, `deliver` (F1Soft's bank run), `rating` (Proshore), `flight` (the level ends at a plane), `card` (chapter card text).
+**Files** (`src/sketch/`):
+- `main.ts`: the cover, the chapter list (`book`), the tabs, and the page turn between chapters (CSS 3D, sheets cloned from the page).
+- `core.ts`: the canvas (320x180, scaled up crisp), pencil helpers, `run()` for scenes, input, the guiding hand, bubbles and captions, and `levelUp()`.
+- `ch1-islington.ts` to `ch6-wright-state.ts`: the scenes.
+- `wardrobe.ts`: the main character's outfits.
+- The art comes from `src/game/`: `art.ts` (palette from CSS variables, pixel font, people), `scenery.ts`, `shots.ts` (terrace, Himalaya, ocean, USA), and the generated `heroes.ts` and `icons.ts`.
 
-**Engine files** (`src/game/`):
-- `engine.ts`: world building, the loop, input (keyboard, pointer, touch buttons), triggers and cutscenes, speech bubbles, HUD, chapter cards, bosses, level-up banners, the flight sequence. Draws into a 320×180 offscreen buffer and scales it up crisp. Cutscenes are `async` functions with a `lock` counter. The loop sleeps when the canvas is off screen or the tab is hidden.
-- `scenery.ts`: buildings and props (offices, bank branches, the world map, rating board, desks, charts, the apartment).
-- `shots.ts`: full-screen cinematic shots (terrace at night, Himalaya, ocean, USA).
-- `art.ts`: palette read from CSS variables (so the game follows the theme), the 3×5 pixel font and `bigText`, body and look definitions for people.
-- `heroes.ts`, `icons.ts`: generated sprite data. Edit `scripts/sprites/heroes.py` or `icons.py`, preview with `python3 scripts/sprites/heroes.py` (writes `/tmp/heroes.png`, needs Pillow), export with `python3 scripts/sprites/heroes.py src/game/heroes.ts`.
+**A scene** is a function that gets `done` and returns `{ hint, draw(dt), down, move, up, key, guide, where, cap, hintAt }`.
+- `guide()` returns the path the hand should act out: one point is a tap, three equal points are press and hold, more is a drag. Return `null` when there is nothing to do. **Every page needs one.**
+- `where` maps a speaker to the spot above their head. Anyone not listed speaks as a caption.
+- Every scene must also work with `key()` (arrows and Space).
 
-**Controls:** walk with arrows or A/D, jump with Space, Up or W, hit with F (also X and J), go inside with E, Enter, Down or S, skip a scene with Space or Enter, close a card with Esc. Mouse and touch: tap to walk, tap high to jump, tap a building to go in, tap a boss or the hit button to fight. The strip under the game lists these (keys on mouse devices, taps on touch). The game is sized `calc((100svh - 12.5rem) * 16/9)` so the strip stays on screen.
+**Rules:** all words sit on the drawing, never under it. Nobody can lose. Every page can be skipped.
 
-**Debug:** open `/play/?debug`. `window.__game` exposes `state` (position, section, locks, bosses, rating, view and more), `teleport(x)`, `openGates()`, `begin()` and `sections()`. Teleporting past the flight marks it flown and clamps the player after the landing, so automated tests should only teleport forward.
+**Debug:** `/play/?debug` exposes `window.__sketch`: `go(chapter)`, `skip()`, `at()` (as `chapter:page`), `scene()`. `npm run check` plays every page by copying the hand, so it takes about three minutes.
 
 ## Performance
 

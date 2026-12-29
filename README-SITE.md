@@ -13,7 +13,7 @@ Source for my personal site. Built with [Astro](https://astro.build), hosted on 
 | Posts, reviews and "reading now", in the browser | `/secret-vault-only-i-know/` on the site (needs a GitHub key) |
 | Blog posts and book reviews, by hand | `src/content/writing/` (copy `_template.md` for a review, `_template-post.md` for a post) |
 | The book you're reading now | `src/data/reading-now.json` |
-| The game at /play: scenes, lines, bosses | `src/data/game.ts` (levels themselves come from `levels` in `src/data/site.ts`) |
+| The game at /play: pages, lines, outfits | `src/sketch/` (one file per chapter, outfits in `wardrobe.ts`) |
 
 ## Commands
 
@@ -32,11 +32,10 @@ Then add the custom domain `darpan-chapagain.com.np` under the Worker's Settings
 
 ## The game
 
-`/play` is a small pixel game drawn on a canvas, with no image files. It walks through `levels` in `src/data/site.ts` in order and looks up each level's script in `src/data/game.ts` by its `id`.
+`/play` is a sketchbook you play with your hands: six chapters, a few pages each, drawn on a canvas with no image files. There is no walking.
 
-- Change a line: edit the `lines` in that level's `beats`.
-- Add a level: add it to `levels` in `site.ts` with a new `id`, then add a matching entry in `game.ts`. Without an entry it still appears as a short street with one building and its card.
-- The player and the family are drawn in `scripts/sprites/heroes.py` and exported to `src/game/heroes.ts`.
-- The engine lives in `src/game/` (`engine.ts` for play and cutscenes, `scenery.ts` for the street, `shots.ts` for the cinematic shots, `art.ts` for people and the pixel font). It reads the site's colours, so it follows the light and dark theme.
-- Add `?debug` to the URL for a `__game` helper in the console (state and teleport).
-
+- Change a line or a page: open that chapter's file in `src/sketch/` (`ch1-islington.ts` to `ch6-wright-state.ts`). `say(...)` is what people say, `hint(...)` is the instruction.
+- Add a page: write a function that returns a scene, and add it to the `export default [...]` list at the end of the file.
+- Add a chapter: make a new file, then add it to `book` in `main.ts`.
+- Outfits are one line each in `wardrobe.ts`.
+- Add `?debug` to the URL for a `__sketch` helper in the console (`go(chapter)`, `skip()`, `at()`).

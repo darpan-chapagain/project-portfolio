@@ -11,7 +11,7 @@ Then read, in this order:
 
 ## The site in one paragraph
 
-Personal portfolio for **Darpan Chapagain**, a technical product manager (4 years in fintech and SaaS, Nepal) now doing an M.S. in Computer Science at Wright State University in Fairborn, Ohio. He wants product management roles, ideally in fintech. The site is a sketchbook-style portfolio: paper and ink colours, hand-drawn SVG doodles, torn paper, sticky notes, ticket stubs. It has a home page that works as a short trailer, a resume-style Work page, a How I build page, a professional Journey storyboard, a Writing section (built, no posts yet) and a small pixel game at `/play` that tells his story level by level.
+Personal portfolio for **Darpan Chapagain**, a technical product manager (4 years in fintech and SaaS, Nepal) now doing an M.S. in Computer Science at Wright State University in Fairborn, Ohio. He wants product management roles, ideally in fintech. The site is a sketchbook-style portfolio: paper and ink colours, hand-drawn SVG doodles, torn paper, sticky notes, ticket stubs. It has a home page that works as a short trailer, a resume-style Work page, a How I build page, a professional Journey storyboard, a Writing section (built, no posts yet) and a pixel sketchbook game at `/play` that tells his story chapter by chapter.
 
 ## Where things live
 
@@ -69,7 +69,7 @@ Live and working:
 - Work: resume sheet with filters (Fintech, Platforms, AI and vision, Games and systems), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
 - How I build: the full Listen / Decide / Build / Ship board (13 cards, each linking a project) and the toolkit sticky notes.
 - Journey: professional storyboard of the levels.
-- Play: the game, 6 levels plus a sequel teaser, keyboard, mouse and touch controls, an always-visible controls strip under the game.
+- Play: the sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters (2026-12-29).
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 
 - Admin: `/secret-vault-only-i-know/`, for writing and editing posts. Unlocked with a GitHub key only he holds. Not linked anywhere, `noindex`, not in the sitemap.

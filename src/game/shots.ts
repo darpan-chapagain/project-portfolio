@@ -4,7 +4,7 @@ import { W, H, Pen, type Pal, type Sprite, bigText } from './art';
 import { hash, cloud } from './scenery';
 
 /** A mountain range drawn column by column: snow on the peaks, hatching on the rock. */
-function range(p: Pen, pal: Pal, base: number, height: number, seed: number, scroll: number, opts: { snow?: boolean; line?: string; rock?: string; fill?: string } = {}) {
+export function range(p: Pen, pal: Pal, base: number, height: number, seed: number, scroll: number, opts: { snow?: boolean; line?: string; rock?: string; fill?: string } = {}) {
   const line = opts.line ?? pal.line;
   let prev = -1;
   for (let x = 0; x < W; x++) {
@@ -26,6 +26,22 @@ function range(p: Pen, pal: Pal, base: number, height: number, seed: number, scr
     else p.px(x, y);
     prev = y;
   }
+}
+
+/** Dawn, in dithered bands: deep blue up high, warm at the horizon, brightest around the sun. */
+export function dawnSky(p: Pen, k: number, sunX: number, horizon: number) {
+  if (k <= 0) return;
+  const cols = ['#4b628c', '#7a7fa3', '#b98f9c', '#dda184', '#efbd7c', '#f6d58f'];
+  const band = horizon / cols.length;
+  for (let y = 0; y < horizon; y++) {
+    const f = y / band, i = Math.min(cols.length - 1, Math.floor(f)), mix = f - i;
+    p.x.globalAlpha = Math.min(1, k * 1.15);
+    p.c(cols[i]).h(0, W - 1, y);
+    if (i < cols.length - 1 && mix > 0.5) { p.c(cols[i + 1]); for (let x = (y * 3) % 4; x < W; x += mix > 0.75 ? 2 : 4) p.px(x, y); }
+  }
+  // light spreading from where the sun is
+  for (let r = 5; r > 0; r--) { p.x.globalAlpha = k * 0.1; p.c('#fff0b8'); for (let j = -r * 20; j < 6; j++) { const w = Math.floor(Math.sqrt(400 * r * r - j * j)); p.h(sunX - w, sunX + w, horizon - 6 + j); } }
+  p.x.globalAlpha = 1;
 }
 
 function skyShade(p: Pen, pal: Pal, amount: number) {
@@ -50,6 +66,21 @@ function stars(p: Pen, pal: Pal, t: number, alpha: number, n = 60, maxY = 110) {
   p.x.globalAlpha = 1;
 }
 
+/** The skyline's height on the terrace (the same sum as `range` with the terrace's numbers). */
+const terraceRidge = (x: number) => { const u = x / 24 + 3.1; return Math.round(104 - (Math.abs(Math.sin(u * 0.9)) * 0.65 + Math.abs(Math.sin(u * 2.3 + 1.7)) * 0.25 + hash(Math.floor(u * 3)) * 0.1) * 40); };
+let spot: { x: number; y: number } | null = null;
+const SUN = 21;
+/** The sun comes up over the round hill in front of you, as high as it can go with its lower edge still behind the ridge. */
+function sunSpot() {
+  if (spot) return spot;
+  for (let x = 118; x <= 146; x++) {
+    let y = 0;
+    for (let d = -17; d <= 17; d++) y = Math.max(y, terraceRidge(x + d) - Math.sqrt(SUN * SUN - d * d) + 2);
+    if (!spot || y < spot.y) spot = { x, y: Math.round(y) };
+  }
+  return spot!;
+}
+
 /**
  * The terrace at night, seen from behind you: the Himalaya on the horizon, the city's lights,
  * prayer flags overhead, and you looking up. `dawn` goes 0 to 1 as morning comes.
@@ -57,6 +88,15 @@ function stars(p: Pen, pal: Pal, t: number, alpha: number, n = 60, maxY = 110) {
 export function terrace(p: Pen, pal: Pal, t: number, dawn: number, me: Sprite, shooting: number) {
   const night = 1 - dawn;
   p.c(pal.bg).rect(0, 0, W, H);
+  // morning: the sky warms up, and the sun climbs out from behind the peaks
+  const { x: sunX, y: ridge } = sunSpot();
+  dawnSky(p, dawn, sunX, 104);
+  if (dawn > 0) {
+    // it stops half out, so the ridge always hides its lower edge, and nothing shows below the range
+    const r = SUN, e = 1 - (1 - dawn) * (1 - dawn), sy = Math.round(ridge + (1 - e) * (r * 2 + 4));
+    const half = (rad: number, col: string) => { p.c(col); for (let j = -rad; j <= rad; j++) { if (sy + j >= 103) break; const w = Math.floor(Math.sqrt(rad * rad - j * j)); p.h(sunX - w, sunX + w, sy + j); } };
+    half(r, '#fff0b8'); half(r - 3, '#f7d774');
+  }
   // the Himalaya on the horizon, and the valley's houses under it
   range(p, pal, 104, 40, 3.1, 0, { snow: true, line: pal.mid, rock: pal.faint, fill: pal.bg });
   p.c(pal.faint);
@@ -109,7 +149,7 @@ export function terrace(p: Pen, pal: Pal, t: number, dawn: number, me: Sprite, s
     for (let i = 0; i < 16; i++) { p.x.globalAlpha = (1 - i / 16) * (1 - shooting * 0.5); p.px(x + i * 2, y - i * 0.45); }
     p.x.globalAlpha = 1;
   }
-  // the valley's lights, and the sun coming up behind the mountains
+  // the valley's lights
   for (let i = 0; i < 150; i++) {
     const x = Math.round(hash(i * 1.7) * W), y = 107 + Math.round(Math.pow(hash(i * 5.3), 0.7) * 34);
     // not on you or the water tank
@@ -117,13 +157,6 @@ export function terrace(p: Pen, pal: Pal, t: number, dawn: number, me: Sprite, s
     if (night > 0.25 && hash(i + Math.floor(t * 0.7)) > 0.08) { p.x.globalAlpha = Math.min(1, night * 1.4); p.c(pal.yellow).px(x, y); }
   }
   p.x.globalAlpha = 1;
-  if (dawn > 0) {
-    p.x.globalAlpha = Math.min(1, dawn * 1.2);
-    p.c(pal.yellow);
-    const r = Math.round(3 + dawn * 9);
-    for (let j = -r; j <= 0; j++) { const hw = Math.floor(Math.sqrt(r * r - j * j)); p.h(220 - hw, 220 + hw, 97 + j); }
-    p.x.globalAlpha = 1;
-  }
 }
 
 /** Over the Himalaya: three ranges sliding past and the plane crossing. */

@@ -61,13 +61,16 @@ Order, top to bottom:
 - He wants **likes and comments** from visitors (built 2026-12-28), and a **newsletter** (on hold).
 
 ### Play (the game)
-Inspired by his friend Manas Bhattarai's site. Requirements:
-- **Controls:** keyboard, mouse and touch, all working together. Controls are **always visible under the game**, in the site's style.
-- Building entry: the **IN** prompt appears when you're near the building, not only at the door.
-- An **attack button**, and clicking an enemy attacks it.
-- **Level up like Mario** eating a mushroom after each level.
-- A proper **sprite for every skill and achievement**.
-- **Easy to change** lines and add levels later, including new chapters in between.
+The first version was a side-scroller. He found it too long with too little to do, and on 2026-12-29 chose a **sketchbook**: no walking, every page is something you do with your hands, with film scenes in between.
+- **Keyboard, mouse and touch** all work.
+- A **guiding hand** acts out what to do on every page.
+- **All text inside the scene**: bubbles above heads, captions, instructions. Nobody reads a strip below the game.
+- **Page turn** when the chapter changes, with a TURN PAGE sign at the end of each one.
+- **Level up** after each chapter.
+- He **dresses for the scene** (hoodie, gown, pyjamas, shirt and tie, blazer, apron and so on).
+- Leaving home: the questions on the terrace come first, then sunrise, packing, and the goodbye where the family cries.
+- **Keep pages short.** He cut the outage from 14 lines to 5.
+- **Easy to change** lines and add chapters later.
 
 The story, level by level (this is personal by design):
 1. **Islington College.** COVID, working remotely, time management was hard, but he made it through with a great grade (First Class Honours) while still doing great work. Promoted to team lead.
