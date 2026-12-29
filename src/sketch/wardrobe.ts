@@ -53,6 +53,8 @@ function dress(o: Outfit, pose: string): string[] {
     if (pose === 'hug') put(0, 12, ['....kkkkkkkkkk', `...k${D}${M}k${M}${M}${M}${M}${M}${M}s`, `...k${D}${M}kkkkkkkk`]);
     for (let y = 18; y < 21; y++) { const l = o.shorts && y > 18 ? 's' : P; put(0, y, [`...k${l}${l}k${l}${l}k....`]); }
     put(0, 21, [`..kk${S}kkk${S}kk..`]);
+    // running and jumping: the hero's own legs, in this outfit's colours
+    if (pose === 'walkA' || pose === 'walkB' || pose === 'jump') for (let y = 18; y < 22; y++) grid[y] = [...src[y]].map((c) => (c === 'b' ? P : c === 'w' ? S : c));
     (o.add ?? []).forEach(([x, y, r]) => put(x, y, r));
   }
   return grid.map((r) => r.join(''));
@@ -73,11 +75,10 @@ export function wear(name: string, pal: Pal): Worn {
     if (extra.includes('mala')) {
       // a marigold garland, over the jacket
       const gar = (s: Sprite, left: boolean) => { const x = s.getContext('2d')!; [[6, 12], [7, 13], [7, 14], [8, 15], [9, 15], [10, 14], [10, 13], [10, 12]].forEach(([i, j], q) => { x.fillStyle = q % 2 ? '#ecd96f' : '#e08a3c'; x.fillRect(left ? 13 - i : i, j, 1, 1); }); };
-      (['idle', 'cry'] as const).forEach((k) => { gar(out.r[k], false); gar(out.l[k], true); });
+      (['idle', 'cry', 'walkA', 'walkB', 'jump'] as const).forEach((k) => { gar(out.r[k], false); gar(out.l[k], true); });
     }
   } else {
-    const o = OUTFITS[base], r = Object.fromEntries((['idle', 'cry', 'hug'] as const).map((k) => [k, mk(dress(o, k))])) as unknown as Frames;
-    r.walkA = r.walkB = r.jump = r.idle;
+    const o = OUTFITS[base], r = Object.fromEntries((['idle', 'cry', 'hug', 'walkA', 'walkB', 'jump'] as const).map((k) => [k, mk(dress(o, k))])) as unknown as Frames;
     const l = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, flipped(v)])) as Frames;
     out = { r, l, w: 14, h: 22, back: mk(dress(o, 'back')), backUp: mk(dress(o, 'backUp')) };
   }
