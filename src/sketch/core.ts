@@ -2,7 +2,7 @@
 // Every chapter file exports scenes; main.ts puts them in order. The markup is in pages/play/sketchbook.astro.
 import { W, H, G, Pen, readPal, makePerson, heroSprite, iconSprites, sprite, bigText, type Pal } from '../game/art';
 import { wear } from './wardrobe';
-import { DIPLOMA, suitcase } from '../game/art';
+import { DIPLOMA, HAND, suitcase } from '../game/art';
 import * as S from '../game/scenery';
 
 export type P = { x: number; y: number };
@@ -124,7 +124,6 @@ export const straight = (a: P, b: P, n = 24): P[] => Array.from({ length: n + 1 
 
 // ------------------------------------------------------------ the guiding hand
 // Shows the move when a scene opens, and again whenever the player has been still for a while.
-export const HAND = ['...kk.......', '..kwwk......', '..kwwk......', '..kwwk......', '..kwwkkk....', '..kwwkwwkkk.', 'kkkwwkwwkwwk', 'kwwwwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '.kwwwwwwwwk.', '..kwwwwwwwk.', '..kwwwwwwk..', '..kkkkkkkk..'];
 export const hand = sprite(HAND, { ...pal!, line: '#1c1915', fill: '#ffffff' });
 export const WAIT = 2.6;
 export let idle = 0, holding = false, demo: P[] | null = null, demoT = 0;

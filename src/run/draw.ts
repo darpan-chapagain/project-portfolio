@@ -1,10 +1,10 @@
 // The pictures for the side-scroller. Everything is drawn from code, in the site's palette.
-import { bigText, flipped, H, iconSprites, makePerson, Pen, readPal, sprite, STAR, suitcase, W, type FrameSet, type Pal, type Sprite } from '../game/art';
+import { bigText, flipped, H, HAND, iconSprites, makePerson, Pen, readPal, sprite, STAR, suitcase, W, type FrameSet, type Pal, type Sprite } from '../game/art';
 import * as S from '../game/scenery';
-import { himalaya, ocean, range, usa } from '../game/shots';
+import { himalaya, ocean, range, terrace, usa } from '../game/shots';
 import { wear } from '../sketch/wardrobe';
 import { LEVELS, ROWS, T, type Foe, type Level } from './levels';
-import { FLOOR, type World } from './world';
+import { FLOOR, LIFE, lives, type World } from './world';
 
 const FOES: Record<Foe, string[]> = {
   clock: ['..kk.....kk..', '.kyyk...kyyk.', '..kkkkkkkkk..', '.kwwwwkwwwwk.', 'kwkkwwkwwkkwk', 'kwwkkwkwkkwwk', 'kwwwwwkrrwwwk', 'kwwwkkkkkwwwk', '.kwwwwwwwwwk.', '..kkkkkkkkk..', '..kk.....kk..'],
@@ -28,6 +28,7 @@ const INK = '#1c1915';
 
 export class View {
   p: Pen; x: CanvasRenderingContext2D; pal!: Pal; icons!: Record<string, Sprite>; people = new Map<string, FrameSet>(); foes!: Record<Foe, [Sprite, Sprite]>;
+  coarse = matchMedia('(pointer: coarse)').matches; hand!: Sprite;
   star!: Sprite; heart!: Sprite; bag!: Sprite; planeImg!: Sprite; none = document.createElement('canvas'); skies = new Map<string, Sprite>(); photo!: Pal;
   constructor(public canvas: HTMLCanvasElement) { this.x = canvas.getContext('2d')!; this.p = new Pen(this.x); this.none.width = this.none.height = 1; this.theme(); }
 
@@ -35,7 +36,8 @@ export class View {
     const pal = (this.pal = readPal()), solid = (this.photo = { ...pal, line: INK, fill: '#fbf8f0', red: '#d9674d' });
     this.icons = iconSprites(solid); this.people.clear(); this.skies.clear();
     this.foes = Object.fromEntries(Object.entries(FOES).map(([k, v]) => { const s = sprite(v, solid); return [k, [s, flipped(s)]]; })) as Record<Foe, [Sprite, Sprite]>;
-    this.star = sprite(STAR, solid); this.bag = suitcase(solid);
+    this.star = sprite(STAR, solid); this.bag = suitcase(solid); this.hand = sprite(HAND, { ...solid, fill: '#ffffff' });
+    this.icons.momo = sprite(['.....kk.....', '...kkwwkk...', '..kwHwwHwk..', '.kwwHwwHwwk.', 'kwHwwHHwwHwk', 'kwwHwwwwHwwk', 'kwwwwwwwwwwk', '.kHHwwwwHHk.', '..kkkkkkkk..'], solid);
     this.heart = sprite(['.kk.kk.', 'krrkrrk', 'krrrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'], solid);
     this.planeImg = document.createElement('canvas'); this.planeImg.width = 66; this.planeImg.height = 30; S.plane(new Pen(this.planeImg.getContext('2d')!), pal, 2, 24, false, 0);
   }
@@ -108,7 +110,7 @@ export class View {
     const { p, pal, x } = this, t = w.clock, X = (v: number) => Math.round(v - w.cam);
     for (const e of w.ents) {
       const sx = X(e.x); if (sx < -170 || sx > W + 60) continue;
-      if (e.k === 'deco') { x.save(); x.translate(0, -2); if (['stupa', 'familyhome', 'tree'].includes(e.type)) S.prop(p, pal, e.type, sx, t, 0, { lit: [1, 4], door: 1 }); else S.building(p, pal, e.type, sx, e.sign ?? '', e.note, t, 0); x.restore(); }
+      if (e.k === 'deco') { x.save(); x.translate(0, -2); if (['stupa', 'familyhome', 'tree'].includes(e.type)) S.prop(p, pal, e.type, sx, t, 0, w.cine?.kind === 'home' ? { lit: w.cine.lit, door: w.cine.open ? 1 : 0 } : { lit: w.dawn ? [] : [1, 3], door: 0, figures: !w.dawn }); else S.building(p, pal, e.type, sx, e.sign ?? '', e.note, t, 0); x.restore(); }
     }
     // the flag pole, or the plane
     const end = X(w.lv.end * T);
@@ -126,8 +128,8 @@ export class View {
       else if (e.k === 'lift') { p.panel(sx, e.y, e.w, 7, '#ecd96f', INK); p.c(INK); for (let i = 5; i < e.w; i += 8) p.rect(sx + i, e.y + 3, 3, 1); p.c('#d9674d').rect(sx + 2, e.y + 7, 3, 3); p.rect(sx + e.w - 5, e.y + 7, 3, 3); }
       else if (e.k === 'spring') { const c = e.t < 0.14 ? 4 : 0; p.c(INK); for (let i = 0; i < 3; i++) p.line(sx - 6, e.y - 1 - i * 2, sx + 6, e.y - 2 - i * 2); p.panel(sx - 8, e.y - 9 + (e.t < 0.05 ? 3 : -c), 17, 4, '#d9674d', INK); }
       else if (e.k === 'mate' || e.k === 'talk') { if (e.who) { const q = this.who(e.who), f = w.p.x > e.x ? q.r : q.l, dip = e.k === 'mate' && e.t < 0.15 ? 3 : 0; this.big(f[e.k === 'mate' && e.t < 0.6 ? 'jump' : 'idle'], sx, e.y + dip, 1 - dip * 0.05, 1); if (e.k === 'mate') { p.c('#ecd96f'); const y = e.y - 27 - Math.abs(Math.sin(t * 4)) * 4; for (let i = 0; i < 4; i++) p.h(sx - 3 + i, sx + 3 - i, y + i); } } }
-      else if (e.k === 'hug') { const q = this.who(e.who), hug = e.done && w.p.hug > 0 && Math.abs(w.p.x - e.x) < 20; this.big(q.l[hug ? 'hug' : 'cry'], sx, e.y + Math.round(Math.abs(Math.sin(t * 6 + e.x))), 1); this.tears(sx - 4, e.y - q.h + 8, e.x); if (e.done) x.drawImage(this.heart, sx - 3, Math.round(e.y - q.h - 12 + Math.sin(t * 3) * 2)); }
-      else if (e.k === 'wear' && !e.done) this.big(this.bag, sx, e.y, 1.5);
+      else if (e.k === 'hug') { if (!e.out) continue; if (e.walk) { const q = this.who(e.who); this.big(q.r[Math.floor(t * 8 + e.at) % 2 ? 'walkA' : 'walkB'], sx, e.y, 1); continue; } if (w.cine?.cheer) { const q = this.who(e.who), up = Math.round(Math.abs(Math.sin(t * 7 + e.at)) * 7); this.big(q.r[up > 2 ? 'jump' : 'cry'], sx, e.y - up, 1); this.tears(sx + 2, e.y - up - q.h + 8, e.x); x.drawImage(this.heart, sx - 3, Math.round(e.y - q.h - 16 + Math.sin(t * 3 + e.at) * 3)); continue; } const q = this.who(e.who), hug = e.done && w.p.hug > 0 && Math.abs(w.p.x - e.x) < 20; this.big(q.l[hug ? 'hug' : 'cry'], sx, e.y + Math.round(Math.abs(Math.sin(t * 6 + e.x))), 1); this.tears(sx - 4, e.y - q.h + 8, e.x); if (e.done) x.drawImage(this.heart, sx - 3, Math.round(e.y - q.h - 12 + Math.sin(t * 3) * 2)); }
+      else if (e.k === 'tip') this.tip(e.what, sx, e.y, t);
       else if (e.k === 'foe') {
         const s = this.foes[e.look][e.vx > 0 ? 1 : 0];
         if (e.dead) { if (e.dead < 0.3) this.big(s, sx, e.y, 0.3, 1.2); continue; }
@@ -142,28 +144,41 @@ export class View {
 
   private boss(w: World) {
     const b = w.boss; if (!b || b.dead > 1.1) return;
-    const { p, x } = this, sx = Math.round(b.x - w.cam), t = w.clock, hit = b.safe > 0.9 && b.hp < 3, sh = hit || b.dead ? Math.round(Math.sin(t * 60) * 3) : 0;
-    x.globalAlpha = b.safe > 0 && b.hp < 3 && Math.floor(t * 14) % 2 ? 0.45 : 1;
+    const { p, x } = this, sx = Math.round(b.x - w.cam), t = w.clock, hit = b.safe > 0.9 || b.chip > 0.12, sh = hit || b.dead ? Math.round(Math.sin(t * 60) * 3) : 0;
+    x.globalAlpha = b.safe > 0 && Math.floor(t * 14) % 2 ? 0.45 : 1;
     if (b.kind === 'clock') this.big(this.foes.clock[0], sx + sh, b.y, b.st === 'in' && b.y >= FLOOR ? 2.7 + Math.sin(b.t * 9) * 0.12 : 3.1, 3);
     else if (b.kind === 'deadline') this.big(this.foes.deadline[b.vx > 0 ? 1 : 0], sx + sh + (b.st === 'in' && b.t > 0.4 ? Math.round(Math.sin(t * 50) * 2) : 0), b.y, b.st === 'stuck' ? 2.6 : 3, b.st === 'charge' ? 3.3 : 3);
     else if (b.kind === 'outage') {
       const y = Math.round(b.y - 12), c = '#6b7488'; for (const [dx, dy, r] of [[-15, 2, 10], [15, 2, 10], [-5, -5, 13], [7, -3, 12], [0, 4, 11]]) { p.c(INK).disc(sx + sh + dx, y + dy, r + 1); } for (const [dx, dy, r] of [[-15, 2, 10], [15, 2, 10], [-5, -5, 13], [7, -3, 12], [0, 4, 11]]) p.c(c).disc(sx + sh + dx, y + dy, r);
       p.c('#fbf8f0').rect(sx + sh - 11, y - 3, 7, 6); p.rect(sx + sh + 5, y - 3, 7, 6); p.c('#d9674d').rect(sx + sh - 8, y - 1, 3, 4); p.rect(sx + sh + 6, y - 1, 3, 4); p.c(INK).line(sx + sh - 13, y - 7, sx + sh - 4, y - 3); p.line(sx + sh + 13, y - 7, sx + sh + 4, y - 3); p.rect(sx + sh - 5, y + 7, 11, 2);
     } else if (b.kind === 'records') {
-      for (let i = 0; i < b.hp || (b.dead && i < 1); i++) { const y = b.y - 14 * (i + 1), o = sh + Math.round(Math.sin(t * 3 + i) * 1.5); p.panel(sx - 17 + o, y, 34, 15, i % 2 ? '#9fb0c4' : '#86a3c7', INK); p.c(INK).rect(sx - 5 + o, y + 5, 10, 2); }
+      for (let i = 0; i < lives(b) || (b.dead && i < 1); i++) { const y = b.y - 14 * (i + 1), o = sh + Math.round(Math.sin(t * 3 + i) * 1.5); p.panel(sx - 17 + o, y, 34, 15, i % 2 ? '#9fb0c4' : '#86a3c7', INK); p.c(INK).rect(sx - 5 + o, y + 5, 10, 2); }
       const y = b.y - b.h; p.panel(sx - 14 + sh, y - 3, 28, 12, '#fbf8f0', INK); p.c(INK).rect(sx - 8 + sh, y + 2, 3, 3); p.rect(sx + 6 + sh, y + 2, 3, 3); p.line(sx - 11 + sh, y - 1, sx - 4 + sh, y + 1); p.line(sx + 11 + sh, y - 1, sx + 4 + sh, y + 1);
     } else for (const [i, q] of w.bossParts().entries()) { const o = Math.round(Math.abs(Math.sin(t * 9 + i)) * 2); this.big(this.foes.ticket[b.vx > 0 ? 1 : 0], q.x - w.cam + sh, q.y - o, 1.9, 1.35); }
     x.globalAlpha = 1;
-    if (!b.dead) for (let i = 0; i < 3; i++) { p.c(INK).disc(148 + i * 12, 26, 4); p.c(i < b.hp ? '#d9674d' : '#b9b3a7').disc(148 + i * 12, 26, 3); }
+    if (!b.dead) { const n = 3 * LIFE; p.c(INK).rect(159 - n * 4, 22, n * 8 + 2, 8); for (let i = 0; i < n; i++) p.c(i < b.hp ? '#d9674d' : '#b9b3a7').rect(160 - n * 4 + i * 8 + (i % LIFE ? 0 : 1), 23, i % LIFE ? 7 : 6, 6); }
   }
 
   private hero(w: World) {
-    const q = w.p, o = wear(w.outfit, this.pal), t = w.clock; if (q.inv > 0 && Math.floor(t * 16) % 2 && w.mode === 'run') return;
+    const q = w.p, o = wear(w.outfit, this.pal), t = w.clock; if ((q.inv > 0 && Math.floor(t * 16) % 2 && w.mode === 'run') || w.cine?.hidden) return;
+    if (w.lv.look === 'night' && w.dawn) this.big(this.bag, q.x - w.cam - q.face * 9, q.y - (q.on ? 0 : 2), 1);
+    if (q.momo > 0 && (q.momo > 1.5 || Math.floor(t * 10) % 2)) { const c = ['#ecd96f', '#d9674d', '#8fb487', '#86a3c7']; for (let i = 0; i < 10; i++) { const a = i * 0.628 + t * 5; this.p.c(c[i % 4]).rect(q.x - w.cam + Math.cos(a) * 13, q.y - 11 + Math.sin(a) * 15, 3, 3); } for (let i = 1; i < 4; i++) { this.x.globalAlpha = 0.34 - i * 0.08; const g = wear(w.outfit, this.pal); this.big((q.face > 0 ? g.r : g.l)[q.on ? 'walkA' : 'jump'], q.x - w.cam - q.vx * 0.045 * i, q.y, 1); } this.x.globalAlpha = 1; }
     const face = w.spin > 0 ? (Math.floor(t * 18) % 2 ? 1 : -1) : q.face, f = face > 0 ? o.r : o.l;
     const pose = q.hug > 0 ? 'hug' : w.mode === 'pole' && w.t < 0.65 ? 'hug' : !q.on ? 'jump' : Math.abs(q.vx) > 10 || (w.mode === 'pole' && w.t > 2.2 && w.n < LEVELS.length - 1) ? (Math.floor(q.step / 9) % 2 ? 'walkA' : 'walkB') : 'idle';
     this.big(f[pose], q.x - w.cam, q.y, 1 - q.squash, 1 + q.squash * 0.8);
     if (q.hug > 0 || (w.lv.look === 'night' && w.outfit.includes('tika') && w.mode === 'run')) this.tears(q.x - w.cam + 2, q.y - 14, 3);
     if (w.spin > 0) { this.p.c('#ecd96f'); for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 9, r = 12 + (0.7 - w.spin) * 26; this.p.rect(q.x - w.cam + Math.cos(a) * r, q.y - 11 + Math.sin(a) * r, 2, 2); } }
+  }
+
+  /** The controls, drawn where you need them: keys on a computer, a tapping hand on a phone. */
+  private tip(what: 'run' | 'jump' | 'throw', x: number, y: number, t: number) {
+    const { p } = this, on = t % 1.3 < 0.5, cap = (s: string, cx: number, w: number, down: boolean) => { const d = down ? 2 : 0; p.c(INK).rect(cx - w / 2, y + 3, w, 14); p.panel(cx - w / 2, y + d, w, 14, down ? '#ecd96f' : '#fbf8f0', INK); if (s) p.c(INK).text(s, cx + 0.5, y + 5 + d, 'center'); };
+    if (what === 'run') {
+      cap('', x - 9, 16, false); cap('', x + 9, 16, on); const d = on ? 2 : 0;
+      for (let i = 0; i < 4; i++) { p.c(INK).v(x - 11 + i, y + 7 - i, y + 7 + i); p.v(x + 11 - i, y + 7 - i + d, y + 7 + i + d); }
+    } else cap(this.coarse ? what : what === 'jump' ? 'SPACE' : 'F', x, this.coarse ? 32 : what === 'jump' ? 40 : 16, on);
+    if (this.coarse) this.big(this.hand, x + (what === 'run' ? 11 : 8), y + 26 + (on ? 0 : 5), 1.3);
+    if (!this.coarse) p.c(INK).text(what === 'throw' ? 'THROW A PLANE' : what === 'jump' ? 'HOLD: HIGHER' : 'RUN', x, y + 21, 'center');
   }
 
   private shots(w: World) {
@@ -194,20 +209,38 @@ export class View {
     if (f.wipe > 0) { const len = W + 200, left = W + 50 - f.wipe * (W + len + 100), cols = pal.dark ? ['#4a5160', '#6d7585', '#8f97a6'] : ['#c3ccd8', '#dfe5ec', '#fbf8f0']; cols.forEach((c, n) => { const a = left + n * 24, b = left + len - n * 24; p.c(c); if (b > a) p.rect(Math.max(-2, a), 0, Math.max(0, Math.min(W + 2, b) - Math.max(-2, a)), H); for (let i = 0; i < 9; i++) for (const e of [a + S.hash(i * 3 + n) * 14, b - S.hash(i * 7 + n) * 14]) p.disc(Math.round(e), i * 23 - 4, Math.round(17 + S.hash(i * 5.7 + n) * 14)); }); }
   }
 
+  /** Behind him, on the terrace, the night before he leaves. */
+  private night(w: World) {
+    const { p, pal, x } = this, c = w.cine!, d = c.dawn;
+    terrace(p, pal, w.clock, d, wear('sweater', pal).backUp, c.shoot);
+    const g = x.createLinearGradient(0, 0, 0, H); x.globalCompositeOperation = 'multiply';
+    const tint = (a: string, b: string) => mix(a, b, Math.round(d * 20) / 20);
+    g.addColorStop(0, tint('#6f7fc4', '#ffffff')); g.addColorStop(0.6, tint('#a58fc4', '#ffe6cc')); g.addColorStop(1, tint('#5c5f96', '#f2c9a4'));
+    x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+    // the lights sit on top of the night: stars, the houses below, one shooting star
+    const n = Math.max(0, 1 - d * 1.6); if (!n) return;
+    for (let i = 0; i < 110; i++) { const sx = S.hash(i * 3.3) * W, sy = 14 + S.hash(i * 9.1) * 58, big = i % 13 === 0; x.globalAlpha = n * (S.hash(i + Math.floor(w.clock * 2)) > 0.15 ? 0.95 : 0.3); p.c(i % 5 ? '#fbf8f0' : '#fff0b8').px(sx, sy); if (big) { p.px(sx - 1, sy); p.px(sx + 1, sy); p.px(sx, sy - 1); p.px(sx, sy + 1); } }
+    x.globalAlpha = n; p.c('#ecd96f'); for (let i = 0; i < 80; i++) { const sx = S.hash(i * 1.7) * W, sy = 108 + S.hash(i * 5.3) * 34; if ((sx > 108 && sx < 158) || (sx > 262 && sx < 310)) continue; p.rect(sx, sy, i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+    if (c.shoot > 0 && c.shoot < 1) { const sx = 285 - c.shoot * 190, sy = 34 + c.shoot * 34; for (let i = 0; i < 34; i++) { x.globalAlpha = (1 - i / 34) * n; p.c('#fff0b8').rect(sx + i * 1.6, sy - i * 0.3, i < 6 ? 2 : 1, i < 6 ? 2 : 1); } }
+    x.globalAlpha = 1;
+  }
+
   render(w: World) {
     const { p, x } = this; this.clock = w.clock; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.imageSmoothingEnabled = false;
     x.save(); if (w.shake > 0) x.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 5));
     if (w.mode === 'fly') this.flight(w);
+    else if (w.cine?.view === 'terrace') this.night(w);
     else {
-      const k = Math.min(1, w.cam / Math.max(1, w.lv.end * T - W)), cam = w.cam; w.cam = Math.round(cam);
+      const far = Math.min(1, w.cam / Math.max(1, w.lv.end * T - W)), k = w.lv.look === 'night' ? (w.dawn ? 0.95 : far * 0.3) : far, cam = w.cam; w.cam = Math.round(cam);
       this.sky(w.lv, k, w.boss?.kind === 'outage' && !w.boss.dead ? 1 : 0); this.back(w, k); this.tiles(w); this.things(w); this.boss(w); this.shots(w); this.hero(w);
-      for (const q of w.pops) { const s = this.icons[q.icon] ?? this.star, y = q.y - Math.min(1, q.t * 3) * 18; x.globalAlpha = q.t > 0.8 ? (1.1 - q.t) / 0.3 : 1; p.panel(q.x - w.cam - 10, y - 18, 21, 20, '#fbf8f0', INK); this.big(s, q.x - w.cam + 0.5, y - 2, 1.3); x.globalAlpha = 1; }
+      for (const q of w.pops) { if (q.text) { const y = q.y - 14 - Math.min(1, q.t * 3) * 14; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) bigText(p.c(INK), q.text, q.x - w.cam + i, y + j, 2, 'center'); bigText(p.c('#ecd96f'), q.text, q.x - w.cam, y, 2, 'center'); continue; } const s = this.icons[q.icon] ?? this.star, y = q.y - Math.min(1, q.t * 3) * 18; x.globalAlpha = q.t > 0.8 ? (1.1 - q.t) / 0.3 : 1; p.panel(q.x - w.cam - 10, y - 18, 21, 20, '#fbf8f0', INK); this.big(s, q.x - w.cam + 0.5, y - 2, 1.3); x.globalAlpha = 1; }
       for (const b of w.bits) p.c(b.col).rect(b.x - w.cam, b.y, 2, 2);
       if (w.lv.look === 'snow') { p.c('#ffffff'); for (let i = 0; i < 60; i++) { const sx = (S.hash(i) * 400 + Math.sin(w.clock + i) * 8 - w.cam * 0.5) % 340, y = (S.hash(i * 3) * 190 + w.clock * (18 + S.hash(i * 7) * 22)) % 190; p.rect(sx < -10 ? sx + 340 : sx, y - 5, i % 4 ? 1 : 2, i % 4 ? 1 : 2); } }
       w.cam = cam;
     }
+    if (w.cine) { const h = Math.round(Math.min(1, w.cine.t * 3) * 12); p.c('#0d0c0a').rect(0, 0, W, h); p.rect(0, H - h, W, h); }
     if (w.mode === 'fly') for (const b of w.bits) p.c(b.col).rect(b.x, b.y, 2, 2);
     x.restore();
-    if (w.iris < 1 && w.t > 0) { const cx = w.mode === 'fly' ? 92 : w.p.x - w.cam, cy = w.mode === 'fly' ? 80 : w.p.y - 12, r = w.iris * w.iris * 340; p.c('#0d0c0a'); for (let y = 0; y < H; y++) { const d = r * r - (y - cy) * (y - cy); if (d <= 0) p.h(0, W, y); else { const q = Math.sqrt(d); if (cx - q > 0) p.h(0, cx - q, y); if (cx + q < W) p.h(cx + q, W, y); } } }
+    if (w.iris < 1 && w.t > 0) { const back = w.cine?.view === 'terrace', cx = w.mode === 'fly' ? 92 : back ? 133 : w.p.x - w.cam, cy = w.mode === 'fly' || back ? 80 : w.p.y - 12, r = w.iris * w.iris * 340; p.c('#0d0c0a'); for (let y = 0; y < H; y++) { const d = r * r - (y - cy) * (y - cy); if (d <= 0) p.h(0, W, y); else { const q = Math.sqrt(d); if (cx - q > 0) p.h(0, cx - q, y); if (cx + q < W) p.h(cx + q, W, y); } } }
   }
 }

@@ -472,3 +472,6 @@ export const PHONE = [
   'kwwwk',
   'kkkkk',
 ];
+
+/** The pointing hand that shows people what to press. */
+export const HAND = ['...kk.......', '..kwwk......', '..kwwk......', '..kwwk......', '..kwwkkk....', '..kwwkwwkkk.', 'kkkwwkwwkwwk', 'kwwwwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '.kwwwwwwwwk.', '..kwwwwwwwk.', '..kwwwwwwk..', '..kkkkkkkk..'];

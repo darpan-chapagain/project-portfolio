@@ -7,18 +7,25 @@ const RUN = 122, UP = 580, DOWN = 980, JUMP = 268, FALL = 330;
 export type Keys = { left: boolean; right: boolean; up: boolean; down: boolean; jump: boolean; hit: boolean };
 export const noKeys = (): Keys => ({ left: false, right: false, up: false, down: false, jump: false, hit: false });
 export type Shot = { k: 'plane' | 'wave' | 'file' | 'bolt'; x: number; y: number; vx: number; vy: number; t: number };
-export type BossState = { kind: Boss; x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; safe: number; st: string; t: number; n: number; dead: number; trail: { x: number }[] };
-type Talk = { who: string; line: string; x: number; y: number; me: boolean; left: number };
+export type BossState = { kind: Boss; x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; safe: number; st: string; t: number; n: number; dead: number; intro: number; chip: number; trail: { x: number }[] };
+type Talk = { who: string; line: string; x: number; y: number; me: boolean; left: number; fix?: boolean };
+/** A cutscene: `view` says what fills the frame; the rest is the house and who's in it. */
+export type Cine = { kind: 'home' | 'bye'; t: number; view: 'level' | 'terrace'; x0: number; door: number; lit: number[]; open: boolean; hidden: boolean; dawn: number; shoot: number; cam: number; cheer: boolean };
+/** One stomp takes a whole life off a boss. A paper plane takes a quarter. */
+export const LIFE = 4;
+export const lives = (b: { hp: number }) => Math.ceil(b.hp / LIFE);
+const BEATS = { home: [2.6, 5, 6.8, 8.6, 11.6, 13.9, 17.8], bye: [4.1] };
 
 export class World {
   n = 0; lv!: Level; ents: Ent[] = []; grid!: Uint8Array;
-  mode: 'run' | 'pole' | 'next' | 'fly' | 'end' = 'run';
+  mode: 'run' | 'pole' | 'next' | 'scene' | 'fly' | 'end' = 'run';
   t = 0; clock = 0; cam = 0; shake = 0; freeze = 0;
-  p = { x: 0, y: 0, vx: 0, vy: 0, on: false, face: 1, coy: 0, buf: 0, inv: 0, step: 0, squash: 0, hug: 0 };
+  p = { x: 0, y: 0, vx: 0, vy: 0, on: false, face: 1, coy: 0, buf: 0, inv: 0, step: 0, squash: 0, hug: 0, momo: 0, combo: 0 };
   safe = { x: 0, y: 0 }; ride: Extract<Ent, { k: 'lift' }> | null = null; held = false; cool = 0;
   stars = 0; skills: string[] = []; banks = 0; outfit = ''; spin = 0;
   shots: Shot[] = []; bumps: { c: number; r: number; t: number }[] = []; bits: { x: number; y: number; vx: number; vy: number; life: number; col: string }[] = [];
-  pops: { x: number; y: number; icon: string; t: number }[] = [];
+  pops: { x: number; y: number; icon: string; t: number; text?: string }[] = [];
+  cine: Cine | null = null; dawn = 0; slow = 0; time = 0; thrower = false;
   boss: BossState | null = null; bossOn = false; talk: Talk | null = null; toast = ''; toastT = 0; banner = ''; bannerSub = ''; tag = '';
   fly = { y: 80, vy: 0, k: 0, part: 0, wipe: 0, stars: [] as { x: number; y: number; on: boolean }[], storms: [] as { x: number; y: number }[], inv: 0 };
   hurts = 0; falls = 0; iris = 1; poleY = 0;
@@ -27,7 +34,7 @@ export class World {
 
   load(n: number) {
     this.n = n; this.lv = LEVELS[n](); this.ents = this.lv.ents; this.grid = this.lv.grid; this.mode = 'run'; this.t = 0; this.cam = 0;
-    Object.assign(this.p, { x: 28, y: FLOOR, vx: 0, vy: 0, on: true, face: 1, inv: 0, hug: 0 });
+    Object.assign(this.p, { x: 28, y: FLOOR, vx: 0, vy: 0, on: true, face: 1, inv: 0, hug: 0, momo: 0, combo: 0 }); this.cine = null; this.dawn = 0; this.slow = 0;
     this.safe = { x: 28, y: FLOOR }; this.ride = null; this.shots = []; this.bumps = []; this.bits = []; this.pops = []; this.boss = null; this.bossOn = false;
     this.talk = null; this.tag = n === 1 ? 'App rating 4.5' : n === 2 ? '0 of 16 banks live' : ''; this.banks = 0; this.banner = ''; this.outfit = this.lv.outfit; this.spin = 0.5; this.iris = 0; this.freeze = 0;
   }
@@ -41,12 +48,16 @@ export class World {
   learn(name: string, icon: string, x: number, y: number) { if (!this.skills.includes(name)) this.skills.push(name); this.pops.push({ x, y, icon, t: 0 }); this.note(name); }
 
   hurt(dir: number) {
-    const p = this.p; if (p.inv > 0 || this.mode !== 'run') return;
+    const p = this.p; if (p.inv > 0 || p.momo > 0 || this.mode !== 'run') return;
     p.inv = 1.5; p.vx = dir * 130; p.vy = -170; p.on = false; this.shake = 0.2; this.hurts++;
     const lost = Math.min(3, this.stars); this.stars -= lost; this.burst(p.x, p.y - 12, lost ? '#ecd96f' : '#d9795f', 6 + lost * 3, 110);
   }
 
   step(dt: number, k: Keys) {
+    // a beat of stillness on a hit, and slow motion when a boss goes down
+    if (this.freeze > 0) { this.freeze -= dt; return; }
+    if (this.slow > 0) { this.slow -= dt; dt *= 0.3; }
+    if (this.mode === 'run' || this.mode === 'fly') this.time += dt;
     this.clock += dt; this.t += dt; this.shake = Math.max(0, this.shake - dt); this.toastT = Math.max(0, this.toastT - dt); this.spin = Math.max(0, this.spin - dt);
     if (this.talk && (this.talk.left -= dt) <= 0) this.talk = null;
     this.bits = this.bits.filter((b) => (b.life -= dt) > 0); for (const b of this.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 320 * dt; }
@@ -56,17 +67,18 @@ export class World {
     if (this.mode === 'run') this.run(dt, k);
     else if (this.mode === 'pole') this.pole(dt);
     else if (this.mode === 'fly') this.flight(dt, k);
+    else if (this.mode === 'scene') this.play(dt, k);
     else if (this.mode === 'next') { this.iris = Math.max(0, this.iris - dt * 2.2); if (this.iris <= 0) this.load(this.n + 1); }
-    if (this.mode === 'run' || this.mode === 'pole') {
+    if (this.mode === 'run' || this.mode === 'pole' || this.mode === 'scene') {
       const max = this.lv.cols * T - VW, lock = this.bossOn && this.boss ? this.lv.boss!.at * T : -1;
-      const want = lock >= 0 ? lock : Math.max(0, Math.min(max, this.p.x - 130 + this.p.face * 16));
+      const want = this.mode === 'scene' && this.cine ? Math.max(0, Math.min(max, this.cine.cam)) : lock >= 0 ? lock : Math.max(0, Math.min(max, this.p.x - 130 + this.p.face * 16));
       this.cam += (want - this.cam) * Math.min(1, dt * 7);
     }
   }
 
   private run(dt: number, k: Keys) {
     const p = this.p, lv = this.lv;
-    p.inv = Math.max(0, p.inv - dt); this.cool = Math.max(0, this.cool - dt);
+    p.inv = Math.max(0, p.inv - dt); p.momo = Math.max(0, p.momo - dt); if (p.on) p.combo = 0; const top = p.momo > 0 ? RUN * 1.22 : RUN; this.cool = Math.max(0, this.cool - dt);
     // lifts move first, and carry whoever stands on them
     for (const e of this.ents) if (e.k === 'lift') {
       const s = 0.5 - 0.5 * Math.cos((this.t / e.per) * Math.PI * 2); e.px = e.x; e.py = e.y; e.x = e.x0 + e.dx * s; e.y = e.y0 + e.dy * s;
@@ -75,7 +87,7 @@ export class World {
     if (p.hug > 0) { p.hug -= dt; p.vx = 0; this.touch(dt); return; }
     // running
     const dir = (k.right ? 1 : 0) - (k.left ? 1 : 0), slip = lv.ice && p.on ? 0.42 : 1;
-    if (dir) { p.face = dir; const acc = (dir * p.vx < 0 ? 1100 : 640) * slip; p.vx += dir * acc * dt; if (Math.abs(p.vx) > RUN) p.vx = Math.max(-RUN, Math.min(RUN, p.vx)); }
+    if (dir) { p.face = dir; const acc = (dir * p.vx < 0 ? 1100 : 640) * slip; p.vx += dir * acc * dt; if (Math.abs(p.vx) > top) p.vx = Math.max(-top, Math.min(top, p.vx)); }
     else { const f = (p.on ? 820 : 300) * slip * dt; p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f; }
     // jumping: a little forgiving at ledges, higher while held
     p.coy = p.on ? 0.09 : p.coy - dt; p.buf = k.jump && !this.held ? 0.13 : p.buf - dt; this.held = k.jump;
@@ -91,7 +103,7 @@ export class World {
     if (this.bossOn && this.boss) { const a = lv.boss!.at * T; p.x = Math.max(a + 7, Math.min(a + VW - 7, p.x)); }
     this.touch(dt); this.fight(dt); this.flying(dt);
     if (p.x > lv.end * T - 4) {
-      if (lv.plane) { this.mode = 'fly'; this.t = 0; this.iris = 0; this.talk = null; this.fly.stars = Array.from({ length: 9 }, (_, i) => ({ x: 380 + i * 58, y: 84 + Math.sin(i * 1.3) * 42, on: true })); this.fly.storms = [{ x: 560, y: 60 }, { x: 760, y: 120 }]; }
+      if (lv.plane) this.roll('bye');
       else { this.mode = 'pole'; this.t = 0; p.x = lv.end * T - 4; this.poleY = Math.max(44, Math.min(FLOOR, p.y)); const s = Math.round(((FLOOR - this.poleY) / 100) * 10); this.stars += s; this.note(s > 7 ? `Top of the flags! +${s} stars` : s ? `+${s} stars. Jump higher next time!` : 'Jump for the top next time!'); }
     }
   }
@@ -128,7 +140,8 @@ export class World {
     if (v === 3) { this.grid[i] = 0; this.stars++; this.burst(x, y + 8, '#c0674a', 12, 120); this.shake = 0.08; }
     if (v === 4) {
       this.grid[i] = 5; const it = this.lv.items.get(i)!;
-      if (it.kind === 'stars') { this.stars += 5; this.pops.push({ x, y: y - 6, icon: 'star', t: 0 }); this.burst(x, y - 4, '#ecd96f', 16, 110); }
+      if (it.kind === 'momo') { this.p.momo = 7; this.pops.push({ x, y: y - 6, icon: 'momo', t: 0 }); this.note('Momo power! Run right through them.'); this.burst(x, y - 4, '#fbf8f0', 24, 130); }
+      else if (it.kind === 'stars') { this.stars += 5; this.pops.push({ x, y: y - 6, icon: 'star', t: 0 }); this.burst(x, y - 4, '#ecd96f', 16, 110); }
       else if (it.kind === 'skill') { this.learn(it.name, it.icon, x, y - 6); this.burst(x, y - 4, '#8fb487', 16, 110); }
       else { this.pops.push({ x, y: y - 6, icon: it.icon, t: 0 }); this.tag = `App rating ${it.value}`; this.note(it.name); this.burst(x, y - 4, '#ecd96f', 16, 110); }
     }
@@ -138,7 +151,7 @@ export class World {
     }
   }
 
-  private pop(e: Extract<Ent, { k: 'foe' }>) { e.dead = 0.01; this.stars++; this.burst(e.x, e.y - 6, '#ecd96f', 10, 100); }
+  private pop(e: Extract<Ent, { k: 'foe' }>, n = 1) { e.dead = 0.01; this.stars += n; if (n > 1) this.pops.push({ x: e.x, y: e.y - 10, icon: '', t: 0, text: `X${n}` }); this.burst(e.x, e.y - 6, '#ecd96f', 10, 100); }
 
   private touch(dt: number) {
     const p = this.p;
@@ -154,7 +167,8 @@ export class World {
           if (this.solid(this.cell(c, r - 1)) || !this.cell(c, r)) { e.vx = -e.vx; e.x += e.vx * dt * 2; }
         }
         if (Math.abs(e.x - p.x) < 12 && p.y > e.y - 15 && p.y - 20 < e.y) {
-          if (p.vy > 20 && p.y < e.y - 3) { this.pop(e); p.vy = this.held ? -JUMP : -200; p.on = false; }
+          if (p.momo > 0) { this.pop(e); this.shake = 0.1; }
+          else if (p.vy > 20 && p.y < e.y - 3) { this.pop(e, Math.min(5, ++p.combo)); this.freeze = 0.045; p.vy = this.held ? -JUMP : -200; p.on = false; }
           else this.hurt(p.x < e.x ? -1 : 1);
         }
       } else if (e.k === 'spring' || e.k === 'mate') {
@@ -165,8 +179,8 @@ export class World {
         if (!e.said && Math.abs(e.x - p.x) < 46) { e.said = true; this.say(e.who, e.line, e.x, e.y - 24, !e.who); }
         if (e.said && e.reply && !this.talk) { if (Math.abs(e.x - p.x) < 200) this.say('', e.reply, p.x, p.y, true); e.reply = ''; }
       } else if (e.k === 'hug') {
-        if (!e.done && p.on && Math.abs(e.x - 11 - p.x) < 5) { e.done = true; p.hug = 1.25; p.face = 1; this.stars += 2; this.say(e.who, e.line, e.x, e.y - 26); this.burst(e.x - 5, e.y - 26, '#d9795f', 10, 60); if (e.tika) this.dressUp('jacket+tika+mala'); }
-      } else if (e.k === 'wear' && !e.done && p.x > e.x) { e.done = true; this.dressUp(e.outfit); this.say('', e.line, p.x, p.y, true); }
+        if (!e.done && p.on && Math.abs(e.x - 11 - p.x) < 5) { e.done = true; p.hug = 1.6; p.face = 1; this.stars += 2; this.say(e.who, e.line, e.x, e.y - 26); this.burst(e.x - 5, e.y - 26, '#d9795f', 10, 60); if (e.tika) this.dressUp('jacket+tika+mala'); }
+      } else if (e.k === 'scene' && !e.done && p.x > e.x && p.on) { e.done = true; this.roll('home'); }
     }
   }
 
@@ -176,23 +190,26 @@ export class World {
     if (!this.boss && p.x > a + 30) {
       const size: Record<Boss, [number, number]> = { clock: [36, 33], outage: [48, 26], records: [34, 50], queue: [18, 18], deadline: [36, 38] };
       const [w, h] = size[def.kind];
-      this.boss = { kind: def.kind, x: a + 250, y: def.kind === 'outage' ? 64 : FLOOR, w, h, vx: 0, vy: 0, hp: 3, safe: 1, st: 'in', t: 0, n: 0, dead: 0, trail: [] };
-      this.bossOn = true; this.note(def.hint); if (def.outfit) this.dressUp(def.outfit); this.shake = 0.3;
+      this.boss = { kind: def.kind, x: a + 250, y: def.kind === 'outage' ? 64 : FLOOR, w, h, vx: 0, vy: 0, hp: 3 * LIFE, safe: 0, st: 'in', t: 0, n: 0, dead: 0, intro: 1, chip: 0, trail: [] };
+      this.bossOn = true; this.note(def.hint); if (def.outfit) this.dressUp(def.outfit);
     }
     const b = this.boss; if (!b) return;
     if (b.dead) { b.dead += dt; if (b.dead < 1 && Math.random() < dt * 24) this.burst(b.x + (Math.random() - 0.5) * b.w, b.y - Math.random() * b.h, '#ecd96f', 8, 130); if (b.dead > 1.1 && this.bossOn) { this.bossOn = false; this.say('', def.won, p.x, p.y, true); } return; }
-    b.t += dt; b.safe = Math.max(0, b.safe - dt);
-    const lo = a + b.w / 2 + 4, hi = a + VW - b.w / 2 - 4, rage = 1 + (3 - b.hp) * 0.22, go = (s: string) => { b.st = s; b.t = 0; };
+    b.safe = Math.max(0, b.safe - dt); b.chip = Math.max(0, b.chip - dt);
+    // it drops out of the sky first
+    if (b.intro > 0) { b.intro -= dt; const home = b.kind === 'outage' ? 64 : FLOOR, f = Math.min(1, (1 - b.intro) / 0.55); b.y = home - (1 - f * f) * 190; if (f >= 1 && !b.n) { b.n = 1; this.shake = 0.35; for (const d of [-1, 1]) this.burst(b.x + d * b.w / 2, home, '#fbf8f0', 14, 120); } if (b.intro <= 0) { b.n = 0; b.y = home; b.t = 0; } return; }
+    b.t += dt;
+    const lo = a + b.w / 2 + 4, hi = a + VW - b.w / 2 - 4, left = lives(b), rage = 1 + (3 - left) * 0.22, go = (s: string) => { b.st = s; b.t = 0; };
     if (b.kind === 'clock') {
       if (b.st === 'in') { if (b.t > 0.9 / rage) { go('hop'); b.vy = -250; b.vx = Math.sign(p.x - b.x) * 74 * rage; } }
       else { b.vy += 700 * dt; b.y += b.vy * dt; b.x = Math.max(lo, Math.min(hi, b.x + b.vx * dt)); if (b.y >= FLOOR) { b.y = FLOOR; go('in'); this.shake = 0.18; for (const d of [-1, 1]) this.shots.push({ k: 'wave', x: b.x + d * 18, y: FLOOR, vx: d * 104 * rage, vy: 0, t: 0 }); } }
     } else if (b.kind === 'outage') {
       if (b.st === 'in') {
         b.x += (a + 160 + Math.sin(this.t * 1.3) * 110 - b.x) * dt * 2; b.y += (62 - b.y) * dt * 4;
-        if (b.t > 1.05 / rage) { b.t = 0; if (b.n++ < 2 + (3 - b.hp)) this.shots.push({ k: 'bolt', x: p.x + p.vx * 0.35, y: FLOOR, vx: 0, vy: 0, t: 0 }); else { b.n = 0; go('drop'); } }
+        if (b.t > 1.05 / rage) { b.t = 0; if (b.n++ < 5 - left) this.shots.push({ k: 'bolt', x: p.x + p.vx * 0.35, y: FLOOR, vx: 0, vy: 0, t: 0 }); else { b.n = 0; go('drop'); } }
       } else { b.y += (FLOOR - 2 - b.y) * Math.min(1, dt * 7); if (b.t > 2.2) go('in'); }
     } else if (b.kind === 'records') {
-      b.h = 8 + b.hp * 14; b.x = Math.max(lo, Math.min(hi, b.x + Math.sign(p.x - b.x) * 13 * rage * dt));
+      b.h = 8 + left * 14; b.x = Math.max(lo, Math.min(hi, b.x + Math.sign(p.x - b.x) * 13 * rage * dt));
       if (b.t > 1.25 / rage) { b.t = 0; const d = p.x - b.x; this.shots.push({ k: 'file', x: b.x, y: b.y - b.h, vx: Math.max(-150, Math.min(150, d * 0.95)), vy: -190, t: 0 }); }
     } else if (b.kind === 'queue') {
       if (!b.vx) b.vx = -58; b.x += b.vx * rage * dt; if (b.x < lo) b.vx = 58; if (b.x > hi) b.vx = -58;
@@ -207,17 +224,23 @@ export class World {
       if (Math.abs(q.x - p.x) > q.w / 2 + 5 || p.y < q.y - q.h || p.y - 20 > q.y) continue;
       if (p.vy > 0 && p.y < q.y - q.h + 13) {
         p.vy = this.held ? -JUMP : -225; p.on = false;
-        if (b.safe <= 0) { b.hp--; b.safe = 1.3; this.shake = 0.25; this.stars += 2; this.burst(q.x, q.y - q.h, '#d9795f', 22, 140); if (b.kind === 'outage') go('in'); if (b.hp <= 0) { b.dead = 0.01; this.shots = this.shots.filter((s) => s.k === 'plane'); this.stars += 5; const s = this.lv.clear.skill; if (s) this.learn(s[0], s[1], q.x, q.y - q.h - 8); } }
+        if (b.safe <= 0) { b.safe = 1.3; this.shake = 0.25; this.freeze = 0.07; this.stars += 2; this.burst(q.x, q.y - q.h, '#d9795f', 22, 140); if (b.kind === 'outage') go('in'); this.wound(LIFE, q.x, q.y - q.h); }
       } else if (b.safe <= 0) this.hurt(p.x < q.x ? -1 : 1);
       break;
     }
   }
 
+  /** Take some health off the boss. The last bit ends it, in slow motion. */
+  private wound(n: number, x: number, y: number) {
+    const b = this.boss!; b.hp = Math.max(0, b.hp - n); if (b.hp) return;
+    b.dead = 0.01; this.slow = 0.9; this.shake = 0.4; this.shots = []; this.stars += 5; const s = this.lv.clear.skill; if (s) this.learn(s[0], s[1], x, y - 8);
+  }
+
   bossParts() {
     const b = this.boss; if (!b || b.dead) return [];
     if (b.kind !== 'queue') return [{ x: b.x, y: b.y, w: b.w, h: b.h }];
-    const gap = Math.max(1, Math.round(19 / ((58 * (1 + (3 - b.hp) * 0.22)) / 120)));
-    return Array.from({ length: 2 + b.hp }, (_, i) => ({ x: b.trail[i * gap]?.x ?? b.x + i * 19, y: FLOOR, w: 17, h: 18 }));
+    const gap = Math.max(1, Math.round(19 / ((58 * (1 + (3 - lives(b)) * 0.22)) / 120)));
+    return Array.from({ length: 2 + lives(b) }, (_, i) => ({ x: b.trail[i * gap]?.x ?? b.x + i * 19, y: FLOOR, w: 17, h: 18 }));
   }
 
   private flying(dt: number) {
@@ -225,7 +248,14 @@ export class World {
     for (const s of this.shots) {
       s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; const c = Math.floor(s.x / T), r = Math.floor(s.y / T);
       if (s.k === 'plane') {
-        s.y += Math.sin(s.t * 9) * 0.4; if (s.t > 0.75 || this.solid(this.cell(c, r))) { s.t = 99; this.burst(s.x, s.y, '#fbf8f0', 4, 40); }
+        s.y += Math.sin(s.t * 9) * 0.4;
+        // paper planes lean toward whatever is in front of them
+        const b = this.boss, ahead = (x: number) => (x - s.x) * s.vx > 0, parts = b && !b.dead && b.intro <= 0 ? this.bossParts() : [];
+        const near = [...parts.map((q) => ({ x: q.x, y: q.y - q.h / 2, d: Math.abs(q.x - s.x) })), ...this.ents.flatMap((e) => (e.k === 'foe' && !e.dead && Math.abs(e.x - s.x) < 100 && Math.abs(e.y - 7 - s.y) < 50 ? [{ x: e.x, y: e.y - 7, d: Math.abs(e.x - s.x) }] : []))].filter((q) => ahead(q.x)).sort((x, y) => x.d - y.d)[0];
+        s.vy += ((near ? Math.max(-190, Math.min(190, (near.y - s.y) * 6)) : 0) - s.vy) * Math.min(1, dt * 9);
+        const q = parts.find((o) => Math.abs(o.x - s.x) < o.w / 2 + 5 && s.y > o.y - o.h - 5 && s.y < o.y + 4);
+        if (b && q) { s.t = 99; if (b.safe <= 0 && b.chip <= 0) { b.chip = 0.25; if (b.kind !== 'queue' && b.kind !== 'outage') b.x += Math.sign(s.vx) * 3; this.stars++; this.burst(s.x, s.y, '#d9795f', 10, 110); this.wound(1, q.x, q.y - q.h); if (b.dead) break; } else this.burst(s.x, s.y, '#fbf8f0', 5, 60); continue; }
+        if (s.t > (parts.length ? 1.15 : 0.75) || this.solid(this.cell(c, r))) { s.t = 99; this.burst(s.x, s.y, '#fbf8f0', 4, 40); }
         for (const e of this.ents) if (e.k === 'foe' && !e.dead && Math.abs(e.x - s.x) < 12 && Math.abs(e.y - 7 - s.y) < 13) { this.pop(e); s.t = 99; }
         for (const o of this.shots) if (o.k === 'file' && o.t < 50 && Math.hypot(o.x - s.x, o.y - s.y) < 14) { o.t = 99; s.t = 99; this.burst(o.x, o.y, '#fbf8f0', 8); }
       } else if (s.k === 'wave') { if (s.t > 2.4 || (this.bossOn && (s.x < this.cam || s.x > this.cam + VW))) s.t = 99; if (Math.abs(s.x - p.x) < 9 && p.y > FLOOR - 9) this.hurt(Math.sign(s.vx)); }
@@ -233,6 +263,53 @@ export class World {
       else if (s.k === 'bolt') { if (s.t > 0.75 && s.t < 0.95) { if (this.shake < 0.05) this.shake = 0.12; if (Math.abs(s.x - p.x) < 11) this.hurt(p.x < s.x ? -1 : 1); } if (s.t > 1) s.t = 99; }
     }
     this.shots = this.shots.filter((s) => s.t < 50);
+  }
+
+  private roll(kind: Cine['kind']) {
+    const p = this.p, home = this.ents.find((e) => e.k === 'deco' && e.type === 'familyhome');
+    this.mode = 'scene'; this.t = 0; this.talk = null; p.vx = p.vy = 0; p.hug = 0; this.held = true; this.shots = [];
+    this.cine = { kind, t: 0, view: 'level', x0: p.x, door: (home?.x ?? 0) + 68, lit: [], open: false, hidden: false, dawn: 0, shoot: 0, cam: this.cam, cheer: false };
+  }
+  takeOff() {
+    this.mode = 'fly'; this.cine = null; this.t = 0; this.iris = 0; this.talk = null;
+    Object.assign(this.fly, { y: 80, vy: 0, k: 0, part: 0, wipe: 0, inv: 0, stars: Array.from({ length: 9 }, (_, i) => ({ x: 380 + i * 58, y: 84 + Math.sin(i * 1.3) * 42, on: true })), storms: [{ x: 560, y: 60 }, { x: 760, y: 120 }] });
+  }
+  /** Skip the whole cutscene. */
+  skip() { if (this.cine) this.beat(BEATS[this.cine.kind].at(-1)!); }
+
+  /** Cutscenes. Everything is worked out from the scene's clock, so a press can jump to the next beat. */
+  private play(dt: number, k: Keys) {
+    const c = this.cine!, press = k.jump || k.hit, tap = press && !this.held; this.held = press;
+    this.beat(tap && c.t > 0.4 ? BEATS[c.kind].find((b) => b > c.t + 0.05) ?? c.t + dt : c.t + dt);
+  }
+  private beat(to: number) {
+    const c = this.cine!, p = this.p, was = c.t, t = (c.t = to), at = (s: number) => was < s && t >= s, span = (a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const family = this.ents.filter((e): e is Extract<Ent, { k: 'hug' }> => e.k === 'hug'), x = p.x;
+    if (c.kind === 'bye') {
+      // at the plane, one look back
+      c.cam = t < 2.9 ? family[2].at - 160 : this.lv.end * T - 160; p.face = t < 3.1 ? -1 : 1; c.cheer = t > 0.6; c.hidden = t > 3.7;
+      if (at(0.7)) this.say('', 'They cheered me out the door anyway.', family[2].at, FLOOR - 40);
+      if (at(2.9)) this.talk = null;
+      if (at(4.1)) this.takeOff();
+      return;
+    }
+    // in the front door, and up through the house
+    c.open = (t > 0.8 && t < 1.5) || (t > 11.9 && t < 17.4); c.hidden = t > 1.15 && t < 12.1; c.lit = t < 1.4 ? [] : t < 1.9 ? [1] : t < 2.6 ? [1, 4] : t > 11.6 && t < 12 ? [1] : [];
+    // the last night on the terrace
+    c.view = t >= 2.6 && t < 11.6 ? 'terrace' : 'level'; c.shoot = span(8.5, 9.6); c.dawn = span(9.3, 11.1);
+    const mine = (s: string) => { this.say('', s, 133, 80); this.talk!.fix = true; this.talk!.left = 1.65; };
+    if (at(3.2)) mine('Is this it?'); if (at(5)) mine('I can do more.'); if (at(6.8)) mine('I want to learn more.');
+    // morning: he comes out with one suitcase, and then they all do
+    if (at(11.6)) { this.dawn = 1; this.talk = null; this.dressUp('jacket'); this.spin = 0; this.bits = []; }
+    const stand = c.door + 34; p.x = t < 11.6 ? c.x0 + (c.door - c.x0) * span(0, 1.1) : c.door + 34 * span(12.2, 13.1); p.y = FLOOR; p.on = true;
+    p.vx = p.x > x ? 60 : 0; p.step += Math.min(3, p.x - x); p.face = t > 13.6 && t < 15.2 ? -1 : 1;
+    if (at(12.4)) { this.say('', 'One suitcase.', p.x, p.y, true); }
+    family.reverse().forEach((e, i) => { const go = 13.9 + i * 0.4, pace = [118, 100, 88, 66, 52][i] ?? 80, k = span(go, go + (e.at - c.door) / pace); e.out = t >= go; e.walk = k > 0 && k < 1; e.x = c.door + (e.at - c.door) * k; });
+    if (at(15.4)) this.say('', 'They all came out to say goodbye.', stand, p.y, true);
+    c.cam = t < 11.6 ? c.door - 170 : t < 13.7 ? c.door - 130 : stand - 62;
+    this.iris = t < 2.2 ? 1 : t < 2.6 ? 1 - span(2.2, 2.58) : t < 11.1 ? span(2.6, 3.1) : t < 11.6 ? 1 - span(11.15, 11.55) : span(11.6, 12.1);
+    if (at(2.6) || at(11.6)) this.cam = c.cam;
+    if (t >= 17.8) { this.iris = 1; this.mode = 'run'; this.cine = null; p.vx = 0; p.face = 1; }
   }
 
   private pole(dt: number) {
@@ -264,6 +341,7 @@ export class World {
     if (b && !b.dead && this.bossOn) {
       const part = this.bossParts().sort((x, y) => Math.abs(x.x - p.x) - Math.abs(y.x - p.x))[0], a = this.lv.boss!.at * T;
       const wave = this.shots.some((s) => s.k === 'wave' && Math.abs(s.x - p.x) < 34 && Math.sign(s.vx) !== Math.sign(s.x - p.x)), bolt = this.shots.find((s) => s.k === 'bolt' && Math.abs(s.x - p.x) < 22);
+      if (this.thrower) { const d = part.x - p.x, far = Math.abs(d) > 70; k.hit = true; if (bolt) { k.left = bolt.x > p.x; k.right = !k.left; } else if (!far) { k.jump = p.on && !this.held || rise; k.right = d > 0 ? p.x < a + 50 : p.x < a + VW - 50; k.left = !k.right; } else if (p.face !== Math.sign(d)) { k.right = d > 0; k.left = !k.right; } if (wave && p.on && !this.held) k.jump = true; return k; }
       const d = part.x - p.x, high = b.kind === 'outage' && b.st !== 'drop';
       if (bolt) { k.left = bolt.x > p.x; k.right = !k.left; }
       else if (b.safe > 0.25 || high) { const away = p.x < a + 60 ? 1 : p.x > a + VW - 60 ? -1 : -Math.sign(d); if (Math.abs(d) < 90) { k.left = away < 0; k.right = away > 0; if (Math.abs(d) < 50 && !high && p.on) k.jump = true; } }
