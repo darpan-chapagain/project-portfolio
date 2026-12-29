@@ -63,6 +63,7 @@ Order, top to bottom:
 ### Play (the game)
 The first version was a side-scroller. He found it too long with too little to do, and on 2026-12-29 chose a **sketchbook**: no walking, every page is something you do with your hands, with film scenes in between.
 - **Keyboard, mouse and touch** all work.
+- **Both games stay.** `/play` lets visitors choose the sketchbook or the first side-scroller (his ask, 2026-12-29).
 - A **guiding hand** acts out what to do on every page.
 - **All text inside the scene**: bubbles above heads, captions, instructions. Nobody reads a strip below the game.
 - **Page turn** when the chapter changes, with a TURN PAGE sign at the end of each one.

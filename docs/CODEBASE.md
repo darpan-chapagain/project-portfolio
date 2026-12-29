@@ -28,7 +28,8 @@ src/
   pages/                   one file per route (see below)
   components/              reusable sections (see below)
   data/site.ts             nearly all site content
-  sketch/                  the game: one file per chapter (see "The game")
+  sketch/                  the sketchbook game: one file per chapter
+  data/game.ts             the side-scroller's level scripts, cast and sequel
   content.config.ts        schemas for the two Markdown collections
   content/projects/        generated, one .md per project (don't hand-edit)
   content/writing/         blog posts and book reviews (_template.md to copy)
@@ -47,7 +48,9 @@ src/
 | `/work/<id>/` | `pages/work/[slug].astro` | One project case study, from `src/content/projects`. |
 | `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
 | `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
-| `/play/` | `pages/play.astro` | The game: a notebook with chapter tabs, a canvas, speech bubbles and hints. |
+| `/play/` | `pages/play/index.astro` | Pick a game. Two small moving previews drawn with the games' own art. |
+| `/play/sketchbook/` | `pages/play/sketchbook.astro` | The sketchbook game (main one): a notebook with chapter tabs, a canvas, speech bubbles and hints. |
+| `/play/walk/` | `pages/play/walk.astro` | The side-scroller, kept because Darpan wanted both. |
 | `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list shows reviews only; project posts are on Build notes. |
 | `/build-notes/` | `pages/build-notes.astro` | Project posts as notebooks, newest one large. |
 | `/secret-vault-only-i-know/` | `pages/secret-vault-only-i-know/` | The admin and its preview frame (see "The admin"). |
@@ -133,9 +136,17 @@ src/
 
 In `Base.astro`. `nav` is a list where Work and Journey have `items`: the label is still a link, and a small caret button opens a menu. Hover opens it on mouse devices. The caret toggles it (`aria-expanded`). Escape, focus leaving and an outside click close it. There are size tweaks at 520px and 360px wide so it fits on small phones.
 
-## The game (`/play`)
+## The games (`/play`)
 
-A pop-up sketchbook (it replaced the side-scroller on 2026-12-29). Each chapter is a list of **scenes**: a page the player taps, drags or draws on, then a level up page with a corner to pull.
+Two games tell the same story. They share the art in `src/game/`, so a change to `art.ts`, `scenery.ts`, `shots.ts`, `heroes.ts` or `icons.ts` shows up in both: check both.
+
+### The side-scroller (`/play/walk/`)
+
+`walk.astro` merges `levels` from `site.ts` with `script` from `data/game.ts` (matched by `id`) and calls `startGame()` in `game/engine.ts`. The types and comments in `data/game.ts` explain how to write a level. `?debug` exposes `window.__game` (`state`, `teleport(x)`, `openGates()`, `begin()`, `sections()`); only teleport forward.
+
+### The sketchbook (`/play/sketchbook/`)
+
+A pop-up sketchbook, the main game since 2026-12-29. Each chapter is a list of **scenes**: a page the player taps, drags or draws on, then a level up page with a corner to pull.
 
 **Files** (`src/sketch/`):
 - `main.ts`: the cover, the chapter list (`book`), the tabs, and the page turn between chapters (CSS 3D, sheets cloned from the page).
@@ -151,7 +162,7 @@ A pop-up sketchbook (it replaced the side-scroller on 2026-12-29). Each chapter 
 
 **Rules:** all words sit on the drawing, never under it. Nobody can lose. Every page can be skipped.
 
-**Debug:** `/play/?debug` exposes `window.__sketch`: `go(chapter)`, `skip()`, `at()` (as `chapter:page`), `scene()`. `npm run check` plays every page by copying the hand, so it takes about three minutes.
+**Debug:** `/play/sketchbook/?debug` exposes `window.__sketch`: `go(chapter)`, `skip()`, `at()` (as `chapter:page`), `scene()`. `npm run check` plays every page by copying the hand, so it takes about three minutes.
 
 ## Performance
 

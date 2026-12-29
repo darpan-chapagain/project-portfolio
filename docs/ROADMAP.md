@@ -50,7 +50,7 @@ Built on Cloudflare (option A), with a Durable Object instead of D1 because it n
 
 ## Phase 4: game extras
 
-The sketchbook game replaced the side-scroller on 2026-12-29.
+The sketchbook is the main game since 2026-12-29. The side-scroller stays at `/play/walk/`, and `/play/` lets visitors pick.
 
 | Item | Status | Done when |
 | --- | --- | --- |

@@ -1,0 +1,85 @@
+---
+// Pick a way to play. Each game loads only once it's chosen.
+import Base from '../../layouts/Base.astro';
+
+const games = [
+  { id: 'sketchbook', href: '/play/sketchbook/', name: 'The sketchbook', how: 'Tap, drag and draw.', more: 'Six short chapters. About 4 minutes.', go: 'Open the book' },
+  { id: 'walk', href: '/play/walk/', name: 'The side-scroller', how: 'Walk, jump and hit.', more: 'Six levels with bosses. The longer one.', go: 'Start walking' },
+];
+---
+<Base title="Play my journey" description="My journey from Kathmandu to Fairborn, Ohio, as a pixel game. Pick the sketchbook or the side-scroller.">
+  <section class="pick wrap">
+    <h1 class="display">Pick a way to play</h1>
+    <p class="intro">Same story, two games.</p>
+    <ul>
+      {games.map((g) => (
+        <li>
+          <a href={g.href}>
+            <canvas width="320" height="180" data-preview={g.id} aria-hidden="true"></canvas>
+            <span class="words">
+              <strong class="display">{g.name}</strong>
+              <span class="hand how">{g.how}</span>
+              <span class="more">{g.more}</span>
+              <span class="hand go">{g.go}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="below">Rather read it? <a href="/journey/">The journey as a storyboard</a>.</p>
+  </section>
+</Base>
+
+<script>
+  import { G, H, W, Pen, readPal, sprite, STAR } from '../../game/art';
+  import * as S from '../../game/scenery';
+  import { terrace } from '../../game/shots';
+  import { wear } from '../../sketch/wardrobe';
+
+  // Two small moving pictures, drawn with the games' own art.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const boards = [...document.querySelectorAll<HTMLCanvasElement>('[data-preview]')].map((c) => ({ id: c.dataset.preview, x: c.getContext('2d')! }));
+  let pal = readPal(), star = sprite(STAR, pal);
+  const paint = (t: number) => boards.forEach(({ id, x }) => {
+    const p = new Pen(x), step = Math.floor(t * 6) % 2;
+    x.imageSmoothingEnabled = false;
+    x.globalAlpha = 1;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (id === 'sketchbook') { terrace(p, pal, t, 1, wear('sweater', pal).backUp, 0); return; }
+    p.c(pal.bg).rect(0, 0, W, H);
+    x.setTransform(1.7, 0, 0, 1.7, -30, -98); // closer in, so the people read
+    S.sky(p, pal, 0, t);
+    S.far(p, pal, 'kathmandu', 0, W, 13, 0, t);
+    S.mid(p, pal, 'kathmandu', 0, W, 13, 0);
+    S.ground(p, pal, 'kathmandu', 0, W, 0, 0);
+    S.prop(p, pal, 'stupa', 14, t, 0);
+    const me = wear('jacket', pal), hop = Math.abs(Math.sin(t * 3)) * 26;
+    x.drawImage(step ? me.r.walkA : me.r.walkB, 100, G - 22 - Math.round(hop));
+    x.drawImage(star, 118, G - 58); x.drawImage(star, 136, G - 64); x.drawImage(star, 154, G - 58);
+    S.boss(p, pal, 'clock', 182 + Math.round(Math.sin(t) * 8), 3, t, 0);
+  });
+  paint(1);
+  new MutationObserver(() => { pal = readPal(); star = sprite(STAR, pal); paint(performance.now() / 1000); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (!calm) setInterval(() => { if (!document.hidden) paint(performance.now() / 1000); }, 1000 / 12);
+</script>
+
+<style>
+  .pick { padding-top: clamp(6rem, 11vh, 8rem); padding-bottom: 4rem; }
+  h1 { margin: 0; font-size: clamp(2.8rem, 7vw, 4.5rem); line-height: 1; text-transform: uppercase; }
+  .intro { margin: 0.5rem 0 1.75rem; color: var(--paper-dim); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.25rem, 3vw, 2.25rem); }
+  li a { display: block; height: 100%; border: 2px solid var(--paper); color: var(--paper); text-decoration: none; background: var(--ink); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  li:nth-child(1) a { rotate: -0.6deg; }
+  li:nth-child(2) a { rotate: 0.6deg; }
+  li a:hover, li a:focus-visible { transform: translateY(-5px); box-shadow: 0 14px 26px var(--shadow); }
+  li a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; border-bottom: 2px solid var(--paper); }
+  .words { display: grid; justify-items: start; padding: 1.1rem 1.25rem 1.35rem; }
+  .words strong { font-weight: 400; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+  .how { margin-top: 0.45rem; font-size: var(--s-24); line-height: 1.2; }
+  .more { color: var(--paper-dim); font-size: var(--s-16); }
+  .go { margin-top: 0.9rem; padding: 0.55rem 1.1rem 0.35rem; background: var(--postit); color: var(--postit-ink); font-weight: 700; font-size: var(--s-18); line-height: 1.3; }
+  .below { margin: 2rem 0 0; color: var(--paper-dim); }
+  @media (prefers-reduced-motion: reduce) { li a { transition: none; } }
+</style>

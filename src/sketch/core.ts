@@ -1,5 +1,5 @@
 // The sketchbook's engine: canvas, pencil helpers, the guiding hand, scenes and page turns.
-// Every chapter file exports scenes; main.ts puts them in order. The markup is in pages/play.astro.
+// Every chapter file exports scenes; main.ts puts them in order. The markup is in pages/play/sketchbook.astro.
 import { W, H, G, Pen, readPal, makePerson, heroSprite, iconSprites, sprite, bigText, type Pal } from '../game/art';
 import { wear } from './wardrobe';
 import { DIPLOMA, suitcase } from '../game/art';

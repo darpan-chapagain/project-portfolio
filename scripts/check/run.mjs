@@ -242,12 +242,28 @@ async function vault() {
   await v.context().close();
 }
 
-// Plays every page of the game by copying its guiding hand. If the hand is wrong, or a page can't be
+async function walk() {
+  const page = await open();
+  await page.goto(`${site}/play/walk/?debug`);
+  ok('the side-scroller loads', await until(() => page.evaluate(() => !!window.__game)));
+  await page.evaluate(() => window.__game.begin());
+  await page.waitForTimeout(500);
+  const sections = await page.evaluate(() => window.__game.sections());
+  for (const s of sections) {
+    await page.evaluate((x) => { window.__game.openGates(); window.__game.teleport(x); }, s.x0 + 40);
+    await page.waitForTimeout(350);
+  }
+  const x = await page.evaluate(() => window.__game.state.x);
+  ok(`the side-scroller runs through all ${sections.length} sections`, !page.errors.length && x > sections.at(-1).x0 - 400, page.errors[0] ?? `stopped at ${x}`);
+  await page.context().close();
+}
+
+// Plays every page of the sketchbook by copying its guiding hand. If the hand is wrong, or a page can't be
 // finished, this fails.
 async function game() {
   const page = await open();
-  await page.goto(`${site}/play/?debug`);
-  ok('the game loads', await until(() => page.evaluate(() => !!window.__sketch)));
+  await page.goto(`${site}/play/sketchbook/?debug`);
+  ok('the sketchbook loads', await until(() => page.evaluate(() => !!window.__sketch)));
   const at = () => page.evaluate(() => window.__sketch.at());
   const point = async (p) => { const r = await page.locator('.sketch > .book #stage').boundingBox(); return [r.x + (p.x / 320) * r.width, r.y + (p.y / 180) * r.height]; };
   const began = Date.now(), seen = new Set(), stuck = [];
@@ -267,7 +283,7 @@ async function game() {
     await page.mouse.up();
     await page.waitForTimeout(120);
   }
-  ok(`the game plays through all ${seen.size} pages`, !page.errors.length && !stuck.length && seen.size === 27, page.errors[0] ?? `stuck on ${stuck.join(', ') || now}, ${seen.size} pages done`);
+  ok(`the sketchbook plays through all ${seen.size} pages`, !page.errors.length && !stuck.length && seen.size === 27, page.errors[0] ?? `stuck on ${stuck.join(', ') || now}, ${seen.size} pages done`);
   await page.context().close();
 }
 
@@ -286,6 +302,7 @@ try {
   await reviewsAndNotes();
   await talk();
   await vault();
+  await walk();
   await game();
 } catch (e) {
   failed++;
