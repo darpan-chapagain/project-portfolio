@@ -3,7 +3,7 @@ import { bigText, flipped, H, HAND, iconSprites, makePerson, Pen, readPal, sprit
 import * as S from '../game/scenery';
 import { himalaya, ocean, range, terrace, usa } from '../game/shots';
 import { wear } from '../sketch/wardrobe';
-import { ALL_SKILLS, LEVELS, ROWS, T, type Foe, type Level, type Tip } from './levels';
+import { ALL_SKILLS, CAST, LEVELS, ROWS, T, type Foe, type Level, type Tip } from './levels';
 import { FLOOR, LIFE, lives, type World } from './world';
 
 const FOES: Record<Foe, string[]> = {
@@ -122,6 +122,7 @@ export class View {
         p.c('#c98a3e').rect(end - 1, 40, 4, 104); p.c(INK).v(end - 2, 40, 144); p.v(end + 3, 40, 144); p.panel(end - 5, 134, 12, 10, this.tone('#b9b3a7'), INK); p.c('#ecd96f').disc(end + 1, 37, 4); p.c(INK).circle(end + 1, 37, 4);
       }
     }
+    for (const e of w.ents) if (((e.k === 'talk' || e.k === 'mate') && e.who) || (e.k === 'hug' && e.out && !e.walk)) this.sign((e as { who: string }).who, X(e.x), e.y + 7);
     for (const e of w.ents) {
       const sx = X(e.x); if (sx < -60 || sx > W + 60) continue;
       if (e.k === 'star') { if (!e.got) { const k = Math.abs(Math.cos(t * 3 + e.x * 0.02)); this.big(this.star, sx, e.y + this.star.height / 2 + Math.sin(t * 3 + e.x * 0.03) * 1.5, 1, Math.max(0.25, k)); } }
@@ -169,6 +170,12 @@ export class View {
     this.big(f[pose], q.x - w.cam, q.y, 1 - q.squash, 1 + q.squash * 0.8);
     if (q.hug > 0 || (w.lv.look === 'night' && w.outfit.includes('tika') && w.mode === 'run')) this.tears(q.x - w.cam + 2, q.y - 14, 3);
     if (w.spin > 0) { this.p.c('#ecd96f'); for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 9, r = 12 + (0.7 - w.spin) * 26; this.p.rect(q.x - w.cam + Math.cos(a) * r, q.y - 11 + Math.sin(a) * r, 2, 2); } }
+  }
+
+  /** A name sign on the ground, under a character's feet. */
+  private sign(who: string, x: number, y: number) {
+    const c = CAST[who]; if (!c) return; const { p } = this, n = Math.max(c[0].length, c[1]?.length ?? 0) * 4 + 5, h = c[1] ? 17 : 11;
+    p.panel(Math.round(x - n / 2), y, n, h, '#fbf8f0', INK); p.c(INK).text(c[0], x + 0.5, y + 3, 'center'); if (c[1]) p.c('#7d7668').text(c[1], x + 0.5, y + 10, 'center');
   }
 
   /** A postcard from each level: a little view, a stamp, a wax-red edge. */

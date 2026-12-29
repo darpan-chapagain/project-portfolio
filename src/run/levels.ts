@@ -11,12 +11,19 @@ export type Ent =
   | { k: 'lift'; x: number; y: number; w: number; x0: number; y0: number; dx: number; dy: number; per: number; px: number; py: number }
   | { k: 'spring'; x: number; y: number; t: number }
   | { k: 'mate'; who: string; x: number; y: number; t: number; line: string }
-  | { k: 'talk'; who: string; x: number; y: number; line: string; said?: boolean; reply?: string }
+  | { k: 'talk'; who: string; x: number; y: number; line: string; said?: boolean; reply?: string; ask?: string }
   | { k: 'hug'; who: string; x: number; y: number; line: string; done?: boolean; tika?: boolean; at: number; out?: boolean; walk?: boolean }
   | { k: 'scene'; x: number; y: number; done?: boolean }
   | { k: 'card'; x: number; y: number; got?: boolean }
   | { k: 'tip'; x: number; y: number; what: Tip }
   | { k: 'deco'; type: string; x: number; sign?: string; note?: string };
+/** Who everyone is: the name on their sign and in their speech bubble, and a second line if it helps. */
+export const CAST: Record<string, [string, string?]> = {
+  student: ['Classmate'], sellerAU: ['Seller', 'Australia'], sellerEU: ['Seller', 'Europe'], sellerUS: ['Seller', 'USA'],
+  manager: ['Manager'], exec: ['Executive'], supervisor: ['Supervisor'], intern: ['Intern'], intern2: ['Intern'], junior: ['Junior'],
+  hajurbuwa: ['Hajurbuwa', 'Grandpa'], hajuraama: ['Hajuraama', 'Grandma'], buwa: ['Buwa', 'Dad'], aama: ['Aama', 'Mom'], bhai: ['Bhai', 'Brother'],
+  prof: ['Professor'], friend: ['Friend'],
+};
 export type Boss = 'clock' | 'outage' | 'records' | 'queue' | 'deadline';
 export type Level = {
   id: string; name: string; when: string; look: 'roofs' | 'windows' | 'bank' | 'belts' | 'night' | 'snow';
@@ -48,6 +55,8 @@ class Build {
   spring(x: number, r = 8) { this.ents.push({ k: 'spring', x: x * T + 8, y: (r + 1) * T, t: 9 }); return this; }
   mate(x: number, who: string, line: string) { this.ents.push({ k: 'mate', who, x: x * T + 8, y: 9 * T, t: 9, line }); return this; }
   talk(x: number, who: string, line: string, reply?: string, r = 8) { this.ents.push({ k: 'talk', who, x: x * T + 8, y: (r + 1) * T, line, reply }); return this; }
+  /** You ask first, and they answer. */
+  ask(x: number, who: string, ask: string, line: string) { this.ents.push({ k: 'talk', who, x: x * T + 8, y: 9 * T, line, ask }); return this; }
   hug(x: number, who: string, line: string, tika = false) { this.ents.push({ k: 'hug', who, x: x * T + 8, y: 9 * T, line, tika, at: x * T + 8 }); return this; }
   /** The cutscene at home starts here. It needs a 'familyhome' a little further on. */
   scene(x: number) { this.ents.push({ k: 'scene', x: x * T, y: 9 * T }); return this; }
@@ -125,10 +134,10 @@ export const LEVELS: (() => Level)[] = [
     boss: { kind: 'deadline', at: 78, name: 'The Deadline', hint: 'Jump over its charge. Then hit it.', won: 'Submitted. With a minute to spare.' },
     clear: { outfit: 'raider', title: 'The sequel', line: 'Coming soon: product management, ideally in fintech.', skill: ['High performance computing', 'rack'] },
   }, (b) => b
-    .g(0, 13).deco('university', 2, 'WRIGHT STATE').talk(11, 'prof', "Good question. Let's dig in.").s(14, 6, 2, 1)
+    .g(0, 13).deco('university', 2, 'WRIGHT STATE').ask(9, 'prof', 'Can AI run on a phone, offline?', "Good question. Let's dig in.").s(14, 6, 2, 1)
     .g(16, 26).e('deadline', 20).skill(19, 5, 'On-device AI', 'chip').q(20, 5, { kind: 'momo' }).e('deadline', 24).p(23, 6, 3).s(23, 5, 3)
     .p(28, 6, 2).p(31, 5, 2).s(31, 4, 2)
-    .g(34, 45).talk(35, 'friend', 'Library till midnight?').h(38, 8).h(39, 7).h(40, 7).skill(40, 3, 'Game systems', 'controller').e('deadline', 43).f('deadline', 46, 5)
+    .g(34, 45).talk(35, 'friend', 'Library till midnight?', 'Deal. Bring coffee.').h(38, 8).h(39, 7).h(40, 7).skill(40, 3, 'Game systems', 'controller').e('deadline', 43).f('deadline', 46, 5)
     .lift(47, 8, 3, 3, -2, 4).s(48, 5, 4)
     .g(54, 64).e('deadline', 57).skill(57, 5, 'Computer vision', 'eye').spring(60).p(61, 3, 4).s(61, 2, 4).card(63.5, 0.7).e('deadline', 63)
     .p(66, 6, 2).s(66, 5, 2).g(69, 113)),

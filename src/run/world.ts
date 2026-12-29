@@ -178,8 +178,9 @@ export class World {
         if (e.k === 'mate' && e.line && Math.abs(e.x - p.x) < 70) { this.say(e.who, e.line, e.x, e.y - 24); e.line = ''; }
         if (p.vy > 0 && Math.abs(e.x - p.x) < 13 && p.y >= top && p.y < top + 11) { p.y = top; p.vy = e.k === 'mate' ? -392 : -400; p.on = false; e.t = 0; this.burst(e.x, top, '#fbf8f0', 6, 50); }
       } else if (e.k === 'talk') {
-        if (!e.said && Math.abs(e.x - p.x) < 46) { e.said = true; this.say(e.who, e.line, e.x, e.y - 24, !e.who); }
-        if (e.said && e.reply && !this.talk) { if (Math.abs(e.x - p.x) < 200) this.say('', e.reply, p.x, p.y, true); e.reply = ''; }
+        if (!e.said && Math.abs(e.x - p.x) < 46) { e.said = true; if (e.ask) this.say('', e.ask, p.x, p.y, true); else this.say(e.who, e.line, e.x, e.y - 24, !e.who); }
+        if (e.said && e.ask && !this.talk) { e.ask = ''; if (Math.abs(e.x - p.x) < 170) this.say(e.who, e.line, e.x, e.y - 24); }
+        if (e.said && !e.ask && e.reply && !this.talk) { if (Math.abs(e.x - p.x) < 200) this.say('', e.reply, p.x, p.y, true); e.reply = ''; }
       } else if (e.k === 'hug') {
         if (!e.done && p.on && Math.abs(e.x - 11 - p.x) < 5) { e.done = true; p.hug = 1.6; p.face = 1; this.stars += 2; this.say(e.who, e.line, e.x, e.y - 26); this.burst(e.x - 5, e.y - 26, '#d9795f', 10, 60); if (e.tika) this.dressUp('jacket+tika+mala'); }
       } else if (e.k === 'scene' && !e.done && p.x > e.x && p.on) { e.done = true; this.roll('home'); }

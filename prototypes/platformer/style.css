@@ -15,6 +15,7 @@
 .run .toast{position:absolute;bottom:5%;left:50%;translate:-50%;margin:0;width:max-content;max-width:92%;background:#ecd96f;color:#1c1915;border:2px solid #1c1915;padding:.42em .8em .2em;line-height:1.15;font-weight:700;font-size:clamp(13px,2.1vw,21px);text-align:center;pointer-events:none;animation:run-in .25s}
 .run .bub{position:absolute;width:0;height:0;pointer-events:none}
 .run .bub p{position:absolute;bottom:11px;margin:0;width:max-content;max-width:clamp(170px,24vw,280px);background:#fbf8f0;color:#1c1915;border:2px solid #1c1915;border-radius:10px;padding:.42em .7em .2em;font-weight:700;font-size:clamp(13px,2vw,20px);line-height:1.15;animation:run-in .2s}
+.run .bub b{display:block;font-size:.86em;line-height:1.15;color:#b9553f}
 .run .bub::after{content:'';position:absolute;left:-7px;bottom:0;border:7px solid transparent;border-top:12px solid #1c1915;border-bottom:0}
 .run .banner{position:absolute;top:19%;left:50%;translate:-50%;width:max-content;max-width:94%;background:#ecd96f;color:#1c1915;border:3px solid #1c1915;box-shadow:5px 5px 0 #1c1915;padding:.5em 1.2em .35em;text-align:center;animation:run-in .35s}
 .run .banner strong{display:block;font:400 clamp(26px,5.4vw,58px)/1 DISPLAY;text-transform:uppercase}

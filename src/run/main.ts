@@ -1,5 +1,5 @@
 // The page side of the side-scroller: input, the clock, and the words over the picture.
-import { ALL_SKILLS, LEVELS } from './levels';
+import { ALL_SKILLS, CAST, LEVELS } from './levels';
 import { noKeys, World, type Keys } from './world';
 import { View } from './draw';
 
@@ -30,7 +30,7 @@ function words() {
   show(el.card, on && w.mode === 'run' && w.t < 1.9); set(el.card.children[0] as HTMLElement, w.lv.name); set(el.card.children[1] as HTMLElement, w.lv.when); show(el.skip, on && w.mode === 'scene');
   const said = w.talk, away = said && !said.me && !said.fix && Math.abs(said.x - w.cam - 160) > 185, t = away ? null : said, p = el.bub.firstElementChild as HTMLElement; show(el.bub, !!t && (w.mode === 'run' || w.mode === 'scene'));
   if (t) {
-    set(p, t.line); const sx = t.fix ? t.x : (t.me ? w.p.x : t.x) - w.cam, sy = t.me ? w.p.y - 26 : t.y, wide = canvas.clientWidth, x = (Math.max(6, Math.min(314, sx)) / 320) * wide;
+    const name = CAST[t.who]?.[0] ?? ''; if (p.dataset.l !== name + t.line) { p.dataset.l = name + t.line; p.replaceChildren(); if (name) { const b = document.createElement('b'); b.textContent = name; p.append(b); } p.append(t.line); } const sx = t.fix ? t.x : (t.me ? w.p.x : t.x) - w.cam, sy = t.me ? w.p.y - 26 : t.y, wide = canvas.clientWidth, x = (Math.max(6, Math.min(314, sx)) / 320) * wide;
     el.bub.style.left = `${x}px`; el.bub.style.top = `${(Math.max(40, sy) / 180) * canvas.clientHeight}px`;
     const q = p.offsetWidth; p.style.left = `${Math.max(5, Math.min(wide - q - 5, x - q / 2)) - x}px`;
   }
