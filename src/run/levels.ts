@@ -4,6 +4,7 @@ export const T = 16, ROWS = 12;
 /** 1 ground, 2 thin platform, 3 brick, 4 item block, 5 used block, 6 bank, 7 live bank, 8 belt right, 9 belt left, 10 step */
 export type Item = { kind: 'stars' } | { kind: 'momo' } | { kind: 'skill'; name: string; icon: string } | { kind: 'rate'; name: string; value: string; icon: string };
 export type Foe = 'clock' | 'bug' | 'file' | 'ticket' | 'deadline';
+export type Tip = 'run' | 'jump' | 'throw' | 'sprint';
 export type Ent =
   | { k: 'star'; x: number; y: number; got?: boolean }
   | { k: 'foe'; look: Foe; x: number; y: number; vx: number; vy: number; fly: boolean; y0: number; dead: number; t: number }
@@ -13,7 +14,7 @@ export type Ent =
   | { k: 'talk'; who: string; x: number; y: number; line: string; said?: boolean; reply?: string }
   | { k: 'hug'; who: string; x: number; y: number; line: string; done?: boolean; tika?: boolean; at: number; out?: boolean; walk?: boolean }
   | { k: 'scene'; x: number; y: number; done?: boolean }
-  | { k: 'tip'; x: number; y: number; what: 'run' | 'jump' | 'throw' }
+  | { k: 'tip'; x: number; y: number; what: Tip }
   | { k: 'deco'; type: string; x: number; sign?: string; note?: string };
 export type Boss = 'clock' | 'outage' | 'records' | 'queue' | 'deadline';
 export type Level = {
@@ -50,7 +51,7 @@ class Build {
   /** The cutscene at home starts here. It needs a 'familyhome' a little further on. */
   scene(x: number) { this.ents.push({ k: 'scene', x: x * T, y: 9 * T }); return this; }
   /** A control shown in the world: keys on a computer, a tapping hand on a phone. */
-  tip(x: number, r: number, what: 'run' | 'jump' | 'throw') { this.ents.push({ k: 'tip', x: x * T, y: r * T, what }); return this; }
+  tip(x: number, r: number, what: Tip) { this.ents.push({ k: 'tip', x: x * T, y: r * T, what }); return this; }
   deco(type: string, x: number, sign?: string, note?: string) { this.ents.push({ k: 'deco', type, x: x * T, sign, note }); return this; }
 }
 
@@ -66,7 +67,7 @@ export const LEVELS: (() => Level)[] = [
     .g(0, 15).deco('college', 5, 'ISLINGTON', 'CLOSED: COVID-19').talk(4, 'student', 'Covid shut the campus.', 'Class moved home.')
     .tip(2.5, 4, 'run').tip(14, 4, 'jump').tip(23.5, 3, 'throw').s(12, 7, 3).s(16, 6, 2, 1)
     .g(18, 32).br(20, 5).q(21, 5, { kind: 'momo' }).br(22, 5).e('clock', 25).p(26, 6, 4).s(26, 5, 4).e('clock', 30)
-    .s(33, 6, 3, 1.5).g(36, 46).talk(37, '', 'Class by day. Client work by night.').h(41, 8).h(42, 7).h(43, 6, 2).s(43, 4, 2).e('clock', 39)
+    .s(33, 6, 3, 1.5).g(36, 46).tip(39, 2, 'sprint').talk(37, '', 'Class by day. Client work by night.').h(41, 8).h(42, 7).h(43, 6, 2).s(43, 4, 2).e('clock', 39)
     .p(47, 6, 2).p(50, 5, 2).s(50, 4, 2).f('clock', 52, 5)
     .g(53, 65).e('clock', 57).spring(59).p(60, 3, 4).s(60, 2, 4).q(61, 6).e('clock', 63).talk(64, '', 'Assignment due tomorrow. Sleep? Later.')
     .s(66, 6, 2, 1).g(68, 109).deco('stupa', 95)),

@@ -3,7 +3,7 @@ import { bigText, flipped, H, HAND, iconSprites, makePerson, Pen, readPal, sprit
 import * as S from '../game/scenery';
 import { himalaya, ocean, range, terrace, usa } from '../game/shots';
 import { wear } from '../sketch/wardrobe';
-import { LEVELS, ROWS, T, type Foe, type Level } from './levels';
+import { LEVELS, ROWS, T, type Foe, type Level, type Tip } from './levels';
 import { FLOOR, LIFE, lives, type World } from './world';
 
 const FOES: Record<Foe, string[]> = {
@@ -171,14 +171,14 @@ export class View {
   }
 
   /** The controls, drawn where you need them: keys on a computer, a tapping hand on a phone. */
-  private tip(what: 'run' | 'jump' | 'throw', x: number, y: number, t: number) {
+  private tip(what: Tip, x: number, y: number, t: number) {
     const { p } = this, on = t % 1.3 < 0.5, cap = (s: string, cx: number, w: number, down: boolean) => { const d = down ? 2 : 0; p.c(INK).rect(cx - w / 2, y + 3, w, 14); p.panel(cx - w / 2, y + d, w, 14, down ? '#ecd96f' : '#fbf8f0', INK); if (s) p.c(INK).text(s, cx + 0.5, y + 5 + d, 'center'); };
     if (what === 'run') {
       cap('', x - 9, 16, false); cap('', x + 9, 16, on); const d = on ? 2 : 0;
       for (let i = 0; i < 4; i++) { p.c(INK).v(x - 11 + i, y + 7 - i, y + 7 + i); p.v(x + 11 - i, y + 7 - i + d, y + 7 + i + d); }
-    } else cap(this.coarse ? what : what === 'jump' ? 'SPACE' : 'F', x, this.coarse ? 32 : what === 'jump' ? 40 : 16, on);
+    } else cap(this.coarse ? what : what === 'jump' ? 'SPACE' : what === 'sprint' ? 'SHIFT' : 'F', x, this.coarse ? 32 : what === 'throw' ? 16 : 40, on);
     if (this.coarse) this.big(this.hand, x + (what === 'run' ? 11 : 8), y + 26 + (on ? 0 : 5), 1.3);
-    if (!this.coarse) p.c(INK).text(what === 'throw' ? 'THROW A PLANE' : what === 'jump' ? 'HOLD: HIGHER' : 'RUN', x, y + 21, 'center');
+    if (!this.coarse) p.c(INK).text(what === 'sprint' ? 'HOLD: SPRINT' : what === 'throw' ? 'THROW A PLANE' : what === 'jump' ? 'HOLD: HIGHER' : 'RUN', x, y + 21, 'center');
   }
 
   private shots(w: World) {

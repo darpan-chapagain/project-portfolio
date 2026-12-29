@@ -39,7 +39,9 @@
 .run .pad span{display:grid;place-items:center;font-size:26px}
 .run .pad[data-on=l] span:first-child,.run .pad[data-on=r] span:last-child{background:#ecd96f;color:#1c1915}
 .run .round{flex:none;width:74px;height:74px;border-radius:50%;border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:700 16px/1 HAND;padding:5px 0 0;touch-action:none}
-.run .hit{margin-left:auto}
+.run .two{margin-left:auto;display:grid;gap:8px}
+.run .two .round{width:66px;height:60px;border-radius:30px}
+.run .round[aria-pressed=true]{background:#d9674d;color:#1c1915}
 .run .jump{width:96px;height:96px;background:#ecd96f;color:#1c1915;font-size:20px}
 .run .round:active{translate:0 3px}
 .run .keys{margin:14px 0 0;font-size:16px}

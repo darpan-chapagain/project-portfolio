@@ -8,7 +8,7 @@ const canvas = $<HTMLCanvasElement>('canvas'), view = new View(canvas), SKILLS =
 let w = new World(), on = false, paused = false, auto = false;
 const keys: Keys = noKeys(), mouse = { on: false, x: 0, y: 0, jump: false };
 /** Presses not yet seen by the game, so a tap shorter than a frame still counts. */
-const quick = { jump: false, hit: false };
+let dash = false; const quick = { jump: false, hit: false };
 new MutationObserver(() => view.theme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 const el = { name: $('[data-name]'), tag: $('[data-tag]'), stars: $('[data-stars]'), skills: $('[data-skills]'), bub: $('[data-bub]'), toast: $('[data-toast]'), banner: $('[data-banner]'), start: $('[data-start]'), end: $('[data-end]'), pause: $('[data-pause]'), boss: $('[data-boss]'), card: $('[data-card]'), skip: $('[data-skip]') };
@@ -34,10 +34,12 @@ function words() {
     set($('[data-final]'), `${w.stars} stars. ${w.skills.length} of ${SKILLS} skills.${time}`); $('[data-again]').focus(); }
 }
 
-function begin(n: number) { full = !n; const stars = n ? w.stars : 0, skills = n ? w.skills : []; w = new World(); w.stars = stars; w.skills = skills; w.load(n); on = true; paused = false; root.classList.add('playing'); show(el.start, false); show(el.end, false); show(el.pause, false); quick.jump = quick.hit = false; canvas.focus({ preventScroll: true }); }
+// on a phone sprint is a switch, so the same thumb can jump and throw
+const setDash = (v: boolean) => { dash = v; $('[data-dash]').setAttribute('aria-pressed', String(v)); };
+function begin(n: number) { full = !n; const stars = n ? w.stars : 0, skills = n ? w.skills : []; w = new World(); w.stars = stars; w.skills = skills; w.load(n); on = true; paused = false; setDash(false); root.classList.add('playing'); show(el.start, false); show(el.end, false); show(el.pause, false); quick.jump = quick.hit = false; canvas.focus({ preventScroll: true }); }
 const pause = (v: boolean) => { if (!on) return; paused = v; show(el.pause, v); if (!v) canvas.focus({ preventScroll: true }); Object.assign(keys, noKeys()); };
 
-const MAP: Record<string, keyof Keys> = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowDown: 'down', s: 'down', f: 'hit', x: 'hit' };
+const MAP: Record<string, keyof Keys> = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowDown: 'down', s: 'down', f: 'hit', x: 'hit', Shift: 'sprint' };
 const key = (e: KeyboardEvent, v: boolean) => {
   if (!on || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === 'Escape' || k === 'p') { if (v && !e.repeat) pause(!paused); return; }
@@ -64,6 +66,8 @@ const pad = $('[data-pad]'), press = (e: PointerEvent) => { const r = pad.getBou
 pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); press(e); }); pad.addEventListener('pointermove', (e) => { if (pad.dataset.on) press(e); });
 for (const ev of ['pointerup', 'pointercancel'] as const) pad.addEventListener(ev, () => { keys.left = keys.right = false; pad.dataset.on = ''; });
 for (const [sel, ks] of [['[data-jump]', ['jump', 'up']], ['[data-hit]', ['hit']]] as [string, (keyof Keys)[]][]) { const b = $(sel); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); ks.forEach((k) => { keys[k] = true; if (k === 'jump' || k === 'hit') quick[k] = true; }); }); for (const ev of ['pointerup', 'pointercancel'] as const) b.addEventListener(ev, () => ks.forEach((k) => { keys[k] = false; })); }
+$('[data-dash]').addEventListener('pointerdown', (e) => { e.preventDefault(); setDash(!dash); });
+$('[data-dash]').addEventListener('click', (e) => { if (!e.detail) setDash(!dash); });
 root.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest('.pads, canvas')) e.preventDefault(); });
 
 LEVELS.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i + 1}`; b.setAttribute('aria-label', `Level ${i + 1}, ${l().name}`); b.title = l().name; b.addEventListener('click', () => begin(i)); $('[data-levels]').append(b); });
@@ -74,7 +78,7 @@ function frame(now: number) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (paused) return;
   if (on) {
     acc += dt;
-    while (acc >= 1 / 120) { acc -= 1 / 120; let k = keys; if (auto) k = w.bot(); else if (mouse.on) { const px = w.mode === 'fly' ? 0 : w.p.x - w.cam; k = { ...keys, right: mouse.x > px + 9, left: w.mode !== 'fly' && mouse.x < px - 9, jump: w.mode === 'fly' ? mouse.y < w.fly.y - 5 : mouse.jump, down: w.mode === 'fly' && mouse.y > w.fly.y + 5 }; } if (!auto && (quick.jump || quick.hit)) { k = { ...k, jump: k.jump || quick.jump, hit: k.hit || quick.hit }; quick.jump = quick.hit = false; } w.step(1 / 120, k); }
+    while (acc >= 1 / 120) { acc -= 1 / 120; let k = keys; if (auto) k = w.bot(); else if (mouse.on) { const px = w.mode === 'fly' ? 0 : w.p.x - w.cam; k = { ...keys, sprint: keys.sprint || Math.abs(mouse.x - px) > 120, right: mouse.x > px + 9, left: w.mode !== 'fly' && mouse.x < px - 9, jump: w.mode === 'fly' ? mouse.y < w.fly.y - 5 : mouse.jump, down: w.mode === 'fly' && mouse.y > w.fly.y + 5 }; } if (!auto && dash) k = { ...k, sprint: true }; if (!auto && (quick.jump || quick.hit)) { k = { ...k, jump: k.jump || quick.jump, hit: k.hit || quick.hit }; quick.jump = quick.hit = false; } w.step(1 / 120, k); }
   } else w.clock += dt;
   view.render(w); words();
 }

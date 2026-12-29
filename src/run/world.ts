@@ -4,8 +4,8 @@ import { LEVELS, ROWS, T, type Boss, type Ent, type Level } from './levels';
 
 export const VW = 320, FLOOR = 9 * T;
 const RUN = 122, UP = 580, DOWN = 980, JUMP = 268, FALL = 330;
-export type Keys = { left: boolean; right: boolean; up: boolean; down: boolean; jump: boolean; hit: boolean };
-export const noKeys = (): Keys => ({ left: false, right: false, up: false, down: false, jump: false, hit: false });
+export type Keys = { left: boolean; right: boolean; up: boolean; down: boolean; jump: boolean; hit: boolean; sprint: boolean };
+export const noKeys = (): Keys => ({ left: false, right: false, up: false, down: false, jump: false, hit: false, sprint: false });
 export type Shot = { k: 'plane' | 'wave' | 'file' | 'bolt'; x: number; y: number; vx: number; vy: number; t: number };
 export type BossState = { kind: Boss; x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; safe: number; st: string; t: number; n: number; dead: number; intro: number; chip: number; trail: { x: number }[] };
 type Talk = { who: string; line: string; x: number; y: number; me: boolean; left: number; fix?: boolean };
@@ -78,7 +78,8 @@ export class World {
 
   private run(dt: number, k: Keys) {
     const p = this.p, lv = this.lv;
-    p.inv = Math.max(0, p.inv - dt); p.momo = Math.max(0, p.momo - dt); if (p.on) p.combo = 0; const top = p.momo > 0 ? RUN * 1.22 : RUN; this.cool = Math.max(0, this.cool - dt);
+    p.inv = Math.max(0, p.inv - dt); p.momo = Math.max(0, p.momo - dt); if (p.on) p.combo = 0; const fast = k.sprint && (k.left || k.right), top = RUN * (fast ? 1.42 : p.momo > 0 ? 1.22 : 1);
+    if (fast && p.on && Math.abs(p.vx) > RUN * 1.1 && Math.random() < dt * 26) this.bits.push({ x: p.x - p.face * 6, y: p.y - 2, vx: -p.face * 30, vy: -30, life: 0.3, col: '#fbf8f0' }); this.cool = Math.max(0, this.cool - dt);
     // lifts move first, and carry whoever stands on them
     for (const e of this.ents) if (e.k === 'lift') {
       const s = 0.5 - 0.5 * Math.cos((this.t / e.per) * Math.PI * 2); e.px = e.x; e.py = e.y; e.x = e.x0 + e.dx * s; e.y = e.y0 + e.dy * s;
@@ -87,7 +88,7 @@ export class World {
     if (p.hug > 0) { p.hug -= dt; p.vx = 0; this.touch(dt); return; }
     // running
     const dir = (k.right ? 1 : 0) - (k.left ? 1 : 0), slip = lv.ice && p.on ? 0.42 : 1;
-    if (dir) { p.face = dir; const acc = (dir * p.vx < 0 ? 1100 : 640) * slip; p.vx += dir * acc * dt; if (Math.abs(p.vx) > top) p.vx = Math.max(-top, Math.min(top, p.vx)); }
+    if (dir) { p.face = dir; const acc = (dir * p.vx < 0 ? 1100 : 640) * slip; const was = Math.abs(p.vx); p.vx += dir * acc * dt; if (Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, was - 500 * dt); }
     else { const f = (p.on ? 820 : 300) * slip * dt; p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f; }
     // jumping: a little forgiving at ledges, higher while held
     p.coy = p.on ? 0.09 : p.coy - dt; p.buf = k.jump && !this.held ? 0.13 : p.buf - dt; this.held = k.jump;
