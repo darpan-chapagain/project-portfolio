@@ -68,3 +68,4 @@ The sketchbook is the main game since 2026-12-29. The side-scroller at `/play/wa
 - Game: global Proshore story, F1Soft revenue and banks, AMNIL leadership, level ups, attack, sprites for every skill, controls strip.
 - Work page jump links and certification verify links.
 - Handoff docs: `CONTEXT.md` and `docs/` (2026-12-19).
+- Storyboard redrawn as cut-paper scenes (2026-12-30).

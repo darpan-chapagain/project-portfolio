@@ -50,7 +50,7 @@ Order, top to bottom:
 
 ### Journey
 - A **professional** storyboard of the same chapters as the game. Nothing personal here.
-- **Pictures first** (his ask, 2026-12-30): proper drawn scenes instead of small doodles, one short caption each, big enough to read. No game words like boss fight.
+- **Pictures first** (his ask, 2026-12-30): cut-paper scenes, one big one per chapter, captions on paper notes. He chose this over a pixel art version. He tried a character drawn from his photo and went back to the simple one that matches the games. No game words like boss fight.
 
 ### Writing
 - He plans to **read books and post book reviews** and general posts.

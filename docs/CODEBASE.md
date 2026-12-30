@@ -47,7 +47,7 @@ src/
 | `/work/` | `pages/work/index.astro` | Resume-style sheet. Filter chips (by project `group`), jump links to Education and Certifications, each company with summary, role steps and wins, then every project, then Skills, Education, Certifications. Award stubs sit under the sheet. |
 | `/work/<id>/` | `pages/work/[slug].astro` | One project case study, from `src/content/projects`. |
 | `/how-i-build/` | `pages/how-i-build.astro` | Column notes, the full board, the toolkit sticky notes. |
-| `/journey/` | `pages/journey.astro` | Professional storyboard: 17 drawn scenes, each with one short caption. Words and order are `levels` in `site.ts`; the pictures are drawn in `src/journey/frames.ts` and saved to `public/journey/` by `npm run journey`. One set works in both themes. |
+| `/journey/` | `pages/journey.astro` | Professional storyboard: one cut-paper scene per chapter, with its captions on torn notes. Words are `levels` in `site.ts`. The scenes are drawn in `src/journey/scenes.js` and saved to `public/journey/` in three sizes by `npm run journey`. One set works in both themes. |
 | `/play/` | `pages/play/index.astro` | Pick a game. Two small moving previews drawn with the games' own art. |
 | `/play/sketchbook/` | `pages/play/sketchbook.astro` | The sketchbook game (main one): a notebook with chapter tabs, a canvas, speech bubbles and hints. |
 | `/play/walk/` | `pages/play/walk.astro` | The side-scroller, a platform game since 2026-12-30. |
