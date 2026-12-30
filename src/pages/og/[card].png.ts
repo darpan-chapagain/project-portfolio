@@ -5,6 +5,7 @@ import { drawCard, type Card } from '../../lib/og';
 import { jacketColours, pickJacket } from '../../lib/jacket';
 import { getPosts } from '../../lib/writing';
 import { focus, jack } from '../../data/seo';
+import { roles } from '../../data/roles';
 
 // The name is the page's path with dashes: /work/fittracker/ is work-fittracker.png. Base.astro links to it.
 export async function getStaticPaths() {
@@ -23,6 +24,7 @@ export async function getStaticPaths() {
   };
   cards[jack.slug] = paper(me, jack.h1.join(' '), 'Product, code, data, sales and marketing, with proof for each.', 'compass');
   for (const f of focus) cards[f.slug] = paper(me, f.h1, `${f.proof[0].n} ${f.proof[0].text}`, f.art);
+  for (const [id, m] of Object.entries(roles)) cards[id] = paper(me, m.title, m.story.title, m.art);
   for (const p of await getCollection('projects')) cards[`work-${p.id}`] = paper(p.data.domain, p.data.short, p.data.results[0]?.replace(/<[^>]+>/g, '') ?? p.data.summary, p.data.art);
   for (const p of await getPosts()) {
     const { title, summary, book, art } = p.data;

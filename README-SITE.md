@@ -17,6 +17,7 @@ Source for my personal site. Built with [Astro](https://astro.build), hosted on 
 | The side-scroller: levels, lines, names, bosses | `src/run/levels.ts` |
 | Role pages, and search titles for projects | `src/data/seo.ts` |
 | The network on the Jack of all trades page | `src/data/web.ts` |
+| The shorter pages for the other jobs | `src/data/roles.ts` |
 | The storyboard: captions | `levels` in `src/data/site.ts` |
 | The storyboard's pictures | `src/journey/scenes.js`, then run `npm run journey` |
 | The page where visitors pick a game | `src/pages/play/index.astro` |

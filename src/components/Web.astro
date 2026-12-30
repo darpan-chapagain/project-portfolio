@@ -1,9 +1,7 @@
 ---
 // The network: things he did -> habits he keeps using -> jobs they add up to. Words and links are in src/data/web.ts.
-import { focus } from '../data/seo';
 import { groups, habits, jobs, places, surprises } from '../data/web';
-const page = new Set(focus.map((f) => f.slug));
-const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { href: `/${j.id}/`, text: `See the ${j.name} page` } : j.see! })), surprises, did: places.flatMap((p) => p.did.map((s) => ({ ...s, place: p.name, color: p.color }))) };
+const data = { habits, jobs: jobs.map((j) => ({ ...j, see: { href: `/${j.id}/`, text: 'Read the full case' } })), surprises, did: places.flatMap((p) => p.did.map((s) => ({ ...s, place: p.name, color: p.color }))) };
 ---
 <section class="web" data-web aria-labelledby="web-title">
   <div class="top">

@@ -3,11 +3,12 @@
 import Base from '../layouts/Base.astro';
 import Web from '../components/Web.astro';
 import { focus, jack } from '../data/seo';
+import { roles } from '../data/roles';
 import { groups, habits, jobs } from '../data/web';
 import { person } from '../data/site';
 const habit = Object.fromEntries(habits.map((h) => [h.id, h.name]));
-const page = new Set(focus.map((f) => f.slug));
-const lost = [...focus.filter((f) => !jobs.some((j) => j.id === f.slug)).map((f) => `${f.slug} has a page but is not on the network`), ...jobs.filter((j) => !page.has(j.id) && !j.see).map((j) => `${j.id} has no page and no "see" link`)];
+const has = new Set([...focus.map((f) => f.slug), ...Object.keys(roles)]);
+const lost = [...[...has].filter((id) => !jobs.some((j) => j.id === id)).map((id) => `${id} has a page but is not on the network`), ...jobs.filter((j) => !has.has(j.id)).map((j) => `${j.id} has no page in seo.ts or roles.ts`), ...focus.filter((f) => roles[f.slug]).map((f) => `${f.slug} has two pages`)];
 if (lost.length) throw new Error(lost.join('\n'));
 const home = Astro.site!.href;
 const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/${jack.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: jack.description, sameAs: [person.linkedin, person.github] } };
@@ -36,7 +37,7 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
                   <h3>{j.name}</h3>
                   <p class="hand">{j.needs.map((n) => habit[n]).join(' + ')}</p>
                   <p>{j.sum}</p>
-                  {page.has(j.id) ? <a href={`/${j.id}/`}>See the full case<span class="sr-only"> for {j.name}</span></a> : <a href={j.see!.href}>{j.see!.text}</a>}
+                  <a href={`/${j.id}/`}>Read the full case<span class="sr-only"> for {j.name}</span></a>
                 </article>
               ))}
             </div>

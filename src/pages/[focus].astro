@@ -3,56 +3,75 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Doodle from '../components/Doodle.astro';
-import { focus, jack } from '../data/seo';
+import { focus, jack, type Focus } from '../data/seo';
+import { roles, type Role } from '../data/roles';
 import { person } from '../data/site';
 import { habits, jobs, places } from '../data/web';
 
-export const getStaticPaths = () => focus.map((f) => ({ params: { focus: f.slug }, props: { f } }));
-const { f } = Astro.props;
+type Page = { f?: Focus; m?: Role };
+export const getStaticPaths = () => [
+  ...focus.map((f) => ({ params: { focus: f.slug }, props: { f } })),
+  ...Object.entries(roles).map(([id, m]) => ({ params: { focus: id }, props: { m } })),
+];
+const { f, m } = Astro.props as Page;
+const slug = Astro.params.focus!;
 const projects = await getCollection('projects');
 const short = (id: string) => projects.find((p) => p.id === id)?.data.short ?? id;
-const job = jobs.find((j) => j.id === f.slug);
+const job = jobs.find((j) => j.id === slug)!;
+// search engines show about 155 letters, so keep whole sentences up to there
+const short155 = (t: string) => t.match(/.+?[.!?](?:\s+|$)/g)!.reduce((o, x) => (o + x).trim().length <= 155 ? o + x : o, '').trim();
+const page = f ? { title: f.title, description: f.description, h1: f.h1, lead: f.lead, art: f.art } : { title: `${m!.title} | Darpan Chapagain`, description: short155(`Darpan Chapagain. ${job.sum}`), h1: m!.title, lead: job.sum, art: m!.art };
 const did = places.flatMap((p) => p.did);
 const home = Astro.site!.href;
-const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: f.description, sameAs: [person.linkedin, person.github] } };
+const data = { '@type': 'ProfilePage', name: page.h1, url: new URL(`/${slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: page.description, sameAs: [person.linkedin, person.github] } };
 ---
-<Base fullTitle={f.title} description={f.description} data={data}>
+<Base fullTitle={page.title} description={page.description} data={data}>
   <article class="wrap role">
     <header>
-      <div class="art paper-shadow" aria-hidden="true"><div class="torn"><Doodle name={f.art} /></div></div>
+      <div class="art paper-shadow" aria-hidden="true"><div class="torn"><Doodle name={page.art} /></div></div>
       <p class="me hand">{person.name}</p>
-      <h1 class="display">{f.h1}</h1>
-      <p class="lead">{f.lead}</p>
-      <p class="basics">{person.location}. M.S. in Computer Science, finishing December 2027. {f.looking ?? 'Open to internships and full-time roles'}.</p>
+      <h1 class="display">{page.h1}</h1>
+      <p class="lead">{page.lead}</p>
+      <p class="basics">{person.location}. M.S. in Computer Science, finishing December 2027. {f?.looking ?? 'Open to internships and full-time roles'}.</p>
       <p class="acts"><a class="go hand" href={`mailto:${person.email}`}>Email me</a> <a href="/work/">See my resume</a></p>
     </header>
 
-    <ul class="proof">{f.proof.map((p) => <li><b class="display">{p.n}</b> <span>{p.text}</span></li>)}</ul>
+    {f && (
+      <ul class="proof">{f.proof.map((p) => <li><b class="display">{p.n}</b> <span>{p.text}</span></li>)}</ul>
 
-    <section aria-labelledby="done">
-      <h2 class="display" id="done">What I've done</h2>
-      <div class="done">
-        {f.work.map((w) => (
-          <div>
-            <h3>{w.title}</h3>
-            <p>{w.text}</p>
-            {w.project ? <a href={`/work/${w.project}/`}>Read about {short(w.project)}</a> : w.href && <a href={w.href}>{w.link}</a>}
-          </div>
-        ))}
-      </div>
-    </section>
+      <section aria-labelledby="done">
+        <h2 class="display" id="done">What I've done</h2>
+        <div class="done">
+          {f.work.map((w) => (
+            <div>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+              {w.project ? <a href={`/work/${w.project}/`}>Read about {short(w.project)}</a> : w.href && <a href={w.href}>{w.link}</a>}
+            </div>
+          ))}
+        </div>
+      </section>
 
-    <section aria-labelledby="tools"><h2 class="display" id="tools">What I work with</h2><p class="tools">{f.tools}</p></section>
+      <section aria-labelledby="tools"><h2 class="display" id="tools">What I work with</h2><p class="tools">{f.tools}</p></section>
 
-    <section aria-labelledby="ask">
-      <h2 class="display" id="ask">Good questions</h2>
-      {f.questions.map((q) => <div class="qa"><h3>{q.q}</h3><p>{q.a}</p></div>)}
-    </section>
+      <section aria-labelledby="ask">
+        <h2 class="display" id="ask">Good questions</h2>
+        {f.questions.map((q) => <div class="qa"><h3>{q.q}</h3><p>{q.a}</p></div>)}
+      </section>
+    )}
 
-    {job && (
+    {m && (
+      <section class="story" aria-labelledby="story">
+        <p class="hand">What I've done</p>
+        <h2 class="display" id="story">{m.story.title}</h2>
+        <p>{m.story.text}</p>
+        <a href={m.story.href}>{m.story.link}</a>
+      </section>
+    )}
+
       <section aria-labelledby="sum">
         <h2 class="display" id="sum">How it adds up</h2>
-        <p class="tools">{job.sum}</p>
+        {f && <p class="tools">{job.sum}</p>}
         <div class="habits">
           {job.needs.map((n) => (
             <div>
@@ -62,6 +81,17 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
           ))}
         </div>
         <p class="web-link"><a href={`/${jack.slug}/#${job.id}`}>See it on the map</a></p>
+      </section>
+
+    {m && (
+      <section aria-labelledby="start">
+        <h2 class="display" id="start">How I'd start</h2>
+        <p class="tools">This part is a plan. It's what I'd do in my first weeks.</p>
+        <ol class="start">{m.start.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+      </section>
+      <section aria-labelledby="ask">
+        <h2 class="display" id="ask">A good question</h2>
+        <div class="qa"><h3>{m.ask.q}</h3><p>{m.ask.a}</p></div>
       </section>
     )}
   </article>
@@ -99,9 +129,18 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
   .habits li + li { margin-top: 0.7rem; }
   .habits b { display: block; color: var(--paper); }
   .web-link { margin: 1.4rem 0 0; }
+  .story { padding: clamp(1.4rem, 3.5vw, 2.4rem); background: var(--card); color: var(--card-ink); box-shadow: 0 18px 30px -22px var(--shadow); transform: rotate(-0.4deg); }
+  .story .hand { margin: 0; font-size: var(--s-21); opacity: 0.8; }
+  .story h2 { margin: 0.1rem 0 0.7rem; }
+  .story p:not(.hand) { margin: 0 0 0.9rem; max-width: 60ch; font-size: var(--s-21); line-height: 1.5; }
+  .story a { color: inherit; }
+  .start { list-style: none; counter-reset: step; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem 2rem; }
+  .start li { counter-increment: step; }
+  .start li::before { content: counter(step); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: 0.7rem; border: 2px solid var(--paper); border-radius: 53% 47% 45% 55% / 58% 48% 52% 42%; font: 400 1.5rem/1 var(--display); }
+  .start p { margin: 0; line-height: 1.5; color: var(--chalk); }
   @media (max-width: 700px) {
     header { padding: 0; }
     .art { display: none; }
-    .proof, .done, .habits { grid-template-columns: 1fr; }
+    .proof, .done, .habits, .start { grid-template-columns: 1fr; }
   }
 </style>

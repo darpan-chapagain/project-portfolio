@@ -279,7 +279,7 @@ export const focus: Focus[] = [
     ],
     work: [
       { title: 'Himal Ash, in Unity 6', text: 'A 2D action game from a Wright State game jam. I wrote all the code, and a teammate made the art. The design builds on an open-source project.', project: 'himal-ash' },
-      { title: 'A platform game in the browser', text: 'Run, jump, throw paper planes and beat bosses, from Kathmandu to Ohio. I directed it and AI wrote most of the code.', href: '/play/walk/', link: 'Play the side-scroller' },
+      { title: 'A platform game in the browser', text: 'Run, jump, throw paper planes and beat bosses, from Kathmandu to Ohio. It went from an idea to live in two days.', href: '/play/walk/', link: 'Play the side-scroller' },
       { title: 'A sketchbook you can play', text: 'The same story, told by tapping, dragging and drawing. Made the same way.', href: '/play/sketchbook/', link: 'Play the sketchbook' },
     ],
     tools: 'Unity 6, C#, Cinemachine, Unity Input System, TypeScript, HTML canvas, Git',
@@ -414,10 +414,10 @@ export const focus: Focus[] = [
       { title: 'The code half', text: 'Two and a half years around Shopify apps: PHP and Laravel fixes, webhooks, and jobs that retry when a marketplace fails.', project: 'e-commerce-marketplace-integration-and-synchronization-platform' },
       { title: 'The AI half', text: "Yes, that's three. My rep counter runs a vision model live on camera, and FitTracker will use a small language model on the phone. That part is still in development.", project: 'fittracker' },
     ],
-    tools: 'Python, TypeScript, PHP, SQL, REST APIs, webhooks, AWS, MediaPipe, PyTorch, Claude Code, BRDs, Figma',
+    tools: 'Python, TypeScript, PHP, SQL, REST APIs, webhooks, AWS, MediaPipe, PyTorch, BRDs, Figma',
     questions: [
       { q: 'What does a forward deployed engineer do?', a: "Works directly with a customer to build software that fits their own systems. It's part engineer and part consultant." },
-      { q: 'Do you build with AI?', a: 'Yes. AI wrote most of the code for this site. I decide what to build, check the result and send back what is wrong.' },
+      { q: 'Do you build with AI?', a: 'Yes, with models inside a product. I give the model one small job and put a check behind it.' },
     ],
   },
   {
@@ -455,6 +455,6 @@ export const jack = {
   lead: "These jobs look unrelated. They aren't. I keep using the same twelve habits, whether it's a bank, a gym app or a game. Three of them together make a job.",
   all: { title: '62 jobs, and where I did part of each', text: 'Some of these were my title. Others were part of the work under another title, or a project of my own. Open a group to see where.' },
   fresh: { title: 'Not on the list?', text: "Ask me anyway. With AI I can learn a new area quickly and have something to show you soon. I'll also tell you on day one what I don't know yet." },
-  proof: { title: "Don't take my word for it", text: 'The platform game on this site went from an idea to live in two days. AI wrote most of the code. I set the direction and sent plenty of it back.', links: [{ href: '/play/walk/', text: 'Play it' }, { href: '/journey/', text: 'See the storyboard' }] },
+  proof: { title: "Don't take my word for it", text: 'The platform game on this site went from an idea to live in two days. Go and break it.', links: [{ href: '/play/walk/', text: 'Play it' }, { href: '/journey/', text: 'See the storyboard' }] },
   limits: { title: 'Where I still need people', text: "AI doesn't make me a whole team. A designer, a security reviewer or a senior engineer will see things that AI and I both miss. I'd rather ask them early." },
 };
