@@ -9,7 +9,7 @@ import { getPosts, fmtDate, minutes } from '../../lib/writing';
 
 const posts = (await getPosts()).filter((p) => p.data.book);
 ---
-<Base title="Writing" description="Book reviews, written slowly.">
+<Base title="Writing" description="Book reviews, written slowly." empty={!posts.length}>
   <section class="wrap page">
     <div class="top">
       <div>

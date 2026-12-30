@@ -14,7 +14,7 @@ const tint = new Map([...posts].reverse().map((p) => [p.id, (last = pickJacket(p
 const [latest, ...rest] = posts;
 const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
-<Base title="Build notes" description="Notes on projects I'm building, with code and clips.">
+<Base title="Build notes" description="Notes on projects I'm building, with code and clips." empty={!posts.length}>
   <section class="wrap page">
     <h1 class="display echo">Build notes</h1>
     <p class="intro">What I'm making and how it works. One notebook per post.</p>

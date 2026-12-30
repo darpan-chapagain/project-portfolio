@@ -20,11 +20,13 @@ const masters = education[0];
 
 const me = {
   '@type': 'Person',
+  '@id': `${Astro.site?.href}#me`,
   name: person.name,
   url: Astro.site?.href,
   image: new URL('/me/chicago.webp', Astro.site).href,
   jobTitle: 'Technical product manager',
   description: person.description,
+  knowsAbout: ['Product management', 'Fintech', 'Banking software', 'On-device AI', 'Machine learning', 'Shopify apps', 'PHP and Laravel', 'Scrum'],
   sameAs: [person.linkedin, person.github],
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Wright State University' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Islington College' },
@@ -32,7 +34,7 @@ const me = {
 
 const posts = (await getPosts()).slice(0, 3);
 ---
-<Base data={me}>
+<Base data={me} description="Darpan Chapagain is a technical product manager who has shipped banking products for 16+ institutions. He also builds AI and has worked on five Shopify apps.">
   <Hero />
 
   <section id="experience" class="section career-sec has-sky" aria-labelledby="exp">

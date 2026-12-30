@@ -1,20 +1,25 @@
 ---
 import '../styles/global.css';
 import { person } from '../data/site';
+import { focus, jack } from '../data/seo';
 import { getPosts } from '../lib/writing';
 
 interface Props {
   title?: string;
+  /** The whole search title, when the name shouldn't just be added at the end. */
+  fullTitle?: string;
   description?: string;
   /** Set on blog posts and reviews, for link previews. */
   article?: boolean;
   /** Keep a page out of search engines. */
   hidden?: boolean;
+  /** Nothing to read here yet: people can open it, search engines skip it. */
+  empty?: boolean;
   /** Facts for search engines (schema.org). */
   data?: object;
 }
-const { title, description = person.description, article = false, hidden = false, data } = Astro.props;
-const fullTitle = title ? `${title} | ${person.name}` : `${person.name} | Technical product manager`;
+const { title, description = person.description, article = false, hidden = false, empty = false, data } = Astro.props;
+const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${person.name}` : `${person.name} | Technical Product Manager, Fintech and AI`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 // Every page has a picture for link previews, drawn at build time in pages/og/[card].png.ts.
@@ -26,7 +31,7 @@ const json = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 const hasNotes = (await getPosts()).some((p) => p.data.kind === 'post');
 type Link = { href: string; label: string };
 const nav: (Link & { items?: Link[] })[] = [
-  { href: '/work/', label: 'Work', items: [{ href: '/work/', label: 'Projects and resume' }, { href: '/how-i-build/', label: 'How I build' }] },
+  { href: '/work/', label: 'Work', items: [{ href: '/work/', label: 'Projects and resume' }, { href: '/how-i-build/', label: 'How I build' }, { href: `/${jack.slug}/`, label: 'All my trades' }] },
   { href: '/journey/', label: 'Journey', items: [{ href: '/journey/', label: 'The storyboard' }, { href: '/play/', label: 'Play the game' }] },
   { href: '/writing/', label: 'Writing', items: hasNotes ? [{ href: '/writing/', label: 'Reading pile' }, { href: '/build-notes/', label: 'Build notes' }] : undefined },
   { href: '/#contact', label: 'Contact' },
@@ -42,6 +47,7 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {hidden ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    {empty && <meta name="robots" content="noindex, follow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ece5d5" />
     <link rel="alternate" type="application/rss+xml" title="Reading pile" href="/rss.xml" />
@@ -129,6 +135,7 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
 
     <footer class="foot wrap">
       <p class="copy">© {person.name}</p>
+      <p>{[jack, ...focus].map((f) => <a href={`/${f.slug}/`}>{f.label}</a>)}</p>
       <p>
         <a href={person.github}>GitHub</a>
         <a href={person.linkedin}>LinkedIn</a>

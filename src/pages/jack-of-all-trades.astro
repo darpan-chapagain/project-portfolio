@@ -1,0 +1,63 @@
+---
+// The page that ties the four role pages together. All the words are in src/data/seo.ts (`jack`).
+import Base from '../layouts/Base.astro';
+import { jack } from '../data/seo';
+import { person } from '../data/site';
+const home = Astro.site!.href;
+const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/${jack.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: jack.description, sameAs: [person.linkedin, person.github] } };
+---
+<Base fullTitle={jack.title} description={jack.description} data={data}>
+  <article class="wrap jack">
+    <header>
+      <p class="me hand">{person.name}</p>
+      <h1 class="display"><span>{jack.h1[0]}</span> <mark>{jack.h1[1]}</mark></h1>
+      <p class="lead">{jack.lead}</p>
+    </header>
+
+    <div class="roles">
+      {jack.roles.map((r, i) => (
+        <section aria-labelledby={`r-${r.slug}`} style={`--r:${i % 2 ? 0.4 : -0.4}deg`}>
+          <h2 class="display" id={`r-${r.slug}`}>{r.title}</h2>
+          <dl>
+            <div class="did"><dt>Already done</dt><dd>{r.done}</dd></div>
+            <div class="ai"><dt>What AI adds</dt><dd>{r.ai}</dd></div>
+            <div class="mine"><dt>Still my job</dt><dd>{r.mine}</dd></div>
+          </dl>
+          <a href={`/${r.slug}/`}>See the full case<span class="sr-only"> for {r.title}</span></a>
+        </section>
+      ))}
+    </div>
+
+    <div class="end">
+      <section><h2 class="display">{jack.proof.title}</h2><p>{jack.proof.text}</p><p class="links">{jack.proof.links.map((l) => <a href={l.href}>{l.text}</a>)}</p></section>
+      <section><h2 class="display">{jack.limits.title}</h2><p>{jack.limits.text}</p></section>
+    </div>
+    <p class="cta"><a class="go hand" href={`mailto:${person.email}`}>Tell me what you need done</a></p>
+  </article>
+</Base>
+
+<style>
+  .jack { max-width: 1080px; padding-top: clamp(7rem, 11vw, 9rem); padding-bottom: 5rem; }
+  .me { margin: 0; font-size: var(--s-24); color: var(--paper-dim); }
+  h1 { margin: 0.1em 0 0; font-size: clamp(2.7rem, 9.5vw, 7.4rem); line-height: 1; }
+  h1 span, h1 mark { display: block; width: fit-content; }
+  h1 mark { margin-top: 0.1em; padding: 0.1em 0.16em 0; background: var(--postit); color: var(--postit-ink); transform: rotate(-0.8deg); }
+  .lead { margin: 1.6rem 0 0; max-width: 40em; font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; }
+  .roles { margin-top: clamp(2.8rem, 6vw, 4.5rem); display: grid; gap: 1.8rem; }
+  .roles section { padding: clamp(1.3rem, 3vw, 2.1rem); background: var(--card); color: var(--card-ink); box-shadow: 0 18px 30px -20px var(--shadow-soft); transform: rotate(var(--r)); }
+  .roles h2 { margin: 0 0 1rem; font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
+  dl { margin: 0 0 1.1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  dl div { padding-top: 0.6rem; border-top: 5px solid var(--c); }
+  .did { --c: #7f9c5e; } .ai { --c: #e6b549; } .mine { --c: #c8603f; }
+  dt { font-family: var(--hand); font-weight: 700; font-size: var(--s-21); }
+  dd { margin: 0.15rem 0 0; line-height: 1.45; }
+  .roles a { color: inherit; }
+  .end { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+  .end h2 { margin: 0 0 0.7rem; font-size: clamp(2rem, 4vw, 2.8rem); }
+  .end p { margin: 0 0 0.7rem; font-size: var(--s-18); line-height: 1.5; color: var(--chalk); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
+  .cta { margin: 2.6rem 0 0; }
+  .go { display: inline-block; padding: 0.75rem 1.4rem 0.55rem; background: var(--postit); color: var(--postit-ink); font-weight: 700; font-size: var(--s-21); text-decoration: none; }
+  .go:hover { text-decoration: underline; }
+  @media (max-width: 760px) { dl, .end { grid-template-columns: 1fr; } }
+</style>
