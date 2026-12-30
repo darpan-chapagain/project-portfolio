@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import { jack } from '../data/seo';
 import { person } from '../data/site';
+const groups = [...new Set(jack.roles.map((r) => r.group))];
 const home = Astro.site!.href;
 const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/${jack.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: jack.description, sameAs: [person.linkedin, person.github] } };
 ---
@@ -14,10 +15,10 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
       <p class="lead">{jack.lead}</p>
     </header>
 
-    <div class="roles">
-      {jack.roles.map((r, i) => (
+    {groups.map((g) => <><h2 class="group display">{g}</h2><div class="roles">
+      {jack.roles.filter((r) => r.group === g).map((r, i) => (
         <section aria-labelledby={`r-${r.slug}`} style={`--r:${i % 2 ? 0.4 : -0.4}deg`}>
-          <h2 class="display" id={`r-${r.slug}`}>{r.title}</h2>
+          <h3 class="display" id={`r-${r.slug}`}>{r.title}</h3>
           <dl>
             <div class="did"><dt>Already done</dt><dd>{r.done}</dd></div>
             <div class="ai"><dt>What AI adds</dt><dd>{r.ai}</dd></div>
@@ -26,7 +27,14 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
           <a href={`/${r.slug}/`}>See the full case<span class="sr-only"> for {r.title}</span></a>
         </section>
       ))}
-    </div>
+    </div></>)}
+
+    <section class="more" aria-labelledby="more">
+      <h2 class="display" id="more">{jack.more.title}</h2>
+      <p>{jack.more.text}</p>
+      <ul>{jack.more.list.map((m) => <li><b>{m.name}</b> {m.where} {m.href && <a href={m.href} aria-label={`More about ${m.name}`}>See more</a>}</li>)}</ul>
+      <div class="fresh"><h2 class="display">{jack.more.fresh.title}</h2><p>{jack.more.fresh.text}</p></div>
+    </section>
 
     <div class="end">
       <section><h2 class="display">{jack.proof.title}</h2><p>{jack.proof.text}</p><p class="links">{jack.proof.links.map((l) => <a href={l.href}>{l.text}</a>)}</p></section>
@@ -43,15 +51,24 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
   h1 span, h1 mark { display: block; width: fit-content; }
   h1 mark { margin-top: 0.1em; padding: 0.1em 0.16em 0; background: var(--postit); color: var(--postit-ink); transform: rotate(-0.8deg); }
   .lead { margin: 1.6rem 0 0; max-width: 40em; font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; }
-  .roles { margin-top: clamp(2.8rem, 6vw, 4.5rem); display: grid; gap: 1.8rem; }
+  .group { margin: clamp(3rem, 6vw, 4.5rem) 0 1.2rem; font-size: clamp(2.6rem, 5.5vw, 4rem); }
+  .roles { display: grid; gap: 1.8rem; }
   .roles section { padding: clamp(1.3rem, 3vw, 2.1rem); background: var(--card); color: var(--card-ink); box-shadow: 0 18px 30px -20px var(--shadow-soft); transform: rotate(var(--r)); }
-  .roles h2 { margin: 0 0 1rem; font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
+  .roles h3 { margin: 0 0 1rem; font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
   dl { margin: 0 0 1.1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
   dl div { padding-top: 0.6rem; border-top: 5px solid var(--c); }
   .did { --c: #7f9c5e; } .ai { --c: #e6b549; } .mine { --c: #c8603f; }
   dt { font-family: var(--hand); font-weight: 700; font-size: var(--s-21); }
   dd { margin: 0.15rem 0 0; line-height: 1.45; }
   .roles a { color: inherit; }
+  .more { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .more h2 { margin: 0 0 0.6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
+  .more > p { margin: 0 0 1.3rem; font-size: var(--s-21); }
+  .more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.1rem 2rem; }
+  .more li { padding-top: 0.7rem; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.35); line-height: 1.45; color: var(--chalk); }
+  .more b { display: block; font-size: var(--s-21); color: var(--paper); }
+  .fresh { margin-top: 2.4rem; padding: clamp(1.3rem, 3vw, 2.1rem); background: #f0d27c; color: #1c1915; transform: rotate(-0.4deg); }
+  .fresh p { margin: 0; max-width: 46em; font-size: var(--s-21); line-height: 1.45; }
   .end { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
   .end h2 { margin: 0 0 0.7rem; font-size: clamp(2rem, 4vw, 2.8rem); }
   .end p { margin: 0 0 0.7rem; font-size: var(--s-18); line-height: 1.5; color: var(--chalk); }

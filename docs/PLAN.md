@@ -84,7 +84,8 @@ The story, level by level (this is personal by design):
 6. **Wright State.** Working on himself, studying with professors and friends, living alone and figuring things out (burnt rice, laundry, with clear background art). He finds himself and is ready for the next level: **the sequel**.
 
 ### Role pages and search
-- He wants to be found as a **product manager, AI product manager, AI developer, Shopify developer or support, ML engineer, data scientist and cloud engineer** (2026-12-30). One page each, with its own proof, and a page that ties them together: "Jack of all trades. Master of all, with AI." (his line).
+- He wants to be found as a **product manager, AI product manager, AI developer, Shopify developer or support, ML engineer, data scientist, cloud engineer, project manager, business analyst, software engineer, game developer, and as many other roles as possible** (2026-12-30). One page each, with its own proof, and a page that ties them together: "Jack of all trades. Master of all, with AI." (his line).
+- A role can go past his resume titles if he has done part of the work (his example: business analysis at AMNIL). Say where. Roles with little proof get a line on the Jack page, not their own page, because thin pages hurt the whole site in search.
 - He has not held the titles AI product manager, ML engineer, data scientist or cloud engineer. Those pages say so.
 - Empty sections (Writing, Build notes) stay out of search until they have posts.
 
