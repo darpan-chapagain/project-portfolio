@@ -62,7 +62,8 @@ export const places: { id: string; name: string; when: string; color: string; di
     id: 'hotel', name: 'Hotel training center', when: '2024', color: '#a56a86',
     did: [
       { id: 'social', name: 'Social media', links: {
-        found: 'Ran the social media part-time, as social media manager.',
+        found: 'Ran their Instagram, Facebook and LinkedIn, part-time.',
+        clear: 'Designed the campaign posts in Canva.',
       } },
     ],
   },
@@ -143,6 +144,16 @@ export const places: { id: string; name: string; when: string; color: string; di
     ],
   },
   {
+    id: 'quest', name: 'Quest Food Management', when: '2026', color: '#8a7bb0',
+    did: [
+      { id: 'dining', name: 'Campus dining', links: {
+        trust: 'Served customers face to face, in the busy hours.',
+        steps: 'Prep, stock, clean. Skip one and the next rush pays for it.',
+        split: 'Shared the rush with the kitchen and the service staff.',
+      } },
+    ],
+  },
+  {
     id: 'own', name: 'My own projects', when: '2026', color: '#7f9c5e',
     did: [
       { id: 'fittracker', name: 'FitTracker', links: {
@@ -197,9 +208,9 @@ export const jobs: Job[] = [
   { id: 'delivery-manager', name: 'Delivery manager', group: 'product', needs: ['plan', 'steps', 'failure'], from: ['banks', 'migration'],
     sum: 'Three small projects and two large ones shipped in two quarters at AMNIL. Before that, a data move for banks with a way back ready at every step.',
     see: { href: '/project-manager/', text: 'See the Project manager page' } },
-  { id: 'customer-success-manager', name: 'Customer success manager', group: 'customers', needs: ['listen', 'trust', 'prove'], from: ['support', 'banks'],
+  { id: 'customer-success-manager', name: 'Customer success manager', group: 'customers', needs: ['listen', 'trust', 'prove'], from: ['support', 'banks', 'dining'],
     sum: 'Satisfaction went from 75% to 90% with online sellers, and up 60% with banks. Both times it started with asking what was wrong.' },
-  { id: 'sales', name: 'Sales', group: 'customers', needs: ['listen', 'trust', 'clear'], from: ['support', 'banks', 'talk'],
+  { id: 'sales', name: 'Sales', group: 'customers', needs: ['listen', 'trust', 'clear'], from: ['support', 'banks', 'talk', 'dining'],
     sum: "I learned sales in customer service. Hear the problem, show the fix, and never promise what the product can't do. My title was never sales, but that's the job.",
     see: { href: '/solutions-engineer/', text: 'See the Solutions and sales engineer page' } },
   { id: 'business-development', name: 'Business development', group: 'customers', needs: ['listen', 'trust', 'found'], from: ['banks', 'shopify'],
@@ -217,6 +228,9 @@ export const jobs: Job[] = [
   { id: 'support-team-lead', name: 'Support team lead', group: 'customers', needs: ['listen', 'trust', 'plan'], from: ['support', 'shopify'],
     sum: 'Promoted to team lead after a year. I trained a team of 6, and replies went from 12 hours to 45 minutes.',
     see: { href: '/technical-support-engineer/', text: 'See the Technical support page' } },
+  { id: 'customer-service', name: 'Customer service', group: 'customers', needs: ['listen', 'trust', 'split'], from: ['support', 'dining'],
+    sum: "I've helped online sellers by chat, phone and email, and customers face to face in a busy dining hall. Staying calm works in both places.",
+    see: { href: '/customer-success-manager/', text: 'See the Customer success page' } },
   { id: 'it-support', name: 'IT support', group: 'customers', needs: ['listen', 'trust', 'steps'], from: ['support', 'access'],
     sum: 'Two and a half years of answering people whose software had just let them down. Then I managed the system that gives bank staff their access.',
     see: { href: '/technical-support-engineer/', text: 'See the Technical support page' } },
@@ -307,9 +321,12 @@ export const jobs: Job[] = [
   { id: 'compliance-analyst', name: 'KYC and compliance', group: 'banking', needs: ['check', 'steps', 'clear'], from: ['accounts', 'access'],
     sum: 'Customer checks, blacklists, a second person on every approval. I turned those rules into steps a system can follow.',
     see: { href: '/work/digital-account-opening-and-compliance-automation-system/', text: 'See account opening' } },
-  { id: 'operations-manager', name: 'Operations manager', group: 'banking', needs: ['steps', 'plan', 'prove'], from: ['accounts', 'banks', 'payroll'],
+  { id: 'operations-manager', name: 'Operations manager', group: 'banking', needs: ['steps', 'plan', 'prove'], from: ['accounts', 'banks', 'payroll', 'dining'],
     sum: 'Account opening went from 3 days to under an hour. Payroll took 40% less effort. I look for the step nobody needs.',
     see: { href: '/business-analyst/', text: 'See the Business analyst page' } },
+  { id: 'operations-coordinator', name: 'Operations coordinator', group: 'banking', needs: ['trust', 'steps', 'split'], from: ['dining', 'access'],
+    sum: "Several jobs at once, and teams that depend on each other. That was the busy hours at Quest. The bank projects weren't so different.",
+    see: { href: '/project-manager/', text: 'See the Project manager page' } },
   { id: 'digital-transformation', name: 'Digital transformation', group: 'banking', needs: ['steps', 'clear', 'trust'], from: ['accounts', 'internship'],
     sum: 'Opening an account used to mean 3 days of paper and repeat checks. New software only helps if the steps change with it, and if people know how to use it.',
     see: { href: '/work/digital-account-opening-and-compliance-automation-system/', text: 'See account opening' } },
@@ -337,7 +354,7 @@ export const jobs: Job[] = [
   { id: 'ux-designer', name: 'UX designer', group: 'people', needs: ['listen', 'steps', 'prove'], from: ['support', 'accounts', 'talk'],
     sum: 'Wireframes for banking products in Figma and Balsamiq, and a talk on fixing a website by watching how people use it.',
     see: { href: '/how-i-build/', text: 'See how I build' } },
-  { id: 'community-manager', name: 'Community and events', group: 'people', needs: ['plan', 'found', 'trust'], from: ['nsa', 'internship'],
+  { id: 'community-manager', name: 'Community and events', group: 'people', needs: ['plan', 'found', 'trust'], from: ['nsa', 'internship', 'dining'],
     sum: 'Vice secretary and community service chair of the Nepal Student Association at Wright State in 2026. Events, volunteers and outreach.',
     see: { href: '/work/', text: 'See my resume' } },
 ];
@@ -346,6 +363,8 @@ export const jobs: Job[] = [
 export const surprises: { name: string; mix: string[]; habit: Habit; why: string }[] = [
   { name: 'Bank account + bicep curl + game hero', mix: ['accounts', 'reps', 'himalash'], habit: 'steps',
     why: "All three run on steps you can't skip. A customer can't jump past a check, half a curl doesn't count, and a game hero can only be in one state at a time." },
+  { name: 'Kitchen rush + supercomputer', mix: ['dining', 'cluster'], habit: 'split',
+    why: 'A dining hall at its busiest and a huge route search are both too much for one worker. Share the work out and everyone gets served sooner.' },
   { name: 'Payroll + calories', mix: ['payroll', 'fittracker'], habit: 'check',
     why: "Money doesn't move until someone approves it. Calories don't show until they come from a checked database. Same rule, very different stakes." },
   { name: 'Text messages + online shops', mix: ['alerts', 'shopify'], habit: 'failure',

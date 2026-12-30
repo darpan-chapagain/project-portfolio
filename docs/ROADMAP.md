@@ -12,7 +12,7 @@ Status key: `todo`, `waiting on Darpan`, `done`.
 | Check the three Coursera verify links | waiting on Darpan | He clicks each on the Work page and confirms it opens the right certificate. Agents can't fetch Coursera. |
 | Update the Google Drive master resume certifications | waiting on Darpan | The "00_Master_Resume.md" Google Doc lists all five certifications with links (see Work page). Needs the Google Docs connector turned on. Not a repo change. |
 | Add automated checks | done (2026-12-28) | A `scripts/check/` Playwright smoke test (build, serve `dist`, load every page at desktop and phone sizes in both themes, fail on page errors or sideways overflow, start the game and teleport through the levels with `?debug`), plus a GitHub Action that runs it on every push to `website`. Cloudflare still deploys on push; the Action is the safety net. |
-| Role pages and the network of 60 jobs | waiting on Darpan | Built on the local branch, not live. He approves the words in `src/data/web.ts` and `src/data/seo.ts`, says what he is looking for, and says yes to pushing. |
+| Role pages and the network of 62 jobs | waiting on Darpan | Built on the local branch, not live. He approves the words in `src/data/web.ts` and `src/data/seo.ts`, says what he is looking for, and says yes to pushing. |
 
 ## Phase 1: Writing goes live
 
