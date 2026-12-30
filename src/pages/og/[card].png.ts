@@ -16,7 +16,7 @@ export async function getStaticPaths() {
     journey: paper(me, 'My journey so far', 'From a classroom in Kathmandu to Wright State University in Ohio.', 'stupa'),
     play: paper(me, 'Play my journey', 'A small pixel game, from Kathmandu to Fairborn, Ohio.', 'controller'),
     'play-sketchbook': paper(me, 'Play my journey', 'A sketchbook you tap, drag and draw on.', 'controller'),
-    'play-walk': paper(me, 'Play my journey', 'A side-scroller. Walk, jump and fight bosses.', 'controller'),
+    'play-walk': paper(me, 'Play my journey', 'A platform game. Run, jump and fight bosses.', 'controller'),
     writing: paper(me, 'Reading pile', 'Book reviews, written slowly.', 'book'),
     'build-notes': paper(me, 'Build notes', "Notes on projects I'm building, with code and clips.", 'laptop'),
   };

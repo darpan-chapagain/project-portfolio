@@ -1,10 +1,10 @@
 ---
-// Pick a way to play. Each game loads only once it's chosen.
+// Pick a way to play. The side-scroller's picture is the real game, playing itself.
 import Base from '../../layouts/Base.astro';
 
 const games = [
   { id: 'sketchbook', href: '/play/sketchbook/', name: 'The sketchbook', how: 'Tap, drag and draw.', more: 'Six short chapters. About 4 minutes.', go: 'Open the book' },
-  { id: 'walk', href: '/play/walk/', name: 'The side-scroller', how: 'Walk, jump and hit.', more: 'Six levels with bosses. The longer one.', go: 'Start walking' },
+  { id: 'walk', href: '/play/walk/', name: 'The side-scroller', how: 'Run, jump and throw.', more: 'Six levels with bosses. About 4 minutes.', go: 'Start running' },
 ];
 ---
 <Base title="Play my journey" description="My journey from Kathmandu to Fairborn, Ohio, as a pixel game. Pick the sketchbook or the side-scroller.">
@@ -31,37 +31,24 @@ const games = [
 </Base>
 
 <script>
-  import { G, H, W, Pen, readPal, sprite, STAR } from '../../game/art';
-  import * as S from '../../game/scenery';
+  import { Pen, readPal } from '../../game/art';
   import { terrace } from '../../game/shots';
+  import { View } from '../../run/draw';
+  import { World } from '../../run/world';
   import { wear } from '../../sketch/wardrobe';
 
-  // Two small moving pictures, drawn with the games' own art.
+  // Two small moving pictures: the terrace from the sketchbook, and the side-scroller playing itself.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const boards = [...document.querySelectorAll<HTMLCanvasElement>('[data-preview]')].map((c) => ({ id: c.dataset.preview, x: c.getContext('2d')! }));
-  let pal = readPal(), star = sprite(STAR, pal);
-  const paint = (t: number) => boards.forEach(({ id, x }) => {
-    const p = new Pen(x), step = Math.floor(t * 6) % 2;
-    x.imageSmoothingEnabled = false;
-    x.globalAlpha = 1;
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    if (id === 'sketchbook') { terrace(p, pal, t, 1, wear('sweater', pal).backUp, 0); return; }
-    p.c(pal.bg).rect(0, 0, W, H);
-    x.setTransform(1.7, 0, 0, 1.7, -30, -98); // closer in, so the people read
-    S.sky(p, pal, 0, t);
-    S.far(p, pal, 'kathmandu', 0, W, 13, 0, t);
-    S.mid(p, pal, 'kathmandu', 0, W, 13, 0);
-    S.ground(p, pal, 'kathmandu', 0, W, 0, 0);
-    S.prop(p, pal, 'stupa', 14, t, 0);
-    const me = wear('jacket', pal), hop = Math.abs(Math.sin(t * 3)) * 26;
-    x.drawImage(step ? me.r.walkA : me.r.walkB, 100, G - 22 - Math.round(hop));
-    x.drawImage(star, 118, G - 58); x.drawImage(star, 136, G - 64); x.drawImage(star, 154, G - 58);
-    S.boss(p, pal, 'clock', 182 + Math.round(Math.sin(t) * 8), 3, t, 0);
-  });
+  const board = (id: string) => document.querySelector<HTMLCanvasElement>(`[data-preview=${id}]`)!;
+  const x = board('sketchbook').getContext('2d')!, pen = new Pen(x), view = new View(board('walk'));
+  let pal = readPal(), w = new World();
+  const play = (s: number) => { for (let i = 0; i < s * 120; i++) { w.step(1 / 120, w.bot()); if (w.n || w.mode === 'next') { w = new World(); w.load(0); } } };
+  w.load(0); play(5);
+  const paint = (t: number) => { x.imageSmoothingEnabled = false; x.globalAlpha = 1; terrace(pen, pal, t, 1, wear('sweater', pal).backUp, 0); view.render(w); };
   paint(1);
-  new MutationObserver(() => { pal = readPal(); star = sprite(STAR, pal); paint(performance.now() / 1000); })
+  new MutationObserver(() => { pal = readPal(); view.theme(); paint(performance.now() / 1000); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  if (!calm) setInterval(() => { if (!document.hidden) paint(performance.now() / 1000); }, 1000 / 12);
+  if (!calm) setInterval(() => { if (!document.hidden) { play(1 / 20); paint(performance.now() / 1000); } }, 1000 / 20);
 </script>
 
 <style>

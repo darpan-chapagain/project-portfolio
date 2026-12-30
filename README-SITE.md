@@ -14,7 +14,7 @@ Source for my personal site. Built with [Astro](https://astro.build), hosted on 
 | Blog posts and book reviews, by hand | `src/content/writing/` (copy `_template.md` for a review, `_template-post.md` for a post) |
 | The book you're reading now | `src/data/reading-now.json` |
 | The sketchbook game: pages, lines, outfits | `src/sketch/` (one file per chapter, outfits in `wardrobe.ts`) |
-| The side-scroller: scenes, lines, bosses | `src/data/game.ts` (levels themselves come from `levels` in `src/data/site.ts`) |
+| The side-scroller: levels, lines, names, bosses | `src/run/levels.ts` |
 | The page where visitors pick a game | `src/pages/play/index.astro` |
 
 ## Commands
@@ -34,9 +34,9 @@ Then add the custom domain `darpan-chapagain.com.np` under the Worker's Settings
 
 ## The games
 
-`/play` lets visitors pick one of two games. Only the one they pick is loaded.
+`/play` lets visitors pick one of two games. The side-scroller's card is the real game, playing itself.
 
-`/play/walk` is the first game, a side-scroller. Its lines are in `src/data/game.ts` and its engine is `src/game/engine.ts`. Add `?debug` for a `__game` helper.
+`/play/walk` is a platform game: run, jump, stomp and throw paper planes through six levels. Its layouts and lines are in `src/run/levels.ts`. Add `?debug` for a `__run` helper.
 
 `/play/sketchbook` is a sketchbook you play with your hands: six chapters, a few pages each, drawn on a canvas with no image files. There is no walking.
 

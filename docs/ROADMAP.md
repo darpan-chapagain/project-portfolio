@@ -50,13 +50,13 @@ Built on Cloudflare (option A), with a Durable Object instead of D1 because it n
 
 ## Phase 4: game extras
 
-The sketchbook is the main game since 2026-12-29. The side-scroller stays at `/play/walk/`, and `/play/` lets visitors pick.
+The sketchbook is the main game since 2026-12-29. The side-scroller at `/play/walk/` was rebuilt as a platform game (2026-12-30). `/play/` lets visitors pick.
 
 | Item | Status | Done when |
 | --- | --- | --- |
 | The sequel chapter | waiting on Darpan | When he lands his next role. Add a chapter file in `src/sketch/` and put it in `book` in `main.ts`. |
-| Remember progress | todo | The game saves the furthest level in local storage and offers "Continue" or "Start over" on the start screen. |
-| Level select | done (2026-12-29) | The chapter tabs open any chapter from the start. |
+| Remember progress | side-scroller done (2026-12-30) | It saves the level reached and offers Continue. The sketchbook doesn't yet. |
+| Level select | done (2026-12-29) | The chapter tabs open any chapter from the start. The side-scroller has level buttons. |
 | Sound | **Ask first** | Small sound effects, off by default, with a mute toggle in the HUD. Only if he wants it, because it adds weight. |
 
 ## Done

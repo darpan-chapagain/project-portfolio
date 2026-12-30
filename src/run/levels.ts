@@ -22,7 +22,7 @@ export const CAST: Record<string, [string, string?]> = {
   student: ['Classmate'], sellerAU: ['Seller', 'Australia'], sellerEU: ['Seller', 'Europe'], sellerUS: ['Seller', 'USA'],
   manager: ['Manager'], exec: ['Executive'], supervisor: ['Supervisor'], intern: ['Intern'], intern2: ['Intern'], junior: ['Junior'],
   hajurbuwa: ['Hajurbuwa', 'Grandpa'], hajuraama: ['Hajuraama', 'Grandma'], buwa: ['Buwa', 'Dad'], aama: ['Aama', 'Mom'], bhai: ['Bhai', 'Brother'],
-  prof: ['Professor'], friend: ['Friend'],
+  me: ['Darpan'], prof: ['Professor'], friend: ['Friend'],
 };
 export type Boss = 'clock' | 'outage' | 'records' | 'queue' | 'deadline';
 export type Level = {

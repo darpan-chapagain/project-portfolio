@@ -63,7 +63,8 @@ Order, top to bottom:
 ### Play (the game)
 The first version was a side-scroller. He found it too long with too little to do, and on 2026-12-29 chose a **sketchbook**: no walking, every page is something you do with your hands, with film scenes in between.
 - **Keyboard, mouse and touch** all work.
-- **Both games stay.** `/play` lets visitors choose the sketchbook or the first side-scroller (his ask, 2026-12-29).
+- **Both games stay.** `/play` lets visitors choose the sketchbook or the side-scroller (his ask, 2026-12-29).
+- **The side-scroller is an actual game** (rebuilt and live 2026-12-30): Mario-style, short, original art and names. Clothes change per level, bosses fall to stomps or paper planes, a cutscene comes before the family, there's a sprint button, everyone has a name, and it ends with a call home.
 - A **guiding hand** acts out what to do on every page.
 - **All text inside the scene**: bubbles above heads, captions, instructions. Nobody reads a strip below the game.
 - **Page turn** when the chapter changes, with a TURN PAGE sign at the end of each one.

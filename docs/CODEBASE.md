@@ -29,7 +29,7 @@ src/
   components/              reusable sections (see below)
   data/site.ts             nearly all site content
   sketch/                  the sketchbook game: one file per chapter
-  data/game.ts             the side-scroller's level scripts, cast and sequel
+  run/                     the side-scroller: levels, rules, pictures, page
   content.config.ts        schemas for the two Markdown collections
   content/projects/        generated, one .md per project (don't hand-edit)
   content/writing/         blog posts and book reviews (_template.md to copy)
@@ -50,7 +50,7 @@ src/
 | `/journey/` | `pages/journey.astro` | Professional storyboard of `levels` from `site.ts`. |
 | `/play/` | `pages/play/index.astro` | Pick a game. Two small moving previews drawn with the games' own art. |
 | `/play/sketchbook/` | `pages/play/sketchbook.astro` | The sketchbook game (main one): a notebook with chapter tabs, a canvas, speech bubbles and hints. |
-| `/play/walk/` | `pages/play/walk.astro` | The side-scroller, kept because Darpan wanted both. |
+| `/play/walk/` | `pages/play/walk.astro` | The side-scroller, a platform game since 2026-12-30. |
 | `/writing/`, `/writing/<id>/` | `pages/writing/` | Blog and book reviews. Empty today. The list shows reviews only; project posts are on Build notes. |
 | `/build-notes/` | `pages/build-notes.astro` | Project posts as notebooks, newest one large. |
 | `/secret-vault-only-i-know/` | `pages/secret-vault-only-i-know/` | The admin and its preview frame (see "The admin"). |
@@ -142,7 +142,13 @@ Two games tell the same story. They share the art in `src/game/`, so a change to
 
 ### The side-scroller (`/play/walk/`)
 
-`walk.astro` merges `levels` from `site.ts` with `script` from `data/game.ts` (matched by `id`) and calls `startGame()` in `game/engine.ts`. The types and comments in `data/game.ts` explain how to write a level. `?debug` exposes `window.__game` (`state`, `teleport(x)`, `openGates()`, `begin()`, `sections()`); only teleport forward.
+A platform game: run, jump, stomp, bump blocks, throw paper planes, beat a boss at the end of each level. All in `src/run/`:
+
+- `levels.ts`: the six level layouts, every line, the characters' names (`CAST`) and the skills. Positions are in 16px tiles. Start here to change words or add a level.
+- `world.ts`: the rules, with no page code, stepped 120 times a second. It holds the bosses, the cutscenes (`play()` and `beat()`) and `bot()`, a computer player.
+- `draw.ts`: the pictures. `main.ts`: keys, mouse, touch, controller, speech bubbles, the end sheet, and the saved place (`run-save`, `run-best` in local storage).
+
+`?debug` exposes `window.__run` (`begin(n)`, `auto(true)` to watch the computer player, `world()`, `sim(n)`). `npm run check` fails if the computer player can't finish a level. The `/play/` page shows the same player live on its card. All characters and art are original.
 
 ### The sketchbook (`/play/sketchbook/`)
 

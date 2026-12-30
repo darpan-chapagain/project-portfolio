@@ -300,7 +300,7 @@ export class World {
       // the end: his mother asked him to call every day
       c.view = t < 0.5 ? 'level' : 'call'; this.iris = t < 0.5 ? 1 - span(0, 0.45) : t < 9.2 ? span(0.5, 1) : 1 - span(9.4, 9.95); c.cheer = t > 7.6;
       const says = (who: string, s: string, sx: number, sy: number) => { this.say(who, s, sx, sy); this.talk!.fix = true; this.talk!.left = 1.7; };
-      if (at(2.2)) says('aama', 'Did you eat?', 200, 88); if (at(4)) says('', 'Yes, Aama.', 76, 88); if (at(5.8)) says('bhai', "Where's my present?", 224, 100); if (at(7.6)) says('', 'Coming soon.', 76, 88);
+      if (at(2.2)) says('aama', 'Did you eat?', 207, 88); if (at(4)) says('', 'Yes, Aama.', 76, 88); if (at(5.8)) says('bhai', "Where's my present?", 234, 100); if (at(7.6)) says('', 'Coming soon.', 76, 88);
       if (t >= 10) { this.cine = null; this.iris = 1; this.mode = 'end'; }
       return;
     }

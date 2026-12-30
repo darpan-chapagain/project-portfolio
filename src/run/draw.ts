@@ -122,6 +122,7 @@ export class View {
         p.c('#c98a3e').rect(end - 1, 40, 4, 104); p.c(INK).v(end - 2, 40, 144); p.v(end + 3, 40, 144); p.panel(end - 5, 134, 12, 10, this.tone('#b9b3a7'), INK); p.c('#ecd96f').disc(end + 1, 37, 4); p.c(INK).circle(end + 1, 37, 4);
       }
     }
+    this.sign('me', X(28), FLOOR + 7);
     for (const e of w.ents) if (((e.k === 'talk' || e.k === 'mate') && e.who) || (e.k === 'hug' && e.out && !e.walk)) this.sign((e as { who: string }).who, X(e.x), e.y + 7);
     for (const e of w.ents) {
       const sx = X(e.x); if (sx < -60 || sx > W + 60) continue;
@@ -200,10 +201,10 @@ export class View {
     range(p, pal, 132, 44, 3.1, 0, { snow: true, line: pal.dark ? '#57608a' : '#8fa3b5', rock: pal.dark ? '#4a5078' : '#b4c4cf', fill: pal.dark ? '#2e3558' : '#d3dfe4' });
     p.c(this.tone('#c0674a')).rect(half, 146, half, 34); p.c(INK).h(half, W, 146); for (let q = half; q < W; q += 8) p.v(q, 146, 150);
     const fam = ['hajurbuwa', 'aama', 'bhai', 'buwa', 'hajuraama'], up = (i: number) => (c.cheer ? Math.round(Math.abs(Math.sin(t * 7 + i)) * 6) : 0);
-    [0, 4, 3, 1, 2].forEach((i) => { const q = this.who(fam[i]), X = [180, 200, 226, 252, 280][i]; this.big(q.l[up(i) > 2 ? 'jump' : 'idle'], X, 152 - up(i), i === 1 || i === 2 ? 2 : 1.75); if (c.cheer) x.drawImage(this.heart, X - 3, Math.round(152 - q.h * 2 - 16 + Math.sin(t * 3 + i) * 3)); });
+    [0, 4, 3, 1, 2].forEach((i) => { const q = this.who(fam[i]), X = [181, 207, 234, 262, 290][i], tag = CAST[fam[i]][1]!, n = tag.length * 4 + 5; p.panel(Math.round(X - n / 2), 156, n, 11, '#fbf8f0', INK); p.c(INK).text(tag, X + 0.5, 159, 'center'); this.big(q.l[up(i) > 2 ? 'jump' : 'idle'], X, 152 - up(i), i === 1 || i === 2 ? 2 : 1.75); if (c.cheer) x.drawImage(this.heart, X - 3, Math.round(152 - q.h * 2 - 16 + Math.sin(t * 3 + i) * 3)); });
     x.restore(); p.c(INK).rect(half - 2, 0, 4, H);
     // both phones, and the line between them
-    for (const [X, Y] of [[92, 126], [212, 126]]) { const o = ring ? Math.round(Math.sin(t * 40)) : 0; this.big(this.icons.phone, X + o, Y, 1); if (ring && Math.floor(t * 4) % 2) { p.c('#ecd96f').circle(X, Y - 6, 10); p.circle(X, Y - 6, 13); } }
+    for (const [X, Y] of [[92, 126], [219, 126]]) { const o = ring ? Math.round(Math.sin(t * 40)) : 0; this.big(this.icons.phone, X + o, Y, 1); if (ring && Math.floor(t * 4) % 2) { p.c('#ecd96f').circle(X, Y - 6, 10); p.circle(X, Y - 6, 13); } }
     const lab = (s: string, X: number) => { const n = s.length * 4 + 7; p.panel(X - n / 2, 18, n, 11, '#fbf8f0', INK); p.c(INK).text(s, X, 21, 'center'); }; lab('FAIRBORN', 80); lab('KATHMANDU', 240);
     if (ring) { p.panel(112, 34, 97, 15, '#ecd96f', INK); p.c(INK).text('CALLING HOME' + '.'.repeat(1 + (Math.floor(t * 3) % 3)), 118, 39); }
   }
@@ -221,7 +222,7 @@ export class View {
       for (let i = 0; i < 4; i++) { p.c(INK).v(x - 11 + i, y + 7 - i, y + 7 + i); p.v(x + 11 - i, y + 7 - i + d, y + 7 + i + d); }
     } else cap(this.coarse ? what : what === 'jump' ? 'SPACE' : what === 'sprint' ? 'SHIFT' : 'F', x, this.coarse ? 32 : what === 'throw' ? 16 : 40, on);
     if (this.coarse) this.big(this.hand, x + (what === 'run' ? 11 : 8), y + 26 + (on ? 0 : 5), 1.3);
-    if (!this.coarse) p.c(INK).text(what === 'sprint' ? 'HOLD: SPRINT' : what === 'throw' ? 'THROW A PLANE' : what === 'jump' ? 'HOLD: HIGHER' : 'RUN', x, y + 21, 'center');
+    if (!this.coarse) p.c(this.pal.dark ? '#fbf8f0' : INK).text(what === 'sprint' ? 'HOLD: SPRINT' : what === 'throw' ? 'THROW A PLANE' : what === 'jump' ? 'HOLD: HIGHER' : 'RUN', x, y + 21, 'center');
   }
 
   private shots(w: World) {

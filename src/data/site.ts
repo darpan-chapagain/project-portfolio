@@ -318,7 +318,7 @@ export const heroFrames: { art?: string; photo?: string; alt?: string; caption: 
 ];
 
 export type Level = {
-  /** Stable key. The side-scroller at /play/walk looks up this level's script in src/data/game.ts by it. */
+  /** Stable key. The games keep their own levels, in src/sketch and src/run. */
   id: string;
   n: number;
   place: string;

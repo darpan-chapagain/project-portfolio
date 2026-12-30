@@ -1,396 +1,119 @@
 ---
-// Play my journey: the game. Levels come from site.ts, the script from data/game.ts.
-import { getCollection } from 'astro:content';
+// Play my journey: the side-scroller. Levels and lines are in src/run/levels.ts, the rules in world.ts, the pictures in draw.ts.
 import Base from '../../layouts/Base.astro';
-import { levels, person } from '../../data/site';
-import { script, cast, sequel, skillIcons, type LevelScript } from '../../data/game';
-
-const projects = await getCollection('projects');
-const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.short ?? id;
-
-// A level with no script still gets a street, a building and its card.
-const fallback = (title: string): LevelScript => ({
-  scene: 'city',
-  length: 560,
-  building: { type: 'office', at: 120, sign: title.toUpperCase().slice(0, 12) },
-  skills: { from: 300, gap: 46 },
-});
-
-const playable = levels.map((l) => ({
-  id: l.id,
-  n: l.n,
-  title: l.title,
-  script: script[l.id] ?? fallback(l.title),
-  skills: l.unlocked ?? [],
-}));
-const next = levels.length + 1;
-const data = { levels: playable, cast, sequel: { n: next, poster: sequel.poster }, skillIcons };
+import { person } from '../../data/site';
 ---
-<Base title="Play my journey: the side-scroller" description="My journey as a side-scroller. Walk, jump and fight bosses from Kathmandu to Fairborn, Ohio.">
-  <section class="play wrap" aria-labelledby="play-title">
-    <h1 id="play-title" class="sr-only">Play my journey</h1>
-    <div class="stage" data-game>
-      <canvas width="320" height="180" tabindex="0" aria-label="Game: walk from Kathmandu to Fairborn. The story of each level is also in the chapter cards."></canvas>
-
-      <div class="hud" aria-live="polite">
-        <p class="hud-level hand" data-hud-level>Level 1</p>
-        <p class="hud-right hand">
-          <span data-hud-extra hidden></span>
-          <span data-hud-skills>Skills 0</span>
-          <button type="button" class="fs" data-fullscreen aria-label="Full screen" title="Full screen">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
-          </button>
-        </p>
+<Base title="Play my journey: the side-scroller" description="My journey as a platform game. Run, jump and beat bosses from Kathmandu to Fairborn, Ohio.">
+  <section class="run">
+    <h1 class="sr">Play my journey: the side-scroller</h1>
+    <div class="screen">
+      <canvas width="320" height="180" tabindex="0" aria-label="Platform game. Arrow keys to run, Space to jump, Shift to sprint, F to throw, Escape to pause."></canvas>
+      <div class="hud"><span data-name></span><span class="tag" data-tag hidden></span><span class="right"><i class="st" aria-hidden="true"></i><b data-stars>0</b><span class="sk">Skills <b data-skills>0/15</b></span><button type="button" data-full aria-label="Full screen" title="Full screen">[ ]</button><button type="button" data-stop aria-label="Pause">II</button></span></div>
+      <p class="boss" data-boss hidden></p>
+      <p class="toast" data-toast role="status" hidden></p>
+      <div class="bub" data-bub hidden><p></p></div>
+      <div class="banner" data-banner hidden><strong></strong><span></span></div>
+      <div class="card" data-card hidden><strong></strong><span></span></div>
+      <button type="button" class="skipper" data-skip hidden>Skip</button>
+      <div class="over" data-start>
+        <strong>Play my journey</strong>
+        <p>Run from Kathmandu to Ohio. Six levels, about 4 minutes.</p>
+        <div class="row"><button type="button" class="go" data-continue hidden></button><button type="button" class="go" data-begin>Start</button></div>
+        <div class="levels" data-levels><span>or jump to level</span></div>
       </div>
-
-      <div class="bars" aria-hidden="true"><span></span><span></span></div>
-      <p class="subtitle" data-subtitle hidden></p>
-      <div class="bubbles" data-bubbles></div>
-      <p class="caption" data-caption hidden></p>
-      <p class="toast hand" data-toast role="status" hidden></p>
-      <button type="button" class="jump hand" data-jump aria-label="Jump">jump</button>
-      <button type="button" class="jump attack hand" data-attack aria-label="Attack">hit</button>
-
-      <div class="start" data-start>
-        <div class="sheet">
-          <p class="kicker hand">Level 1 of {levels.length}</p>
-          <h2 class="display">Play my journey</h2>
-          <p>From Kathmandu to Fairborn, one level at a time.</p>
-          <dl class="controls">
-            <div><dt class="hand">Keyboard</dt><dd>Arrow keys or A and D to walk. Space to jump. F to hit. E to go inside a building.</dd></div>
-            <div><dt class="hand">Mouse or touch</dt><dd>Tap where you want to go, tap high to jump, tap a building to go in. Tap a boss to fight it, or use the hit button.</dd></div>
-          </dl>
-          <button type="button" class="go" data-begin>Start</button>
-          <p class="alt">Rather read? <a href="/journey/">See the storyboard</a>.</p>
-        </div>
-      </div>
-
-      <div class="cards" data-cards hidden>
-        {levels.map((l) => {
-          const s = script[l.id];
-          const words = s?.card ?? l.story;
-          return (
-            <article class="card" data-card={l.id} role="dialog" aria-modal="true" aria-labelledby={`card-${l.id}`} hidden>
-              <p class="kicker hand">Level {l.n}</p>
-              <h2 id={`card-${l.id}`} class="display">{l.title}</h2>
-              <p class="meta">{l.when}. {l.place}.</p>
-              {words.map((w) => <p>{w}</p>)}
-              {l.boss && <p class="boss"><span class="hand">Boss fight:</span> {l.boss}</p>}
-              {l.unlocked && l.unlocked.length > 0 && <p class="unlocked"><span class="hand">Unlocked:</span> {l.unlocked.join(', ')}</p>}
-              {l.projects && l.projects.length > 0 && (
-                <ul class="links">{l.projects.map((id) => <li><a href={`/work/${id}/`}>{titleOf(id)}</a></li>)}</ul>
-              )}
-              <button type="button" class="go" data-close>Keep going</button>
-            </article>
-          );
-        })}
-        <article class="card" data-card="next" role="dialog" aria-modal="true" aria-labelledby="card-next" hidden>
-          <p class="kicker hand">Level {next}</p>
-          <h2 id="card-next" class="display">The sequel</h2>
-          {sequel.card.map((w) => <p>{w}</p>)}
-          <p class="contact"><a href={`mailto:${person.email}`}>{person.email}</a> <a href={person.linkedin}>LinkedIn</a></p>
-          <div class="row">
-            <button type="button" class="go" data-replay>Play again</button>
-            <a class="ghost" href="/journey/">Read the storyboard</a>
-            <button type="button" class="ghost" data-close>Close</button>
-          </div>
-        </article>
+      <div class="over" data-pause hidden><strong>Paused</strong><button type="button" class="go" data-resume>Keep going</button></div>
+      <div class="over" data-end hidden>
+        <strong>To be continued</strong>
+        <p data-final></p>
+        <ul class="got" data-got aria-label="What you found"></ul>
+        <p>Next level: product management, ideally in fintech. Want a part in it?</p>
+        <div class="row"><a class="go" href="/work/">See my work</a><a class="go" href={`mailto:${person.email}`}>Email me</a><button type="button" class="go alt" data-again>Play again</button></div>
       </div>
     </div>
-    <div class="howto" aria-label="Controls">
-      <ul class="keys">
-        <li><kbd class="arrow" aria-label="Left arrow">←</kbd><kbd class="arrow" aria-label="Right arrow">→</kbd> <span class="hand">walk</span></li>
-        <li><kbd class="wide">Space</kbd> <span class="hand">jump</span></li>
-        <li><kbd>F</kbd> <span class="hand">hit</span></li>
-        <li><kbd>E</kbd> <span class="hand">go inside</span></li>
-        <li><kbd class="wide">Enter</kbd> <span class="hand">skip a scene</span></li>
-        <li><kbd class="wide">Esc</kbd> <span class="hand">close a card</span></li>
-        <li class="mouse"><span class="hand">or just click: walk, go in, hit a boss</span></li>
-      </ul>
-      <ul class="touch">
-        <li><span class="tap">tap</span> <span class="hand">where to walk</span></li>
-        <li><span class="tap">tap high</span> <span class="hand">to jump</span></li>
-        <li><span class="tap">tap a building</span> <span class="hand">to go in</span></li>
-        <li><span class="tap">hit</span> <span class="hand">or tap a boss to fight</span></li>
-      </ul>
+    <div class="pads">
+      <div class="pad" data-pad role="group" aria-label="Run left or right"><span>&#9664;</span><span>&#9654;</span></div>
+      <div class="two"><button type="button" class="round" data-dash aria-pressed="false">Sprint</button><button type="button" class="round" data-hit>Throw</button></div>
+      <button type="button" class="round jump" data-jump>Jump</button>
     </div>
-    <p class="turn hand">Turn your phone sideways for a bigger view.</p>
-    <p class="below">Want something shorter? <a href="/play/sketchbook/">Play the sketchbook</a>. Or <a href="/journey/">read the storyboard</a>.</p>
+    <p class="turn">Turn your phone sideways for a bigger picture.</p>
+    <p class="keys"><kbd>&#8592;</kbd><kbd>&#8594;</kbd> run <kbd>Space</kbd> jump, hold to go higher <kbd>Shift</kbd> sprint <kbd>F</kbd> throw a paper plane <kbd>Esc</kbd> pause</p>
+    <noscript><p class="below">The game needs JavaScript. <a href="/journey/">The journey page</a> tells the same story.</p></noscript>
+    <p class="below">Rather tap and drag? <a href="/play/sketchbook/">Play the sketchbook</a>. Or <a href="/journey/">read the storyboard</a>.</p>
   </section>
-  <script type="application/json" id="game-data" set:html={JSON.stringify(data)} />
 </Base>
 
 <script>
-  import { startGame } from '../../game/engine';
-  const root = document.querySelector<HTMLElement>('[data-game]');
-  const raw = document.getElementById('game-data')?.textContent;
-  if (root && raw) {
-    startGame(root, JSON.parse(raw));
-    const fsBtn = root.querySelector<HTMLButtonElement>('[data-fullscreen]');
-    if (!document.fullscreenEnabled) fsBtn?.remove();
-    fsBtn?.addEventListener('click', () => {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else root.requestFullscreen().then(() => {
-        const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-        o.lock?.('landscape').catch(() => {});
-      }).catch(() => {});
-    });
-  }
+  import '../../run/main';
 </script>
 
-<style>
-  .play { padding-top: clamp(5.5rem, 9vw, 6.5rem); padding-bottom: 3rem; }
-  .stage {
-    position: relative;
-    width: min(100%, calc((100svh - 12.5rem) * 16 / 9));
-    aspect-ratio: 16 / 9;
-    margin: 0 auto;
-    overflow: hidden;
-    border: 1.5px solid rgb(var(--chalk-rgb) / 0.28);
-    border-radius: 8px;
-    background: var(--ink);
-    container-type: inline-size;
-  }
-  .stage:fullscreen { width: 100vw; height: 100vh; max-width: none; border: 0; border-radius: 0; display: grid; place-items: center; }
-  .stage:fullscreen canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    touch-action: none;
-    cursor: pointer;
-  }
-  canvas:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; }
-
-  .hud { position: absolute; inset: 0.4rem 0.7rem auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; pointer-events: none; }
-  .hud p { margin: 0; color: var(--paper); font-size: clamp(0.8rem, 2.1cqi, 1.15rem); line-height: 1.2; }
-  .hud-right { display: flex; align-items: center; gap: 0.9rem; }
-  .hud-right [data-hud-extra] { padding: 0 0.3em; background: var(--postit); color: var(--postit-ink); }
-  .fs { pointer-events: auto; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; padding: 0; border: 1.5px solid rgb(var(--chalk-rgb) / 0.4); border-radius: 6px; background: var(--ink); color: var(--paper); cursor: pointer; }
-  .fs svg { width: 0.9rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
-
-  /* Cutscenes: letterbox bars slide in, the HUD steps aside, lines appear as subtitles. */
-  .bars span {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 11%;
-    background: #0e0d0b;
-    transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
-    pointer-events: none;
-    z-index: 2;
-  }
-  .bars span:first-child { top: 0; transform: translateY(-101%); }
-  .bars span:last-child { bottom: 0; transform: translateY(101%); }
-  :global(.cinema) .bars span { transform: translateY(0); }
-  .hud, .jump { transition: opacity 400ms ease; }
-  :global(.cinema) .hud, :global(.cinema) .jump { opacity: 0; pointer-events: none; }
-  .subtitle {
-    position: absolute;
-    left: 50%;
-    bottom: 1.6%;
-    translate: -50% 0;
-    z-index: 3;
-    margin: 0;
-    width: max-content;
-    max-width: 86%;
-    color: #f1ead9;
-    font-size: clamp(0.75rem, 2.2cqi, 1.15rem);
-    line-height: 1.3;
-    text-align: center;
-    letter-spacing: 0.01em;
-    animation: sub-in 500ms ease backwards;
-  }
-  .subtitle:global(.thought) { font-family: var(--hand); font-size: clamp(0.85rem, 2.6cqi, 1.3rem); }
-  @keyframes sub-in { from { opacity: 0; } to { opacity: 1; } }
-
-  /* Speech bubbles sit over the canvas and follow whoever is talking. */
-  .bubbles { position: absolute; inset: 0; pointer-events: none; }
-  .bubbles :global(.bubble) {
-    position: absolute;
-    translate: -50% -100%;
-    max-width: min(46%, 18rem);
-    width: max-content;
-    padding: 0.3rem 0.6rem 0.35rem;
-    background: var(--card);
-    color: var(--card-ink);
-    border: 1.5px solid var(--card-ink);
-    border-radius: 10px;
-    font-family: var(--hand);
-    font-size: clamp(0.72rem, 2cqi, 1.05rem);
-    line-height: 1.25;
-    box-shadow: 0 6px 10px -6px var(--shadow);
-    animation: bubble-in 260ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-  }
-  .bubbles :global(.bubble)::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -7px;
-    width: 10px;
-    height: 10px;
-    translate: -50% 0;
-    rotate: 45deg;
-    background: var(--card);
-    border-right: 1.5px solid var(--card-ink);
-    border-bottom: 1.5px solid var(--card-ink);
-  }
-  .bubbles :global(.thought) { border-style: dashed; border-radius: 16px; font-style: italic; }
-  .bubbles :global(.thought)::after { width: 6px; height: 6px; bottom: -9px; rotate: 0deg; border: 1.5px solid var(--card-ink); border-radius: 50%; }
-  .bubbles :global(.who) { display: block; font-weight: 700; font-size: 0.82em; }
-  .bubbles :global(.who small) { margin-left: 0.35rem; font-weight: 400; opacity: 0.62; font-size: 0.92em; }
-  @keyframes bubble-in { from { opacity: 0; scale: 0.8; } to { opacity: 1; scale: 1; } }
-
-  .caption {
-    position: absolute;
-    left: 50%;
-    top: 18%;
-    translate: -50% 0;
-    margin: 0;
-    max-width: 80%;
-    padding: 0.4rem 0.9rem;
-    background: var(--card);
-    color: var(--card-ink);
-    border: 1.5px solid var(--card-ink);
-    font-style: italic;
-    font-size: clamp(0.8rem, 2.2cqi, 1.15rem);
-    text-align: center;
-    animation: bubble-in 400ms var(--ease) backwards;
-  }
-  .toast {
-    position: absolute;
-    right: 0.8rem;
-    top: 2.4rem;
-    margin: 0;
-    max-width: 50%;
-    padding: 0.25rem 0.6rem;
-    background: var(--postit);
-    color: var(--postit-ink);
-    font-size: clamp(0.75rem, 2cqi, 1.05rem);
-    rotate: -1.5deg;
-    box-shadow: 0 6px 10px -6px var(--shadow);
-  }
-  .toast:global(.pop) { animation: toast-in 380ms cubic-bezier(0.3, 1.5, 0.5, 1); }
-  .toast :global(img) { width: 1.4em; height: 1.4em; margin-right: 0.4em; vertical-align: -0.3em; image-rendering: pixelated; }
-  @keyframes toast-in { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
-
-  .jump {
-    display: none;
-    position: absolute;
-    right: 0.9rem;
-    bottom: 0.9rem;
-    width: 3.6rem;
-    height: 3.6rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--card-ink);
-    background: var(--card);
-    color: var(--card-ink);
-    font-size: 1rem;
-    opacity: 0.85;
-    touch-action: none;
-  }
-  @media (pointer: coarse) { .jump { display: block; width: clamp(2.4rem, 9cqi, 3.6rem); height: clamp(2.4rem, 9cqi, 3.6rem); font-size: clamp(0.75rem, 2.4cqi, 1rem); } }
-  .attack { right: auto; left: 0.9rem; background: var(--postit); color: var(--postit-ink); }
-  /* Phones on their side: give the game every pixel under the top bar. */
-  @media (max-height: 520px) {
-    .play { padding-top: 4.2rem; padding-bottom: 1rem; padding-inline: 0.75rem; }
-    .stage { width: min(100%, calc((100svh - 7rem) * 16 / 9)); }
-    .below { display: none; }
-  }
-
-  /* Start screen and chapter cards: paper sheets over the game. */
-  .start, .cards { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(var(--ink-rgb) / 0.55); }
-  .start[hidden], .cards[hidden] { display: none; }
-  .sheet, .card {
-    width: min(100%, 34rem);
-    max-height: 100%;
-    overflow: auto;
-    padding: clamp(1rem, 3cqi, 1.8rem) clamp(1.1rem, 3.4cqi, 2rem);
-    background: var(--card);
-    color: var(--card-ink);
-    box-shadow: 0 20px 40px -20px var(--shadow-soft);
-    font-size: clamp(0.85rem, 1.9cqi, 1rem);
-    animation: sheet-in 380ms cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
-  }
-  .card[hidden] { display: none; }
-  @keyframes sheet-in { from { opacity: 0; translate: 0 16px; rotate: -1deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
-  .sheet h2, .card h2 { margin: 0 0 0.5rem; font-size: clamp(2rem, 6cqi, 3rem); line-height: 0.95; }
-  .kicker { margin: 0 0 0.2rem; font-size: 1.05em; opacity: 0.7; }
-  .meta { margin: 0 0 0.8rem; opacity: 0.7; font-size: 0.92em; }
-  .card p, .sheet p { margin: 0 0 0.7rem; line-height: 1.5; }
-  .card a, .sheet a { color: inherit; }
-  .boss .hand, .unlocked .hand { color: #8a6b0f; font-size: 1.08em; }
-  .links { margin: 0 0 1rem; padding-left: 1.1rem; }
-  .links li + li { margin-top: 0.2rem; }
-  .controls { margin: 0.8rem 0 1.1rem; display: grid; gap: 0.5rem; }
-  .controls div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.6rem; }
-  .controls dt { font-size: 1.05em; }
-  .controls dd { margin: 0; }
-  .go, .ghost {
-    display: inline-block;
-    padding: 0.45rem 1.1rem;
-    border: 1.5px solid var(--card-ink);
-    border-radius: 999px;
-    background: var(--card-ink);
-    color: var(--card);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .ghost { background: transparent; color: var(--card-ink); }
-  .go:hover { opacity: 0.88; }
-  .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-  .contact { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-  .alt { margin-top: 0.9rem !important; font-size: 0.92em; opacity: 0.8; }
-
-  /* Controls, always on show under the game. Keys on a computer, taps on a touch screen. */
-  .howto { width: min(100%, calc((100svh - 12.5rem) * 16 / 9)); margin: 0.75rem auto 0; }
-  .howto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem 1.4rem; }
-  .howto li { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--paper-dim); font-size: var(--s-16); white-space: nowrap; }
-  .howto .hand { font-size: var(--s-18); color: var(--paper); }
-  .howto kbd {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.7em;
-    height: 1.7em;
-    padding: 0 0.4em;
-    border: 1.5px solid rgb(var(--chalk-rgb) / 0.55);
-    border-bottom-width: 3px;
-    border-radius: 5px;
-    background: rgb(var(--chalk-rgb) / 0.07);
-    color: var(--paper);
-    font: 600 0.78rem/1 var(--text);
-  }
-  .howto kbd.arrow { font-size: 1.05rem; font-weight: 500; }
-  .howto .mouse .hand { color: var(--paper-dim); }
-  .howto .tap { padding: 0.1em 0.5em; border: 1.5px dashed rgb(var(--chalk-rgb) / 0.55); border-radius: 999px; font-size: 0.8rem; color: var(--paper); }
-  .howto .touch { display: none; }
-  @media (pointer: coarse) {
-    .howto .keys { display: none; }
-    .howto .touch { display: flex; }
-  }
-  /* Phones on their side: one tight line across the full width. */
-  @media (max-height: 520px) {
-    .howto { width: 100%; margin-top: 0.4rem; }
-    .howto ul { gap: 0.2rem 0.9rem; flex-wrap: nowrap; }
-    .howto li, .howto .hand { font-size: var(--s-14); }
-    .howto .tap { font-size: 0.72rem; }
-  }
-  .below { margin: 1rem auto 0; text-align: center; color: var(--paper-dim); font-size: var(--s-14); }
-  .below a { color: var(--paper); }
-  .turn { display: none; margin: 0.8rem 0 0; text-align: center; color: var(--paper-dim); }
-  @media (pointer: coarse) and (orientation: portrait) { .turn { display: block; } }
-
-  /* On small screens the cards get the whole window, not just the game. */
-  @media (max-width: 760px), (max-height: 520px) {
-    .cards, .start { position: fixed; z-index: 60; padding: 0.8rem; }
-    .sheet, .card { max-height: calc(100svh - 1.6rem); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bubbles :global(.bubble), .sheet, .card, .caption, .toast:global(.pop), .subtitle { animation: none; }
-    .bars span { transition: none; }
-  }
+{/* Global, because the game adds level buttons and the end sheet from script. Everything sits under .run. */}
+<style is:global>
+  .run{display:grid;justify-items:center;padding:84px 12px 24px;font:400 17px/1.3 var(--hand);color:var(--paper)}
+  .run .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .run .screen{position:relative;width:min(100%,calc((100svh - 206px)*16/9),1200px);border:2px solid #1c1915;background:#1c1915;line-height:0;user-select:none;-webkit-user-select:none}
+  .run canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;outline-offset:3px}
+  .run canvas:focus-visible{outline:3px solid #d9674d}
+  .run [hidden]{display:none!important}
+  .run .hud{position:absolute;inset:6px 8px auto;display:flex;align-items:center;gap:8px;line-height:1;font-weight:700;font-size:clamp(13px,2vw,20px);color:#1c1915;pointer-events:none}
+  .run .hud>span:not(.right),.run .right{background:#fbf8f0;border:2px solid #1c1915;padding:.34em .6em .12em}
+  .run .hud .tag{background:#ecd96f}
+  .run .right{margin-left:auto;display:flex;align-items:center;gap:.45em}
+  .run .st{width:.9em;height:.9em;margin-top:-.25em;background:#e0b92e;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,81% 100%,50% 76%,19% 100%,30% 60%,0 38%,38% 36%)}
+  .run .sk{margin-left:.35em}
+  .run .right button{pointer-events:auto;border:0;background:none;color:inherit;font:inherit;font-size:.85em;padding:.5em .6em .3em;margin:-.5em -.5em -.4em 0;cursor:pointer}
+  .run .boss{position:absolute;top:18%;left:50%;translate:-50%;margin:0;line-height:1;font:400 clamp(17px,3vw,32px)/1 'League Gothic',Impact,sans-serif;text-transform:uppercase;color:#fbf8f0;-webkit-text-stroke:4px #1c1915;paint-order:stroke;white-space:nowrap}
+  .run .toast{position:absolute;bottom:5%;left:50%;translate:-50%;margin:0;width:max-content;max-width:92%;background:#ecd96f;color:#1c1915;border:2px solid #1c1915;padding:.42em .8em .2em;line-height:1.15;font-weight:700;font-size:clamp(13px,2.1vw,21px);text-align:center;pointer-events:none;animation:run-in .25s}
+  .run .bub{position:absolute;width:0;height:0;pointer-events:none}
+  .run .bub p{position:absolute;bottom:11px;margin:0;width:max-content;max-width:clamp(170px,24vw,280px);background:#fbf8f0;color:#1c1915;border:2px solid #1c1915;border-radius:10px;padding:.42em .7em .2em;font-weight:700;font-size:clamp(13px,2vw,20px);line-height:1.15;animation:run-in .2s}
+  .run .bub b{display:block;font-size:.86em;line-height:1.15;color:#b9553f}
+  .run .bub::after{content:'';position:absolute;left:-7px;bottom:0;border:7px solid transparent;border-top:12px solid #1c1915;border-bottom:0}
+  .run .banner{position:absolute;top:19%;left:50%;translate:-50%;width:max-content;max-width:94%;background:#ecd96f;color:#1c1915;border:3px solid #1c1915;box-shadow:5px 5px 0 #1c1915;padding:.5em 1.2em .35em;text-align:center;animation:run-in .35s}
+  .run .banner strong{display:block;font:400 clamp(26px,5.4vw,58px)/1 'League Gothic',Impact,sans-serif;text-transform:uppercase}
+  .run .banner span{font-weight:700;font-size:clamp(13px,2.1vw,21px);line-height:1.3}
+  .run .card{position:absolute;top:17%;left:50%;translate:-50%;color:#fbf8f0;text-align:center;pointer-events:none;-webkit-text-stroke:4px #1c1915;paint-order:stroke;animation:run-in .3s}
+  .run .card strong{display:block;font:400 clamp(30px,6.4vw,70px)/1 'League Gothic',Impact,sans-serif;text-transform:uppercase}
+  .run .card span{font-weight:700;font-size:clamp(14px,2.2vw,23px);line-height:1.2}
+  .run .skipper{position:absolute;left:8px;bottom:8px;min-height:40px;border:2px solid #fbf8f0;background:#1c1915;color:#fbf8f0;font:700 16px/1 var(--hand);padding:.45em 1em .25em;cursor:pointer}
+  .run .over{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(6px,1.5vw,14px);padding:10px;background:rgb(28 25 21/.66);color:#fbf8f0;text-align:center;line-height:1.25}
+  .run .over strong{font:400 clamp(34px,8vw,84px)/.95 'League Gothic',Impact,sans-serif;text-transform:uppercase}
+  .run .over p{margin:0;font-size:clamp(14px,2.2vw,22px);max-width:34em}
+  .run .go{min-height:44px;display:inline-flex;align-items:center;border:2px solid #1c1915;background:#ecd96f;color:#1c1915;font:700 clamp(16px,2.2vw,22px)/1 var(--hand);padding:.5em 1.3em .3em;text-decoration:none;cursor:pointer}
+  .run .go.alt{background:#fbf8f0}
+  .run .go:hover{background:#fff0b8}
+  .run button:focus-visible,.run a:focus-visible{outline:3px solid #d9674d;outline-offset:3px}
+  .run .got{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:880px;line-height:1}
+  .run .got li{display:flex;align-items:center;gap:6px;background:#fbf8f0;color:#1c1915;border:2px solid #1c1915;padding:4px 8px;font-weight:700;font-size:14px;padding-block:5px 3px}
+  .run .got canvas{width:22px;height:22px;aspect-ratio:auto;outline:0;margin-top:-2px}
+  .run .got .pc{padding:3px}.run .got .pc canvas{width:40px;height:28px;margin:0}
+  .run .got .no{background:none;color:#fbf8f0;border:2px dashed #fbf8f099;font-weight:400}.run .got .no canvas{filter:grayscale(1);opacity:.45}
+  .run>.got{margin-top:16px;gap:6px}.run>.got:empty{display:none}.run>.got .no{color:var(--paper);border-color:var(--chalk-2)}
+  .run:fullscreen{background:var(--ink);align-content:center;padding:0}.run:fullscreen .screen{width:min(100vw,calc(100vh*16/9));max-width:none;border:0}.run:fullscreen .keys{display:none}
+  .run .row,.run .levels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+  .run .levels span{font-size:clamp(13px,1.8vw,18px)}
+  .run .levels button{width:40px;height:40px;border:2px solid #fbf8f0;background:none;color:#fbf8f0;font:700 17px/1 var(--hand);padding-top:.25em;cursor:pointer}
+  .run .levels button:hover{background:#ecd96f;color:#1c1915}
+  .run .pads{display:none;width:100%;max-width:640px;margin-top:22px;align-items:center;gap:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .run .pad{flex:1;max-width:210px;height:92px;display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--paper);border-radius:46px;overflow:hidden;touch-action:none;background:var(--ink)}
+  .run .pad span{display:grid;place-items:center;font-size:26px}
+  .run .pad[data-on=l] span:first-child,.run .pad[data-on=r] span:last-child{background:#ecd96f;color:#1c1915}
+  .run .round{flex:none;width:74px;height:74px;border-radius:50%;border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:700 16px/1 var(--hand);padding:5px 0 0;touch-action:none}
+  .run .two{margin-left:auto;display:grid;gap:8px}
+  .run .two .round{width:66px;height:60px;border-radius:30px}
+  .run .round[aria-pressed=true]{background:#d9674d;color:#1c1915}
+  .run .jump{width:96px;height:96px;background:#ecd96f;color:#1c1915;font-size:20px}
+  .run .round:active{translate:0 3px}
+  .run .keys{margin:14px 0 0;font-size:16px}
+  .run kbd{display:inline-block;border:2px solid var(--paper);border-radius:5px;padding:4px 8px 0;margin:0 3px 0 12px;font:inherit;font-weight:700;line-height:1.2}
+  .run kbd+kbd{margin-left:0}
+  @media(pointer:coarse){.run .skipper{left:auto;right:8px;bottom:auto;top:17%}.run .pads{display:flex}.run .keys{display:none}}
+  @media(pointer:coarse) and (orientation:portrait){.run p.turn{display:block}}
+  @media(pointer:coarse) and (orientation:landscape){.run.playing .screen{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100svh*16/9));height:fit-content;z-index:60}.run.playing::before{content:'';position:fixed;inset:0;background:#1c1915;z-index:59}.run.playing .pads{position:fixed;inset:auto 14px 12px;width:auto;max-width:none;margin:0;opacity:.82;z-index:61}.run .pad{max-width:180px;height:78px}}
+  @media(max-width:600px){.run .over{gap:5px;padding:6px}.run .over strong{font-size:32px}.run .over p{font-size:13px}.run .levels{gap:5px;flex-wrap:nowrap}.run .levels span{display:none}.run .levels button{width:32px;height:32px;font-size:15px}.run .row{gap:5px}.run .row .go{padding:.5em .8em .3em;font-size:14px}.run .sk{display:none}.run .hud{font-size:12px;gap:5px;inset:4px 5px auto}}
+  html:has(.run.playing) .topbar{z-index:1}
+  .run .turn{display:none;margin:16px 0 0;font-size:15px;color:var(--chalk-2)}
+  @keyframes run-in{0%{opacity:0;scale:.75}70%{scale:1.05}}
+  @media(prefers-reduced-motion:reduce){.run *{animation:none!important}}
+  .run .below{margin:16px 0 0;font-size:16px;text-align:center}
+  .run .below a{color:inherit}
+  .run:fullscreen .below{display:none}
 </style>

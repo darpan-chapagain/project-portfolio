@@ -69,7 +69,7 @@ Live and working:
 - Work: resume sheet with filters (Fintech, Platforms, AI and vision, Games and systems), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
 - How I build: the full Listen / Decide / Build / Ship board (13 cards, each linking a project) and the toolkit sticky notes.
 - Journey: professional storyboard of the levels.
-- Play: a page to pick one of two games. The sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters. And the first side-scroller, kept at `/play/walk/` (2026-12-29).
+- Play: a page to pick one of two games. The sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters. And a platform game at `/play/walk/`, 6 levels with bosses, cutscenes, hidden postcards and a saved place (rebuilt 2026-12-30).
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 
 - Admin: `/secret-vault-only-i-know/`, for writing and editing posts. Unlocked with a GitHub key only he holds. Not linked anywhere, `noindex`, not in the sitemap.

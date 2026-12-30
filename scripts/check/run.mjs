@@ -242,19 +242,18 @@ async function vault() {
   await v.context().close();
 }
 
+// Plays the side-scroller: a computer player has to finish every level, then the real page runs for a moment.
 async function walk() {
   const page = await open();
   await page.goto(`${site}/play/walk/?debug`);
-  ok('the side-scroller loads', await until(() => page.evaluate(() => !!window.__game)));
-  await page.evaluate(() => window.__game.begin());
-  await page.waitForTimeout(500);
-  const sections = await page.evaluate(() => window.__game.sections());
-  for (const s of sections) {
-    await page.evaluate((x) => { window.__game.openGates(); window.__game.teleport(x); }, s.x0 + 40);
-    await page.waitForTimeout(350);
-  }
-  const x = await page.evaluate(() => window.__game.state.x);
-  ok(`the side-scroller runs through all ${sections.length} sections`, !page.errors.length && x > sections.at(-1).x0 - 400, page.errors[0] ?? `stopped at ${x}`);
+  ok('the side-scroller loads', await until(() => page.evaluate(() => !!window.__run)));
+  const runs = await page.evaluate(() => Array.from({ length: window.__run.levels }, (_, n) => window.__run.sim(n)));
+  ok(`the side-scroller can be finished, all ${runs.length} levels`, runs.length === 6 && runs.every((r) => r.clear), JSON.stringify(runs));
+  await page.click('[data-begin]');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(700);
+  await page.keyboard.up('ArrowRight');
+  ok('the keys move him', !page.errors.length && (await page.evaluate(() => window.__run.world().p.x)) > 60, page.errors[0] ?? 'he stood still');
   await page.context().close();
 }
 
