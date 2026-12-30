@@ -2,7 +2,8 @@
 import type { Habit, jobs, surprises } from '../data/web';
 
 type Did = { id: string; name: string; links: Partial<Record<Habit, string>>; place: string; color: string };
-type Data = { habits: { id: Habit; name: string; means: string }[]; jobs: typeof jobs; surprises: typeof surprises; did: Did[] };
+type Job = Required<(typeof jobs)[number]>;
+type Data = { first: string; habits: { id: Habit; name: string; means: string }[]; jobs: Job[]; surprises: typeof surprises; did: Did[] };
 type Line = { a: string; b: string; el: SVGPathElement; pts: DOMPoint[]; color: string };
 type Pick = { did: string[]; habit?: Habit; job?: string; mix?: number };
 
@@ -20,7 +21,7 @@ function start(root: HTMLElement) {
 
   // ---- lines ----
   const lines: Line[] = [];
-  const add = (a: string, b: string, color: string) => { const p = make('path'); if (color) p.style.setProperty('--c', color); svg.append(p); lines.push({ a, b, el: p, pts: [], color }); };
+  const add = (a: string, b: string, color: string) => { const p = make('path'); if (color) p.style.setProperty('--c', color); else p.dataset.out = ''; svg.append(p); lines.push({ a, b, el: p, pts: [], color }); };
   for (const s of data.did) for (const h of Object.keys(s.links)) add(`did:${s.id}`, `habit:${h}`, s.color);
   for (const j of data.jobs) for (const h of j.needs) add(`habit:${h}`, `job:${j.id}`, '');
   const dots = make('g'); svg.append(dots);
@@ -28,7 +29,8 @@ function start(root: HTMLElement) {
   function draw() {
     const box = net.getBoundingClientRect();
     for (const l of lines) {
-      const a = nodes.get(l.a)!.getBoundingClientRect(), b = nodes.get(l.b)!.getBoundingClientRect();
+      const to = nodes.get(l.b)!; l.el.style.display = to.hidden ? 'none' : ''; if (to.hidden) continue;
+      const a = nodes.get(l.a)!.getBoundingClientRect(), b = to.getBoundingClientRect();
       const [x0, y0, x1, y1] = [a.right - 2 - box.x, a.y + a.height / 2 - box.y, b.x + 2 - box.x, b.y + b.height / 2 - box.y].map((n) => Math.round(n * 10) / 10);
       const k = (x1 - x0) / 2;
       l.el.setAttribute('d', `M${x0} ${y0}C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`);
@@ -38,18 +40,33 @@ function start(root: HTMLElement) {
 
   // ---- what's lit ----
   let pick: Pick = { did: [] };
-  let lit = lines;
-  /** Jobs whose three habits are all shown by the chosen work, counting only the work that really proves that job. */
-  const adds = (ids: string[]) => data.jobs.filter((j) => j.needs.every((n) => ids.some((i) => j.from.includes(i) && did.get(i)!.links[n])));
+  let lit = lines, fam: Job['group'] = job.get(data.first)!.group;
+  /** Does this work, picked for this job, show that habit? */
+  const shows = (ids: string[], j: Job, n: Habit) => ids.some((i) => j.from.includes(i) && did.get(i)!.links[n]);
+  /** Jobs these add up to: all three habits are shown, and every piece helps. A piece that adds nothing would be a bluff. */
+  const adds = (ids: string[]) => data.jobs.filter((j) => ids.every((i) => j.from.includes(i)) && j.needs.every((n) => shows(ids, j, n)));
+  /** Almost: every piece helps, but a habit is missing. Closest first. */
+  const almost = (ids: string[]) => data.jobs.filter((j) => ids.every((i) => j.from.includes(i))).map((j) => ({ j, miss: j.needs.filter((n) => !shows(ids, j, n)) })).filter((q) => q.miss.length).sort((a, b) => a.miss.length - b.miss.length);
+  /** The first job a piece of work helps make. */
+  const toward = (id: string) => data.jobs.find((j) => j.from.includes(id))!;
+  /** The jobs in the last column: a whole family, or only the ones that fit what's picked. */
+  function column(): Job[] {
+    if (pick.job) { fam = job.get(pick.job)!.group; return data.jobs.filter((j) => j.group === fam); }
+    if (pick.mix !== undefined) return data.jobs.filter((j) => j.needs.includes(pick.habit!) && pick.did.some((d) => j.from.includes(d)));
+    if (pick.habit) return data.jobs.filter((j) => j.needs.includes(pick.habit!));
+    if (pick.did.length === 1) return data.jobs.filter((j) => j.from.includes(pick.did[0]));
+    if (pick.did.length) { const got = adds(pick.did), near = almost(pick.did); return got.length ? got : near.length ? near.slice(0, 3).map((q) => q.j) : [...new Set(pick.did.map(toward))]; }
+    return data.jobs.filter((j) => j.group === fam);
+  }
 
   function on(l: Line) {
     const [, a] = l.a.split(':'), [, b] = l.b.split(':'), left = l.a.startsWith('did:');
     if (pick.job) { const j = job.get(pick.job)!; return left ? j.from.includes(a) && j.needs.includes(b as Habit) : b === j.id; }
     if (pick.habit && !pick.did.length) return left ? b === pick.habit : a === pick.habit;
-    if (pick.mix !== undefined) return left ? pick.did.includes(a) && b === pick.habit : a === pick.habit;
+    if (pick.mix !== undefined) return left ? pick.did.includes(a) && b === pick.habit : a === pick.habit && !nodes.get(l.b)!.hidden;
     if (left) return pick.did.includes(a);
     if (pick.did.length === 1) { const s = did.get(pick.did[0])!; return !!s.links[a as Habit] && job.get(b)!.from.includes(s.id); }
-    return adds(pick.did).some((j) => j.id === b);
+    return !nodes.get(l.b)!.hidden && shows(pick.did, job.get(b)!, a as Habit);
   }
 
   // ---- words ----
@@ -64,7 +81,8 @@ function start(root: HTMLElement) {
   }
   const proof = (id: string, h: Habit) => { const s = did.get(id)!, p = el('span'), i = el('i', s.name); i.style.setProperty('--c', s.color); p.append(i, ` ${s.links[h]}`); return p; };
   const card = (h: Habit, ids: string[]) => { const li = el('li'); li.append(el('b', habit.get(h)!.name), ...ids.filter((i) => did.get(i)!.links[h]).map((i) => proof(i, h))); return li; };
-  const link = (id: string) => { const a = el('a', `See the ${job.get(id)!.name} page`) as HTMLAnchorElement; a.href = `/${id}/`; return a; };
+  const link = (id: string) => { const j = job.get(id)!, a = el('a', j.see.text) as HTMLAnchorElement; a.href = j.see.href; return a; };
+  const some = (l: Job[]) => l.length > 4 ? `${l.length} jobs, from ${l[0].name} to ${l.at(-1)!.name}` : and(l.map((j) => j.name));
   function tell() {
     const out: HTMLElement[] = [], list = el('ul');
     if (pick.job) {
@@ -76,23 +94,22 @@ function start(root: HTMLElement) {
     } else if (pick.habit) {
       const h = habit.get(pick.habit)!, ids = data.did.filter((s) => s.links[h.id]).map((s) => s.id);
       list.append(...ids.map((id) => { const li = el('li'); li.append(proof(id, h.id)); return li; }));
-      out.push(el('h3', h.name), el('p', `${h.means} It goes into ${and(data.jobs.filter((j) => j.needs.includes(h.id)).map((j) => j.name))}.`, 'sum'), list);
+      out.push(el('h3', h.name), el('p', `${h.means} It goes into ${some(column())}.`, 'sum'), list);
     } else if (pick.did.length === 1) {
       const s = did.get(pick.did[0])!; list.append(...(Object.keys(s.links) as Habit[]).map((h) => { const li = el('li'); li.append(el('b', habit.get(h)!.name), el('span', s.links[h]!)); return li; }));
-      out.push(el('h3', `${s.name}, ${s.place}`), el('p', `Helps make: ${and(data.jobs.filter((j) => j.from.includes(s.id)).map((j) => j.name))}. Pick another one to combine them.`, 'sum'), list);
+      out.push(el('h3', `${s.name}, ${s.place}`), el('p', `Helps make ${some(column())}. Pick another one to combine them.`, 'sum'), list);
     } else if (pick.did.length) {
       const ids = pick.did, names = ids.map((i) => did.get(i)!.name), got = adds(ids);
       const shared = data.habits.filter((h) => ids.every((i) => did.get(i)!.links[h.id]));
-      let line = got.length ? `Adds up to: ${and(got.map((j) => j.name))}.` : '';
-      if (!got.length) {
-        // the job they get closest to, and the piece of work that would finish it
-        const near = data.jobs.map((j) => ({ j, miss: j.needs.filter((n) => !ids.some((i) => j.from.includes(i) && did.get(i)!.links[n])) })).filter((q) => ids.some((i) => q.j.from.includes(i))).sort((a, b) => a.miss.length - b.miss.length)[0];
-        if (near) { const by = data.did.find((s) => near.j.from.includes(s.id) && near.miss.some((n) => s.links[n]))!; line = `Closest to: ${near.j.name}. Still needs "${habit.get(near.miss[0])!.name}". Try adding ${by.name}.`; }
+      out.push(el('h3', names.join(' + ')));
+      if (got.length) out.push(el('p', `Adds up to ${some(got)}.`, 'sum'), el('p', got.length > 1 ? `${got[0].name}: ${got[0].sum}` : got[0].sum, 'sum'));
+      else {
+        const near = almost(ids)[0], by = near && data.did.find((s) => !ids.includes(s.id) && near.j.from.includes(s.id) && near.miss.some((n) => s.links[n]));
+        out.push(el('p', near ? `Almost ${near.j.name}. It still needs "${habit.get(near.miss[0])!.name}".${by ? ` Try adding ${by.name}.` : ''}`
+          : `These don't meet in one job. ${ids.map((i) => `${did.get(i)!.name} goes toward ${toward(i).name}.`).join(' ')}`, 'sum'));
       }
-      out.push(el('h3', names.join(' + ')), el('p', line, 'sum'));
-      if (got.length) out.push(el('p', got[0].sum, 'sum'));
       if (shared.length) { list.append(...shared.slice(0, 3).map((h) => { const li = card(h.id, ids); li.firstChild!.textContent = `Both: ${h.name}`; if (ids.length > 2) li.firstChild!.textContent = `All: ${h.name}`; return li; })); out.push(list); }
-      if (got.length) { const next = el('p', '', 'next'); next.append(...got.slice(0, 2).map((j) => link(j.id))); out.push(next); }
+      if (got.length) { const next = el('p', '', 'next'); next.append(link(got[0].id)); out.push(next); }
     } else out.push(el('h3', 'Nothing picked'), el('p', 'Pick anything above. Every line has a reason behind it.', 'sum'));
     fill(out);
   }
@@ -101,9 +118,14 @@ function start(root: HTMLElement) {
     pick = next;
     const any = !!(pick.job || pick.habit || pick.did.length);
     net.classList.toggle('picked', any);
+    const show = new Set(column().map((j) => j.id)), done = pick.did.length > 1 && pick.mix === undefined && !adds(pick.did).length;
+    for (const j of data.jobs) { const b = nodes.get(`job:${j.id}`)!; b.hidden = !show.has(j.id); b.classList.toggle('near', done && show.has(j.id)); }
+    root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fam === fam && (!any || !!pick.job))));
+    net.classList.toggle('many', show.size > 9);
+    draw();
     const up = new Set<string>();
     for (const l of lines) { const o = any && on(l); l.el.classList.toggle('on', o); if (o) { up.add(l.a); up.add(l.b); svg.insertBefore(l.el, dots); } }
-    lit = any ? lines.filter((l) => l.el.classList.contains('on')) : lines;
+    lit = lines.filter((l) => any ? l.el.classList.contains('on') : !nodes.get(l.b)!.hidden);
     for (const d of pick.did) up.add(`did:${d}`);
     for (const [k, b] of nodes) { const [t, id] = k.split(':'); b.classList.toggle('on', up.has(k)); b.setAttribute('aria-pressed', String(t === 'job' ? pick.job === id : t === 'habit' ? pick.habit === id && pick.mix === undefined : pick.did.includes(id))); }
     root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.setAttribute('aria-pressed', String(pick.mix === Number(b.dataset.mix))));
@@ -118,6 +140,8 @@ function start(root: HTMLElement) {
     else { const now = pick.job || pick.mix !== undefined ? [] : pick.did; show({ did: now.includes(id) ? now.filter((d) => d !== id) : [...now.slice(-2), id] }); }
   });
   root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.mix), s = data.surprises[i]; show(pick.mix === i ? { did: [] } : { did: s.mix, habit: s.habit, mix: i }); }));
+
+  root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.addEventListener('click', () => { fam = b.dataset.fam as Job['group']; show({ did: [], job: data.jobs.find((j) => j.group === fam)!.id }); }));
 
   // ---- signals running along the lines ----
   type Spark = { l: Line; t: number; c: SVGCircleElement };
@@ -154,5 +178,5 @@ function start(root: HTMLElement) {
   document.fonts?.ready.then(draw);
   const asked = () => { const id = location.hash.slice(1); if (job.has(id)) { show({ did: [], job: id }); return true; } };
   addEventListener('hashchange', asked);
-  draw(); if (!asked()) show({ did: [], job: 'business-analyst' });
+  draw(); if (!asked()) show({ did: [], job: data.first });
 }

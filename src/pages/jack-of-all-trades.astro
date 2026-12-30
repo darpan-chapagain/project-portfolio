@@ -2,10 +2,13 @@
 // The page that ties the role pages together. Words: src/data/seo.ts (`jack`). The network and the combinations: src/data/web.ts.
 import Base from '../layouts/Base.astro';
 import Web from '../components/Web.astro';
-import { jack } from '../data/seo';
-import { habits, jobs } from '../data/web';
+import { focus, jack } from '../data/seo';
+import { groups, habits, jobs } from '../data/web';
 import { person } from '../data/site';
 const habit = Object.fromEntries(habits.map((h) => [h.id, h.name]));
+const page = new Set(focus.map((f) => f.slug));
+const lost = [...focus.filter((f) => !jobs.some((j) => j.id === f.slug)).map((f) => `${f.slug} has a page but is not on the network`), ...jobs.filter((j) => !page.has(j.id) && !j.see).map((j) => `${j.id} has no page and no "see" link`)];
+if (lost.length) throw new Error(lost.join('\n'));
 const home = Astro.site!.href;
 const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/${jack.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: jack.description, sameAs: [person.linkedin, person.github] } };
 ---
@@ -20,24 +23,27 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
     <Web />
 
     <section class="sums" aria-labelledby="sums">
-      <h2 class="display" id="sums">What it adds up to</h2>
-      <div>
-        {jobs.map((j) => (
-          <article>
-            <h3 class="display">{j.name}</h3>
-            <p class="hand">{j.needs.map((n) => habit[n]).join(' + ')}</p>
-            <p>{j.sum}</p>
-            <a href={`/${j.id}/`}>See the full case<span class="sr-only"> for {j.name}</span></a>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="more" aria-labelledby="more">
-      <h2 class="display" id="more">{jack.more.title}</h2>
-      <p>{jack.more.text}</p>
-      <ul>{jack.more.list.map((m) => <li><b>{m.name}</b> {m.where} {m.href && <a href={m.href} aria-label={`More about ${m.name}`}>See more</a>}</li>)}</ul>
-      <div class="fresh"><h2 class="display">{jack.more.fresh.title}</h2><p>{jack.more.fresh.text}</p></div>
+      <h2 class="display" id="sums">{jack.all.title}</h2>
+      <p class="intro">{jack.all.text}</p>
+      {groups.map((g, i) => {
+        const list = jobs.filter((j) => j.group === g.id);
+        return (
+          <details open={i === 0}>
+            <summary><span class="display">{g.name}</span> <span class="hand">{list.length} jobs</span></summary>
+            <div>
+              {list.map((j) => (
+                <article>
+                  <h3>{j.name}</h3>
+                  <p class="hand">{j.needs.map((n) => habit[n]).join(' + ')}</p>
+                  <p>{j.sum}</p>
+                  {page.has(j.id) ? <a href={`/${j.id}/`}>See the full case<span class="sr-only"> for {j.name}</span></a> : <a href={j.see!.href}>{j.see!.text}</a>}
+                </article>
+              ))}
+            </div>
+          </details>
+        );
+      })}
+      <div class="fresh"><h2 class="display">{jack.fresh.title}</h2><p>{jack.fresh.text}</p></div>
     </section>
 
     <div class="end">
@@ -56,18 +62,21 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
   h1 mark { margin-top: 0.1em; padding: 0.1em 0.16em 0; background: var(--postit); color: var(--postit-ink); transform: rotate(-0.8deg); }
   .lead { margin: 1.6rem 0 0; max-width: 40em; font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; }
   .sums { margin-top: clamp(3.5rem, 7vw, 5rem); }
-  .sums h2 { margin: 0 0 1.4rem; font-size: clamp(2.6rem, 5.5vw, 4rem); }
-  .sums > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 2.1rem 2.6rem; }
-  .sums article { padding-top: 0.8rem; border-top: 4px solid var(--paper); }
-  .sums h3 { margin: 0; font-size: 2rem; line-height: 1.05; }
-  .sums p { margin: 0.4rem 0 0.5rem; line-height: 1.5; color: var(--chalk); }
-  .sums .hand { margin: 0.15rem 0 0; font-weight: 700; font-size: var(--s-18); line-height: 1.3; color: var(--paper); }
-  .more { margin-top: clamp(3.5rem, 7vw, 5rem); }
-  .more h2 { margin: 0 0 0.6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
-  .more > p { margin: 0 0 1.3rem; font-size: var(--s-21); }
-  .more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.1rem 2rem; }
-  .more li { padding-top: 0.7rem; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.35); line-height: 1.45; color: var(--chalk); }
-  .more b { display: block; font-size: var(--s-21); color: var(--paper); }
+  .sums h2 { margin: 0 0 0.6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
+  .intro { margin: 0 0 1.4rem; max-width: 44em; font-size: var(--s-21); line-height: 1.45; }
+  details { border-top: 2px solid var(--paper); }
+  details:last-of-type { border-bottom: 2px solid var(--paper); }
+  summary { display: flex; align-items: baseline; gap: 0.8rem; min-height: 60px; padding: 0.7rem 0 0.5rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; margin-left: auto; font: 400 2.2rem/1 var(--display); }
+  details[open] summary::after { content: '\2212'; }
+  summary .display { font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1; }
+  summary .hand { font-size: var(--s-18); color: var(--paper-dim); }
+  summary:hover .display { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  details > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1.9rem 2.6rem; padding: 0.7rem 0 2.2rem; }
+  .sums h3 { margin: 0; font-weight: 700; font-size: var(--s-21); line-height: 1.3; }
+  .sums article p { margin: 0.35rem 0 0.4rem; line-height: 1.5; color: var(--chalk); }
+  .sums article .hand { margin: 0.1rem 0 0; font-weight: 700; line-height: 1.3; color: var(--paper); }
   .fresh { margin-top: 2.4rem; padding: clamp(1.3rem, 3vw, 2.1rem); background: #f0d27c; color: #1c1915; transform: rotate(-0.4deg); }
   .fresh p { margin: 0; max-width: 46em; font-size: var(--s-21); line-height: 1.45; }
   .end { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
