@@ -324,10 +324,11 @@ export type Level = {
   place: string;
   when: string;
   title: string;
-  art: string;
-  story: string[];
-  unlocked?: string[];
-  boss?: string;
+  /** What he was there. */
+  role: string;
+  /** The pictures, in reading order. `img` names a drawing in src/journey/frames.ts. */
+  frames: { img: string; alt: string; text: string }[];
+  learned?: string[];
   projects?: string[];
 };
 
@@ -338,12 +339,12 @@ export const levels: Level[] = [
     place: 'Kathmandu',
     when: 'Until 2023',
     title: 'Islington College',
-    art: 'stupa',
-    story: [
-      'B.Sc. (Hons) Computing, awarded by London Metropolitan University.',
-      'Graduated with First Class Honours in December 2023, while working at Proshore for most of it.',
+    role: 'B.Sc. (Hons) Computing, awarded by London Metropolitan University',
+    frames: [
+      { img: 'college', alt: 'Darpan walks up to the Islington College building, with mountains behind it.', text: 'I studied computing in Kathmandu.' },
+      { img: 'desk', alt: 'Darpan at his desk at night with two screens, one marked class and one marked work.', text: 'For most of it, I also worked at Proshore.' },
+      { img: 'degree', alt: 'Darpan in a graduation gown, holding his diploma.', text: 'Graduated with First Class Honours in December 2023.' },
     ],
-    unlocked: ['Computing degree, First Class'],
   },
   {
     id: 'proshore',
@@ -351,13 +352,13 @@ export const levels: Level[] = [
     place: 'Remote, US client',
     when: 'Jan 2021 to Jul 2023',
     title: 'Proshore',
-    art: 'laptop',
-    story: [
-      'Joined Digital Product Labs as customer technical support and PHP developer.',
-      'Promoted to tech support team lead after a year, and served as Scrum Master.',
+    role: 'Support and PHP developer, then Scrum Master and team lead',
+    frames: [
+      { img: 'support', alt: 'Darpan at a support desk with a headset. A board shows reply time going from 12 hours to 45 minutes.', text: 'I started in support. Replies went from 12 hours to 45 minutes.' },
+      { img: 'rating', alt: 'Darpan and his team in front of a task board. The app rating reads 4.8.', text: 'We built what sellers asked for. The app rating went from 4.5 to 4.8.' },
+      { img: 'outage', alt: 'A storm cloud over server racks. A calendar on the wall reads day 14.', text: 'Then a company-wide outage. It took 14 straight days to fix, and won me a Key Contributor Award.' },
     ],
-    boss: 'A company-wide service outage. Fourteen straight days to bring it back, and a Key Contributor Award after.',
-    unlocked: ['PHP and Laravel', 'Scrum', 'Leading through a crisis', 'Public speaking'],
+    learned: ['PHP and Laravel', 'Scrum', 'Leading through a crisis', 'Public speaking'],
     projects: ['e-commerce-marketplace-integration-and-synchronization-platform'],
   },
   {
@@ -366,10 +367,13 @@ export const levels: Level[] = [
     place: 'Kathmandu',
     when: 'Aug 2023 to Jan 2024',
     title: 'F1Soft International',
-    art: 'vault',
-    story: ['Project manager for mobile and internet banking, running 16 financial institutions at once.'],
-    boss: 'Moving 100,000+ legacy customer records to a new system without losing a single one. Zero data loss, zero rollbacks.',
-    unlocked: ['Large Scale Scrum', 'Multi-client delivery', 'Data migration'],
+    role: 'Project manager, mobile and internet banking',
+    frames: [
+      { img: 'banks', alt: 'Darpan and a manager next to a board with 16 banks, all ticked.', text: 'I ran mobile and internet banking for 16 banks and financial institutions at once.' },
+      { img: 'scrum', alt: 'Darpan and four colleagues in front of one shared backlog.', text: 'I put every team on one backlog. Delivery got 20% faster.' },
+      { img: 'migration', alt: 'Files fly from an old database to a new one, under the number 100,000 plus.', text: 'We moved 100,000+ customer records to a new system. Not one was lost.' },
+    ],
+    learned: ['Large Scale Scrum', 'Multi-client delivery', 'Data migration'],
     projects: ['large-scale-banking-data-migration-and-validation'],
   },
   {
@@ -378,13 +382,13 @@ export const levels: Level[] = [
     place: 'Kathmandu',
     when: 'Mar 2024 to May 2025',
     title: 'AMNIL Technologies',
-    art: 'dial',
-    story: [
-      'Technical project manager for enterprise banking products, with backend, frontend, QA, design and DevOps on the team.',
-      'Also ran Hivelaya, a learning and job-matching platform in one: courses, skill checks, a resume builder and job matches. It served thousands of learners across Nepal.',
+    role: 'Technical project manager, enterprise banking',
+    frames: [
+      { img: 'account', alt: 'Before: a queue at a bank counter, 3 days. After: a phone with a green tick, under 1 hour.', text: 'Opening a bank account took 3 days. We got it under an hour.' },
+      { img: 'payroll', alt: 'A payroll run with every line ticked, for 10,000 plus people a month.', text: 'Our payroll system paid 10,000+ people a month. It ran in full or not at all.' },
+      { img: 'mentor', alt: 'Darpan at a whiteboard, teaching three interns about user stories.', text: 'I designed the product internship and ran it.' },
     ],
-    boss: 'Opening a bank account took 3 days. Compliance automation brought it under an hour.',
-    unlocked: ['Core banking integrations', 'CDD and ECDD compliance', 'Mentoring PMs'],
+    learned: ['Core banking integrations', 'CDD and ECDD compliance', 'Mentoring PMs'],
     projects: [
       'digital-account-opening-and-compliance-automation-system',
       'automated-banking-payroll-processing-system',
@@ -400,9 +404,10 @@ export const levels: Level[] = [
     place: 'Kathmandu to Ohio',
     when: '2025',
     title: 'The flight',
-    art: 'biplane',
-    story: [
-      'Moved to Fairborn, Ohio, for an M.S. in Computer Science at Wright State University, named after the Wright brothers from neighbouring Dayton.',
+    role: 'One suitcase and a long way to go',
+    frames: [
+      { img: 'leaving', alt: 'A plane flies over the Himalayas.', text: 'I left Kathmandu to study further.' },
+      { img: 'arriving', alt: 'Darpan walks off with his suitcase at an airport marked Ohio.', text: "I landed in Ohio, next door to the Wright brothers' Dayton." },
     ],
   },
   {
@@ -411,12 +416,13 @@ export const levels: Level[] = [
     place: 'Fairborn, Ohio',
     when: 'Now',
     title: 'Wright State University',
-    art: 'peaks',
-    story: [
-      'M.S. Computer Science with a 4.0 GPA, expected December 2027.',
-      'Building on the side: an offline AI fitness app, a 2D action game, real-time pose tracking and route optimization on an HPC cluster.',
+    role: 'M.S. Computer Science, expected December 2027',
+    frames: [
+      { img: 'campus', alt: 'Darpan on a snowy Wright State campus with a professor and a friend.', text: "I'm doing my master's here, with a 4.0 GPA so far." },
+      { img: 'offline', alt: 'A phone running FitTracker, with a crossed-out cloud marked offline.', text: "I'm building a fitness app with AI that runs on the phone. No internet needed." },
+      { img: 'lab', alt: 'Three screens: a game, pose tracking and a route map.', text: 'Also a 2D game, a pose tracker, and route planning on a computing cluster.' },
     ],
-    unlocked: ['On-device AI', 'Game systems', 'Computer vision', 'High performance computing'],
+    learned: ['On-device AI', 'Game systems', 'Computer vision', 'High performance computing'],
     projects: ['fittracker', 'himal-ash', 'real-time-pose-analysis-and-exercise-quality-tracking-system', 'high-performance-route-optimization'],
   },
 ];

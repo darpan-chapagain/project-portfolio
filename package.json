@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "content": "node scripts/readme-to-projects.mjs",
+    "journey": "node scripts/journey/draw.mjs",
     "check": "node scripts/check/run.mjs"
   },
   "dependencies": {

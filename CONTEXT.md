@@ -68,7 +68,7 @@ Live and working:
 - Home: hero with his photo (reel opens on it), one-line-per-company career line, scrolling "Shipped for" bank names, a 4-card slice of the How I build board, 3 selected projects, Along the way stubs, game ring, Press start contact with a pinned instant photo.
 - Work: resume sheet with filters (Fintech, Platforms, AI and vision, Games and systems), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
 - How I build: the full Listen / Decide / Build / Ship board (13 cards, each linking a project) and the toolkit sticky notes.
-- Journey: professional storyboard of the levels.
+- Journey: professional storyboard, 17 drawn scenes with short captions (redrawn 2026-12-30).
 - Play: a page to pick one of two games. The sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters. And a platform game at `/play/walk/`, 6 levels with bosses, cutscenes, hidden postcards and a saved place (rebuilt 2026-12-30).
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 

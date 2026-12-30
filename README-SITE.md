@@ -15,6 +15,8 @@ Source for my personal site. Built with [Astro](https://astro.build), hosted on 
 | The book you're reading now | `src/data/reading-now.json` |
 | The sketchbook game: pages, lines, outfits | `src/sketch/` (one file per chapter, outfits in `wardrobe.ts`) |
 | The side-scroller: levels, lines, names, bosses | `src/run/levels.ts` |
+| The storyboard: captions and picture order | `levels` in `src/data/site.ts` |
+| The storyboard's pictures | `src/journey/frames.ts`, then run `npm run journey` |
 | The page where visitors pick a game | `src/pages/play/index.astro` |
 
 ## Commands

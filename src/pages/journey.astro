@@ -1,106 +1,113 @@
 ---
+// The storyboard: his career in pictures. Words and order are in site.ts (`levels`), pictures in src/journey/frames.ts.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Doodle from '../components/Doodle.astro';
 import { levels, nextLevel } from '../data/site';
 
 const projects = await getCollection('projects');
-const title = (id: string) => projects.find((p) => p.id === id)?.data.title ?? id;
+const short = (id: string) => projects.find((p) => p.id === id)?.data.short ?? id;
 ---
-<Base title="My journey so far" description="From a classroom in Kathmandu to Wright State University in Ohio, one level at a time.">
+<Base title="My journey so far" description="My career as a storyboard, from a classroom in Kathmandu to Wright State University in Ohio.">
   <section class="wrap head">
     <h1 class="display echo">My journey so far</h1>
-    <p class="intro">Read it like a game, one level at a time. Or <a href="/play/">play it</a>.</p>
+    <p class="intro">Six chapters, mostly pictures. You can also <a href="/play/">play it</a>.</p>
+    <nav aria-label="Chapters">
+      <ol>{levels.map((l) => <li><a href={`#level-${l.n}`}><b class="display">{l.n}</b> {l.title}</a></li>)}</ol>
+    </nav>
   </section>
 
-  <ol class="wrap board">
+  <div class="wrap board">
     {levels.map((l, i) => (
-      <li class="panel" id={`level-${l.n}`} style={`--r:${i % 2 ? 0.6 : -0.6}deg`}>
-        <div class="shot" data-speed={i % 2 ? -0.04 : 0.04}>
-          <span class="lvl display">Level {l.n}</span>
-          <Doodle name={l.art} class="shot-art" />
-          <span class="hand where">{l.place}</span>
-        </div>
-        <div class="notes">
-          <p class="when">{l.when}</p>
-          <h2 class="display">{l.title}</h2>
-          {l.story.map((s) => <p>{s}</p>)}
-          {l.boss && <p class="boss"><span class="hand">Boss fight:</span> {l.boss}</p>}
-          {l.unlocked && (
-            <p class="unlocked"><span class="hand">Unlocked:</span> {l.unlocked.join(', ')}</p>
-          )}
-          {l.projects && (
-            <ul class="links">
-              {l.projects.map((id) => <li><a href={`/work/${id}/`}>{title(id)}</a></li>)}
-            </ul>
-          )}
-        </div>
-      </li>
+      <section class="chapter" id={`level-${l.n}`} aria-labelledby={`h-${l.n}`}>
+        <header>
+          <span class="num display" aria-hidden="true">{l.n}</span>
+          <div>
+            <h2 class="display" id={`h-${l.n}`}>{l.title}</h2>
+            <p class="role">{l.role}</p>
+          </div>
+          <p class="when hand">{l.when}<span>, </span><br />{l.place}</p>
+        </header>
+        <ol class:list={['frames', { two: l.frames.length === 2 }]}>
+          {l.frames.map((f, k) => (
+            <li>
+              <img src={`/journey/${f.img}.webp`} alt={f.alt} width="1280" height="720" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 && k === 0 ? 'high' : 'auto'} decoding="async" />
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ol>
+        {(l.learned || l.projects) && (
+          <div class="more">
+            {l.learned && <p><b class="hand">Learned</b> {l.learned.join(', ')}</p>}
+            {l.projects && <p><b class="hand">Read more</b> {l.projects.map((id) => <a href={`/work/${id}/`}>{short(id)}</a>)}</p>}
+          </div>
+        )}
+      </section>
     ))}
-    <li class="panel next">
-      <div class="shot loading">
-        <span class="lvl display">Level {levels.length + 1}</span>
-        <span class="display dots">Loading<span class="cursor">_</span></span>
-      </div>
-      <div class="notes">
-        <h2 class="display">{nextLevel.title}</h2>
+
+    <section class="chapter next" aria-labelledby="h-next">
+      <span class="num display" aria-hidden="true">{levels.length + 1}</span>
+      <div>
+        <h2 class="display" id="h-next">{nextLevel.title}</h2>
         <p>{nextLevel.story}</p>
-        <p><a href="/#contact">Want to be in this level? Get in touch.</a></p>
+        <a class="go hand" href="/#contact">Want to be in this one? Get in touch.</a>
       </div>
-    </li>
-  </ol>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .head { padding-top: clamp(8rem, 14vw, 10rem); padding-bottom: 3rem; }
-  .kicker { margin: 0 0 0.5rem; color: var(--paper-dim); font-size: var(--s-21); }
-  h1 { font-size: clamp(4.5rem, 12vw, 9rem); }
-  .intro { max-width: 52ch; color: var(--chalk); margin: 1.2rem 0 0; }
+  .head { padding-top: clamp(7rem, 11vw, 9rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  h1 { font-size: clamp(4rem, 11vw, 8rem); }
+  .intro { margin: 1rem 0 1.5rem; font-size: var(--s-21); color: var(--chalk); }
+  nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  nav a { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; border: 1.5px solid rgb(var(--chalk-rgb) / 0.45); color: var(--paper); text-decoration: none; font-size: var(--s-16); }
+  nav a:hover, nav a:focus-visible { background: var(--postit); color: var(--postit-ink); border-color: var(--postit-ink); }
+  nav b { font-weight: 400; font-size: var(--s-24); line-height: 1; }
 
-  .board { list-style: none; padding-bottom: 6rem; margin-top: 0; display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); }
-  .panel {
-    scroll-margin-top: 88px;
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    align-items: start;
-  }
-  /* The drawn frame of a storyboard panel. */
-  .shot {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border: 2px solid var(--paper);
-    background: var(--ink-2);
-    color: var(--chalk);
-    display: grid;
-    place-items: center;
-    transform: rotate(var(--r));
-  }
-  .shot::after {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border: 1px dashed rgb(var(--chalk-rgb) / 0.25);
-    pointer-events: none;
-  }
-  .shot :global(.shot-art) { width: 46%; max-height: 70%; }
-  .lvl { position: absolute; top: 0.6rem; left: 0.9rem; font-size: var(--s-24); color: var(--paper); }
-  .where { position: absolute; bottom: 0.5rem; right: 0.9rem; font-size: var(--s-18); color: var(--paper-dim); }
+  .board { padding-bottom: 6rem; display: grid; gap: clamp(4rem, 9vw, 7rem); }
+  .chapter { scroll-margin-top: 88px; }
+  header { display: grid; grid-template-columns: auto 1fr auto; gap: 0 1.1rem; align-items: center; margin-bottom: 1.4rem; }
+  .num { display: grid; place-items: center; min-width: 1.05em; padding: 0.08em 0.15em 0; background: var(--postit); color: var(--postit-ink); font-size: clamp(3.4rem, 7vw, 5.2rem); line-height: 1; }
+  h2 { margin: 0; font-size: clamp(2.5rem, 5vw, 3.8rem); line-height: 0.95; }
+  .role { margin: 0.3rem 0 0; font-size: var(--s-18); color: var(--chalk); }
+  .when { margin: 0; text-align: right; font-size: var(--s-21); line-height: 1.3; color: var(--paper-dim); }
 
-  .when { margin: 0 0 0.2rem; color: var(--paper-dim); font-size: var(--s-16); }
-  .notes h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin-bottom: 0.7rem; }
-  .notes p { margin: 0 0 0.8rem; max-width: 56ch; }
-  .notes .hand { font-size: 1.1em; color: var(--accent); margin-right: 0.25rem; }
-  .boss, .unlocked { font-size: var(--s-16); color: var(--chalk); }
-  .links { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--s-16); }
-  .links li + li { margin-top: 0.25rem; }
+  .when span { display: none; }
 
-  .loading { background: transparent; border-style: dashed; }
-  .dots { font-size: clamp(2.5rem, 6vw, 4rem); color: var(--paper); }
-  .cursor { animation: blink 1s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
+  /* One big frame, then two small ones beside it, so it always reads left to right. */
+  .frames { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.92fr 1fr; gap: 1.6rem 1.5rem; align-items: start; }
+  .frames.two { grid-template-columns: 1fr 1fr; }
+  .frames:not(.two) li:first-child { grid-row: span 2; }
+  .frames img { display: block; width: 100%; height: auto; border: 3px solid var(--card-ink); background: var(--ink-2); }
+  :global([data-theme='dark']) .frames img { border-color: var(--paper); filter: brightness(0.9); }
+  .frames p { margin: 0.7rem 0 0; font-size: var(--s-18); line-height: 1.4; color: var(--paper); text-wrap: pretty; }
+  .frames:not(.two) li:first-child p { font-size: clamp(1.3125rem, 2.1vw, 1.65rem); line-height: 1.3; }
+  .frames.two p { font-size: var(--s-21); }
+
+  .more { margin-top: 1.4rem; padding-top: 1rem; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.3); display: grid; gap: 0.35rem; font-size: var(--s-16); color: var(--chalk); }
+  .more p { margin: 0; line-height: 1.9; }
+  .more b { display: inline-block; min-width: 5.6rem; font-size: var(--s-18); color: var(--paper); }
+  .more a { display: inline-block; margin-right: 1.1rem; }
+
+  .next { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem 1.4rem; align-items: start; padding: clamp(1.4rem, 4vw, 2.6rem); border: 2px dashed var(--paper); }
+  .next p { max-width: 54ch; margin: 0.7rem 0 1.2rem; font-size: var(--s-21); line-height: 1.45; }
+  .go { display: inline-block; padding: 0.65rem 1.1rem 0.45rem; background: var(--postit); color: var(--postit-ink); font-weight: 700; font-size: var(--s-18); text-decoration: none; }
+  .go:hover { text-decoration: underline; }
 
   @media (max-width: 760px) {
-    .panel { grid-template-columns: 1fr; }
+    header { grid-template-columns: auto 1fr; align-items: start; }
+    .when { grid-column: 1 / -1; margin-top: 0.7rem; text-align: left; font-size: var(--s-18); }
+    .when br { display: none; }
+    .when span { display: inline; }
+    .role { font-size: var(--s-16); }
+    .frames, .frames.two { grid-template-columns: 1fr; }
+    .frames li { grid-column: 1 !important; grid-row: auto !important; }
+    .frames p, .frames.two p, .frames:not(.two) li:first-child p { font-size: 1.25rem; }
+    .more b { display: block; }
+    .more a { padding: 0.35rem 0; }
+    nav ol { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    nav a { white-space: nowrap; }
+    .next { grid-template-columns: 1fr; }
+    .next .num { justify-self: start; }
   }
 </style>
