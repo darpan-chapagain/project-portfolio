@@ -5,11 +5,14 @@ import Base from '../layouts/Base.astro';
 import Doodle from '../components/Doodle.astro';
 import { focus, jack } from '../data/seo';
 import { person } from '../data/site';
+import { habits, jobs, places } from '../data/web';
 
 export const getStaticPaths = () => focus.map((f) => ({ params: { focus: f.slug }, props: { f } }));
 const { f } = Astro.props;
 const projects = await getCollection('projects');
 const short = (id: string) => projects.find((p) => p.id === id)?.data.short ?? id;
+const job = jobs.find((j) => j.id === f.slug);
+const did = places.flatMap((p) => p.did);
 const home = Astro.site!.href;
 const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: f.description, sameAs: [person.linkedin, person.github] } };
 ---
@@ -20,6 +23,7 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
       <p class="me hand">{person.name}</p>
       <h1 class="display">{f.h1}</h1>
       <p class="lead">{f.lead}</p>
+      <p class="basics">{person.location}. M.S. in Computer Science, finishing December 2027. {f.looking ?? 'Open to internships and full-time roles'}.</p>
       <p class="acts"><a class="go hand" href={`mailto:${person.email}`}>Email me</a> <a href="/work/">See my resume</a></p>
     </header>
 
@@ -45,7 +49,21 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
       {f.questions.map((q) => <div class="qa"><h3>{q.q}</h3><p>{q.a}</p></div>)}
     </section>
 
-    <nav class="more" aria-label="Other things I do"><span class="hand">I'm also a</span> {focus.filter((o) => o !== f).map((o) => <a href={`/${o.slug}/`}>{o.label}</a>)} <a href={`/${jack.slug}/`}>Why all of these?</a></nav>
+    {job && (
+      <section aria-labelledby="sum">
+        <h2 class="display" id="sum">How it adds up</h2>
+        <p class="tools">{job.sum}</p>
+        <div class="habits">
+          {job.needs.map((n) => (
+            <div>
+              <h3>{habits.find((h) => h.id === n)!.name}</h3>
+              <ul>{job.from.map((i) => did.find((d) => d.id === i)!).filter((d) => d.links[n]).map((d) => <li><b>{d.name}</b> {d.links[n]}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <p class="web-link"><a href={`/${jack.slug}/#${job.id}`}>See it on the map</a></p>
+      </section>
+    )}
   </article>
 </Base>
 
@@ -73,11 +91,17 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
   .done p, .qa p { margin: 0 0 0.5rem; color: var(--chalk); max-width: 60ch; }
   .tools { margin: 0; font-size: var(--s-21); line-height: 1.55; color: var(--chalk); max-width: 60ch; }
   .qa + .qa { margin-top: 1.4rem; }
-  .more { margin-top: clamp(3rem, 6vw, 4.5rem); padding-top: 1.3rem; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.3); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.4rem; }
-  .more .hand { font-size: var(--s-21); }
+  .basics { margin: 0.9rem 0 0; color: var(--paper-dim); }
+  .habits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem 2rem; margin-top: 1.6rem; }
+  .habits > div { padding-top: 0.7rem; border-top: 4px solid var(--postit); }
+  .habits ul { list-style: none; margin: 0; padding: 0; }
+  .habits li { line-height: 1.45; color: var(--chalk); }
+  .habits li + li { margin-top: 0.7rem; }
+  .habits b { display: block; color: var(--paper); }
+  .web-link { margin: 1.4rem 0 0; }
   @media (max-width: 700px) {
     header { padding: 0; }
     .art { display: none; }
-    .proof, .done { grid-template-columns: 1fr; }
+    .proof, .done, .habits { grid-template-columns: 1fr; }
   }
 </style>

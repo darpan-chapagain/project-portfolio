@@ -1,9 +1,11 @@
 ---
-// The page that ties the four role pages together. All the words are in src/data/seo.ts (`jack`).
+// The page that ties the role pages together. Words: src/data/seo.ts (`jack`). The network and the combinations: src/data/web.ts.
 import Base from '../layouts/Base.astro';
+import Web from '../components/Web.astro';
 import { jack } from '../data/seo';
+import { habits, jobs } from '../data/web';
 import { person } from '../data/site';
-const groups = [...new Set(jack.roles.map((r) => r.group))];
+const habit = Object.fromEntries(habits.map((h) => [h.id, h.name]));
 const home = Astro.site!.href;
 const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/${jack.slug}/`, home).href, mainEntity: { '@type': 'Person', '@id': `${home}#me`, name: person.name, url: home, description: jack.description, sameAs: [person.linkedin, person.github] } };
 ---
@@ -15,19 +17,21 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
       <p class="lead">{jack.lead}</p>
     </header>
 
-    {groups.map((g) => <><h2 class="group display">{g}</h2><div class="roles">
-      {jack.roles.filter((r) => r.group === g).map((r, i) => (
-        <section aria-labelledby={`r-${r.slug}`} style={`--r:${i % 2 ? 0.4 : -0.4}deg`}>
-          <h3 class="display" id={`r-${r.slug}`}>{r.title}</h3>
-          <dl>
-            <div class="did"><dt>Already done</dt><dd>{r.done}</dd></div>
-            <div class="ai"><dt>What AI adds</dt><dd>{r.ai}</dd></div>
-            <div class="mine"><dt>Still my job</dt><dd>{r.mine}</dd></div>
-          </dl>
-          <a href={`/${r.slug}/`}>See the full case<span class="sr-only"> for {r.title}</span></a>
-        </section>
-      ))}
-    </div></>)}
+    <Web />
+
+    <section class="sums" aria-labelledby="sums">
+      <h2 class="display" id="sums">What it adds up to</h2>
+      <div>
+        {jobs.map((j) => (
+          <article>
+            <h3 class="display">{j.name}</h3>
+            <p class="hand">{j.needs.map((n) => habit[n]).join(' + ')}</p>
+            <p>{j.sum}</p>
+            <a href={`/${j.id}/`}>See the full case<span class="sr-only"> for {j.name}</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
 
     <section class="more" aria-labelledby="more">
       <h2 class="display" id="more">{jack.more.title}</h2>
@@ -45,22 +49,19 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
 </Base>
 
 <style>
-  .jack { max-width: 1080px; padding-top: clamp(7rem, 11vw, 9rem); padding-bottom: 5rem; }
+  .jack { max-width: 1240px; padding-top: clamp(7rem, 11vw, 9rem); padding-bottom: 5rem; }
   .me { margin: 0; font-size: var(--s-24); color: var(--paper-dim); }
-  h1 { margin: 0.1em 0 0; font-size: clamp(2.7rem, 9.5vw, 7.4rem); line-height: 1; }
+  h1 { margin: 0.1em 0 0; font-size: clamp(2.3rem, 8.4vw, 7rem); line-height: 1; }
   h1 span, h1 mark { display: block; width: fit-content; }
   h1 mark { margin-top: 0.1em; padding: 0.1em 0.16em 0; background: var(--postit); color: var(--postit-ink); transform: rotate(-0.8deg); }
   .lead { margin: 1.6rem 0 0; max-width: 40em; font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; }
-  .group { margin: clamp(3rem, 6vw, 4.5rem) 0 1.2rem; font-size: clamp(2.6rem, 5.5vw, 4rem); }
-  .roles { display: grid; gap: 1.8rem; }
-  .roles section { padding: clamp(1.3rem, 3vw, 2.1rem); background: var(--card); color: var(--card-ink); box-shadow: 0 18px 30px -20px var(--shadow-soft); transform: rotate(var(--r)); }
-  .roles h3 { margin: 0 0 1rem; font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
-  dl { margin: 0 0 1.1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-  dl div { padding-top: 0.6rem; border-top: 5px solid var(--c); }
-  .did { --c: #7f9c5e; } .ai { --c: #e6b549; } .mine { --c: #c8603f; }
-  dt { font-family: var(--hand); font-weight: 700; font-size: var(--s-21); }
-  dd { margin: 0.15rem 0 0; line-height: 1.45; }
-  .roles a { color: inherit; }
+  .sums { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .sums h2 { margin: 0 0 1.4rem; font-size: clamp(2.6rem, 5.5vw, 4rem); }
+  .sums > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 2.1rem 2.6rem; }
+  .sums article { padding-top: 0.8rem; border-top: 4px solid var(--paper); }
+  .sums h3 { margin: 0; font-size: 2rem; line-height: 1.05; }
+  .sums p { margin: 0.4rem 0 0.5rem; line-height: 1.5; color: var(--chalk); }
+  .sums .hand { margin: 0.15rem 0 0; font-weight: 700; font-size: var(--s-18); line-height: 1.3; color: var(--paper); }
   .more { margin-top: clamp(3.5rem, 7vw, 5rem); }
   .more h2 { margin: 0 0 0.6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
   .more > p { margin: 0 0 1.3rem; font-size: var(--s-21); }
@@ -76,5 +77,5 @@ const data = { '@type': 'ProfilePage', name: jack.h1.join(' '), url: new URL(`/$
   .cta { margin: 2.6rem 0 0; }
   .go { display: inline-block; padding: 0.75rem 1.4rem 0.55rem; background: var(--postit); color: var(--postit-ink); font-weight: 700; font-size: var(--s-21); text-decoration: none; }
   .go:hover { text-decoration: underline; }
-  @media (max-width: 760px) { dl, .end { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .end { grid-template-columns: 1fr; } }
 </style>

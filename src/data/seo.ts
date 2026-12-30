@@ -24,6 +24,8 @@ export type Focus = {
   description: string;
   h1: string;
   lead: string;
+  /** What he wants from this kind of role. */
+  looking?: string;
   art: string;
   proof: { n: string; text: string }[];
   work: { title: string; text: string; project?: string; href?: string; link?: string }[];
@@ -64,7 +66,7 @@ export const focus: Focus[] = [
     lead: "I've shipped products for banks, and I build AI projects myself. I want to put the two together: AI products that people can trust with things that matter, like money.",
     proof: [
       { n: '4 years', text: 'in software: Shopify apps first, then banking' },
-      { n: 'On the phone', text: 'where I run AI, so personal data stays put' },
+      { n: '3 days to 1 hour', text: 'or less, to open a bank account' },
       { n: '4.0 GPA', text: 'so far, in an M.S. in Computer Science' },
     ],
     work: [
@@ -87,7 +89,7 @@ export const focus: Focus[] = [
     proof: [
       { n: '99,746', text: 'football shots in the data behind my goal predictor' },
       { n: '0.89 AUC', text: 'on test data, predicting if a pass succeeds' },
-      { n: '0 servers', text: "behind FitTracker's AI. It runs on the phone" },
+      { n: 'Full reps only', text: 'My rep counter measures joints, so half a curl never counts' },
     ],
     work: [
       { title: 'A language model on an Android phone', text: 'FitTracker runs Gemma 2B through MediaPipe to turn "chicken and rice for lunch" into a food log. Nothing is sent to a server. This part is still in development.', project: 'fittracker' },
@@ -129,6 +131,7 @@ export const focus: Focus[] = [
     description: 'Machine learning projects by Darpan Chapagain: goal and pass prediction in PyTorch on 99,746 shots, with data split by match and tested fairly.',
     h1: 'Machine learning engineer',
     lead: 'I care about everything around the model: clean data, a fair test, and a simple baseline to beat. If a score looks too good, I go looking for the mistake.',
+    looking: 'Looking for an internship',
     proof: [
       { n: '99,746', text: 'football shots in the data' },
       { n: '0.80 and 0.89', text: 'test AUC, for goals and for passes' },
@@ -152,6 +155,7 @@ export const focus: Focus[] = [
     description: 'Data projects by Darpan Chapagain: newborn birthweight, a flu survey, art clustering and football. Statistics, Python, SQL, SPSS and Power BI.',
     h1: 'Data scientist',
     lead: 'I like questions with a decision at the end. I pick the simplest method that answers it, then explain the result so anyone in the room can use it.',
+    looking: 'Looking for an internship',
     proof: [
       { n: '598', text: 'newborn records in a birthweight study' },
       { n: '410', text: 'students in a flu survey model' },
@@ -175,6 +179,7 @@ export const focus: Focus[] = [
     description: 'Cloud projects by Darpan Chapagain: one search run on AWS and two clusters at once, and a Django app on AWS that controls cluster jobs.',
     h1: 'Cloud engineer',
     lead: 'I run heavy work where it makes sense, on a cloud server or on a cluster, and I check what it costs before I make it bigger.',
+    looking: 'Looking for an internship',
     proof: [
       { n: '3 places', text: 'at once: AWS and two clusters, on one problem' },
       { n: 'Speed and cost', text: 'compared before scaling up' },
@@ -201,7 +206,7 @@ export const focus: Focus[] = [
     proof: [
       { n: '16 banks', text: 'delivered to at the same time' },
       { n: '5 projects', text: 'shipped in two quarters, two of them large' },
-      { n: '60%', text: 'better client satisfaction at F1Soft' },
+      { n: '60%', text: 'higher client satisfaction at F1Soft, from our own surveys' },
     ],
     work: [
       { title: 'Five banking products, one mixed team', text: 'At AMNIL I led backend, frontend, QA, design and DevOps, from the first backlog to going live.', href: '/work/#amnil-technologies', link: 'See the AMNIL work' },
@@ -234,7 +239,7 @@ export const focus: Focus[] = [
     ],
     tools: 'BRDs, SRS docs, user stories, process maps, Figma, Balsamiq, Lucidchart, SQL, Jira, Confluence, Power BI',
     questions: [
-      { q: 'Was your title business analyst?', a: 'No. I did this work as a Technical Project Manager. The documents, workflows and rules were mine.' },
+      { q: 'Was your title business analyst?', a: 'No. I did this work as a Technical Project Manager. I wrote the documents and drew the workflows, and the bank and the developers shaped them with me.' },
       { q: 'What makes a good requirement?', a: 'Someone can test it. "Fast" is a wish. "Under an hour" is a requirement.' },
     ],
   },
@@ -285,27 +290,14 @@ export const focus: Focus[] = [
   },
 ];
 
-/** /jack-of-all-trades/: the page that ties the roles together. `done` is resume fact. `ai` is how he works now. `mine` is what he never hands over. */
+/** /jack-of-all-trades/: the page that ties the roles together. The network and the combinations are in web.ts. */
 export const jack = {
   slug: 'jack-of-all-trades',
   label: 'Jack of all trades',
   title: 'Product, Software, AI and Data in One | Darpan Chapagain',
   description: 'Project and product management, software, AI, data and cloud. See what Darpan Chapagain has done in each, and how AI makes him better at it.',
-  h1: ['Jack of all trades.', 'Master of all, with AI.'],
-  lead: "The old saying ends with \"master of none\". That was fair when every trade took its own career to learn. I've done real work in every one of these areas. AI now covers the slow parts, and I bring the judgement.",
-  roles: [
-    { slug: 'project-manager', group: 'Product and delivery', title: 'Project manager', done: 'My job title at AMNIL and F1Soft. Delivered for 16 banks at once, 20% faster with one shared backlog.', ai: 'Writes up meetings, chases status and spots the task that is about to be late.', mine: 'The hard conversation with a client, and keeping the team sane.' },
-    { slug: 'product-manager', group: 'Product and delivery', title: 'Product manager', done: 'Shipped banking products for 16+ institutions. Cut account opening from 3 days to under an hour.', ai: 'Groups hundreds of support tickets by problem. Drafts user stories and test cases. Turns an idea into something people can click the same day.', mine: 'Talking to people, choosing what to build first, and saying no.' },
-    { slug: 'business-analyst', group: 'Product and delivery', title: 'Business analyst', done: 'At AMNIL I wrote the requirements, drew the workflows and set the rules for the banking APIs.', ai: 'Turns interview notes into a first draft, then points out gaps and contradictions.', mine: 'Asking the question nobody wants to ask, and getting a yes in writing.' },
-    { slug: 'ai-product-manager', group: 'Product and delivery', title: 'AI product manager', done: 'Ran bank compliance work, and built AI projects of my own. This is where all the others meet.', ai: 'Tests a model on real examples early, before a team spends months on it.', mine: 'Deciding where AI should not be used. In banking, that matters most.' },
-    { slug: 'software-engineer', group: 'Building', title: 'Software engineer', done: 'Shipped PHP and Laravel fixes on live Shopify apps. Builds in Python, TypeScript and Kotlin.', ai: 'Writes the first version and the tests, and reads code I have never seen before.', mine: 'How the parts fit together, reading every change, and owning it when it breaks.' },
-    { slug: 'shopify-developer', group: 'Building', title: 'Shopify developer and support', done: 'Fixed and shipped updates on five live Shopify apps. Cut replies from 12 hours to 45 minutes.', ai: 'Finds the likely cause in the logs and drafts a reply before I open the ticket.', mine: 'Checking the fix on a real store, and answering an upset seller like a person.' },
-    { slug: 'cloud-engineer', group: 'Building', title: 'Cloud engineer', done: 'Ran one search on AWS and two clusters at once. Built a web app on AWS that controls cluster jobs.', ai: 'Drafts setup scripts, reads long error logs and explains settings I have not used yet.', mine: 'Who gets access, what it costs, and testing before it goes live.' },
-    { slug: 'game-developer', group: 'Building', title: 'Game developer', done: 'Wrote the code for a Unity action game, and directed the two games on this site.', ai: 'Builds a new level or boss in minutes, so I can throw away the boring ones.', mine: 'Deciding what is fun.' },
-    { slug: 'ai-developer', group: 'Data and AI', title: 'AI developer', done: 'Built an exercise rep counter, and football models that reach 0.89 AUC on passes. FitTracker, with AI on the phone, is in progress.', ai: 'Writes the repetitive code, explains papers and suggests tests, so I can try more ideas in a week.', mine: 'Fair test data, knowing when a good score is a fluke, and keeping personal data safe.' },
-    { slug: 'ml-engineer', group: 'Data and AI', title: 'Machine learning engineer', done: 'Led a team of three on football models: data, fair split, training and testing, on 99,746 shots.', ai: 'Writes the plumbing around a model, and helps find why training went wrong.', mine: 'A baseline first, then proof that the model beats it.' },
-    { slug: 'data-scientist', group: 'Data and AI', title: 'Data scientist', done: 'Studied newborn birthweight, a flu survey and art images. Used support data to cut tickets by 30%.', ai: 'Cleans messy columns, writes the queries and draws the first charts in minutes.', mine: 'Asking the right question, and saying so when the answer is weak.' },
-  ],
+  h1: ['Jack of all trades.', 'Faster at all of them, with AI.'],
+  lead: "These jobs look unrelated. They aren't. I keep using the same ten habits, whether it's a bank, a gym app or a game. Three of them together make a job.",
   more: {
     title: 'Close to what I do already',
     text: 'I have done part of each of these jobs, usually under another title. Each line says where.',
@@ -317,7 +309,7 @@ export const jack = {
       { name: 'Mobile developer', where: 'FitTracker, my own Android app.', href: '/work/fittracker/' },
       { name: 'Computer vision engineer', where: 'The exercise rep counter.', href: '/ai-developer/' },
       { name: 'Customer support lead', where: 'Led a team of 6. Satisfaction went from 75% to 90%.', href: '/shopify-developer/' },
-      { name: 'Technical writer', where: 'BRDs, SRS documents and support FAQs at work.', href: '/business-analyst/' },
+      { name: 'Technical writer', where: 'BRDs and SRS documents at work.', href: '/business-analyst/' },
       { name: 'UX designer', where: 'Wireframes for banking products, in Figma and Balsamiq.', href: '/business-analyst/' },
       { name: 'Compliance analyst', where: 'Customer checks and audit trails for bank onboarding.', href: '/work/digital-account-opening-and-compliance-automation-system/' },
       { name: 'Social media manager', where: 'Part-time for Shangrila Hotel Training Center in 2024.' },
@@ -325,6 +317,6 @@ export const jack = {
     ],
     fresh: { title: 'Not on the list?', text: "DevOps, QA, security, SEO, sales, something I haven't heard of. Ask me. With AI I can learn a new area quickly and have something to show you soon. I'll also tell you on day one what I don't know yet." },
   },
-  proof: { title: "Don't take my word for it", text: 'I made this website and its two games with AI. I set the direction, played every version, and sent plenty of it back to be redone.', links: [{ href: '/play/', text: 'Play the games' }, { href: '/journey/', text: 'See the storyboard' }] },
+  proof: { title: "Don't take my word for it", text: 'The platform game on this site went from an idea to live in two days. AI wrote most of the code. I set the direction and sent plenty of it back.', links: [{ href: '/play/walk/', text: 'Play it' }, { href: '/journey/', text: 'See the storyboard' }] },
   limits: { title: 'Where I still need people', text: "AI doesn't make me a whole team. A designer, a security reviewer or a senior engineer will see things that AI and I both miss. I'd rather ask them early." },
 };
