@@ -3,18 +3,13 @@
 import { focus } from '../data/seo';
 import { groups, habits, jobs, places, surprises } from '../data/web';
 const page = new Set(focus.map((f) => f.slug));
-const first = 'business-analyst', fam = jobs.find((j) => j.id === first)!.group;
-const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { href: `/${j.id}/`, text: `See the ${j.name} page` } : j.see! })), surprises, did: places.flatMap((p) => p.did.map((s) => ({ ...s, place: p.name, color: p.color }))) };
+const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { href: `/${j.id}/`, text: `See the ${j.name} page` } : j.see! })), surprises, did: places.flatMap((p) => p.did.map((s) => ({ ...s, place: p.name, color: p.color }))) };
 ---
 <section class="web" data-web aria-labelledby="web-title">
   <div class="top">
     <h2 class="display" id="web-title">Follow the lines</h2>
-    <p>Pick a job to see what it's made of. Or pick two things I've done and see which jobs they make.</p>
+    <p>{jobs.length} jobs, all on one map. Pick one to see what it's made of. Or pick two things I've done and see which jobs they make.</p>
     <button type="button" class="ai" data-ai aria-pressed="false"><i aria-hidden="true"></i><span>Add AI</span></button>
-  </div>
-  <div class="row fams">
-    <span class="hand">{jobs.length} jobs</span>
-    {groups.map((g) => <button type="button" data-fam={g.id} aria-pressed={String(g.id === fam)}>{g.name}</button>)}
   </div>
   <div class="row mixes">
     <span class="hand">Unlikely pairs</span>
@@ -26,12 +21,12 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
     <svg aria-hidden="true" data-lines></svg>
     <div class="col did">
       <h3 class="hand">What I did</h3>
-      {places.map((p) => (
+      <div class="places">{places.map((p) => (
         <div class="place" style={`--c:${p.color}`}>
           <h4>{p.name} <span>{p.when}</span></h4>
           <div class="set">{p.did.map((s) => <button type="button" data-n={`did:${s.id}`} aria-pressed="false">{s.name}</button>)}</div>
         </div>
-      ))}
+      ))}</div>
     </div>
     <div class="col habit">
       <h3 class="hand">Habits<span> I kept</span></h3>
@@ -39,7 +34,12 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
     </div>
     <div class="col job">
       <h3 class="hand">Jobs<span> they make</span></h3>
-      <div class="set">{jobs.map((j) => <button type="button" data-n={`job:${j.id}`} aria-pressed="false" hidden={j.group !== fam}>{j.name}</button>)}</div>
+      {groups.map((g) => (
+        <div class="fam">
+          <button type="button" class="hand" data-fam={g.id} aria-pressed="false">{g.name}</button>
+          <div class="set">{jobs.filter((j) => j.group === g.id).map((j, i) => <button type="button" data-n={`job:${j.id}`} aria-pressed="false" style={`grid-area:${i + 1}/${(i % 2) + 1}/span 2`}>{j.name}</button>)}</div>
+        </div>
+      ))}
     </div>
   </div>
   <div class="say" data-say role="status" aria-live="polite"></div>
@@ -52,7 +52,8 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
 </script>
 
 <style>
-  .web { scroll-margin-top: 5rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
+  /* wider than the text around it: the map needs the room */
+  .web { scroll-margin-top: 5rem; margin-block: clamp(3rem, 6vw, 4.5rem) 0; margin-inline: calc(50% - min(740px, 50vw - var(--gutter))); }
   /* without scripts the lists below say it all */
   html:not(.js) .web { display: none; }
   .top { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.4rem 1.5rem; }
@@ -66,26 +67,25 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
   .ai[aria-pressed='true'] { background: var(--postit); color: var(--postit-ink); border-color: var(--postit-ink); }
   .ai[aria-pressed='true'] i::after { transform: translateX(18px); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1.1rem; }
-  .row + .row { margin-top: 0.7rem; }
   .row .hand { min-width: 6.4rem; font-size: var(--s-21); }
   .row button { min-height: 44px; padding: 0 0.9rem; border: 1.5px solid var(--paper); background: none; font-size: var(--s-16); }
   .row button:hover { background: rgb(var(--chalk-rgb) / 0.1); }
   .mixes button { border: 1.5px dashed rgb(var(--chalk-rgb) / 0.6); }
-  .fams button[aria-pressed='true'] { background: #f0d27c; color: #1c1915; border-color: #1c1915; font-weight: 600; }
   .mixes button[aria-pressed='true'] { border: 1.5px solid var(--paper); background: var(--paper); color: var(--ink); }
 
-  .board { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2.4rem; margin-top: 1.6rem; }
-  .net { position: relative; display: grid; grid-template-columns: 205px 142px 168px; justify-content: space-between; }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; margin-top: 1.6rem; }
+  .net { position: relative; display: grid; grid-template-columns: 200px 122px 430px; justify-content: space-between; }
   .net svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .net :global(path) { fill: none; stroke: var(--c, var(--paper)); stroke-width: 1.5; opacity: 0.3; transition: opacity 250ms ease, stroke-width 250ms ease; }
-  .net :global(path.on) { stroke-width: 3.5; opacity: 1; }
-  .net.picked :global(path:not(.on)) { opacity: 0.08; }
+  .net :global(path) { fill: none; stroke: var(--c, var(--paper)); stroke-width: 1.5; opacity: 0.32; transition: opacity 250ms ease, stroke-width 250ms ease; }
+  .net :global(path[data-out]) { opacity: 0.13; }
+  .net :global(path.on), .net :global(path.on[data-out]) { stroke-width: 3.5; opacity: 1; }
+  .net.picked :global(path:not(.on)) { opacity: 0.05; }
   .net :global(circle) { stroke: var(--ink); stroke-width: 1.5; }
   .col { position: relative; display: flex; flex-direction: column; }
   .col h3 { margin: 0 0 0.6rem; font-size: var(--s-21); font-weight: 700; line-height: 1.2; white-space: nowrap; }
   .col button { position: relative; transition: transform 200ms var(--ease), opacity 250ms ease, background-color 200ms ease; }
   .col button:hover { transform: translateY(-2px); }
-  .place + .place { margin-top: 0.6rem; }
+  .places { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
   .place h4 { margin: 0 0 0.2rem; font-family: var(--text); font-size: var(--s-14); line-height: 1.3; white-space: nowrap; }
   .place h4 span { font-weight: 400; color: var(--paper-dim); }
   .did .set { display: grid; gap: 4px; }
@@ -93,24 +93,26 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
   .did button[aria-pressed='true'] { background: var(--c); color: #1c1915; font-weight: 600; }
 
   .habit .set { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-  .habit button { width: 112px; min-height: 54px; padding: 0.2rem 0.5rem; border: 2px solid var(--paper); border-radius: 53% 47% 45% 55% / 58% 48% 52% 42%; background: var(--ink); font-size: var(--s-16); line-height: 1.15; text-wrap: balance; }
+  .habit button { width: 104px; min-height: 52px; padding: 0.2rem 0.5rem; border: 2px solid var(--paper); border-radius: 53% 47% 45% 55% / 58% 48% 52% 42%; background: var(--ink); font-size: var(--s-16); line-height: 1.15; text-wrap: balance; }
   .habit button:nth-child(even) { align-self: flex-end; border-radius: 46% 54% 56% 44% / 47% 57% 43% 53%; }
   .habit button.on { background: var(--paper); color: var(--ink); }
 
-  .job .set { flex: 1; display: flex; flex-direction: column; gap: 2.1rem; }
-  .many .job .set { justify-content: space-between; gap: 6px; }
-  .many :global(path.on[data-out]) { stroke-width: 1.5; opacity: 0.5; }
-  .job button[hidden] { display: none; }
-  .net .job button.near { outline: 2px dashed var(--paper); outline-offset: 1px; background: none; color: var(--paper); font-weight: 600; }
-  .job button { min-height: 36px; padding: 0.3rem 0.8rem; line-height: 1.2; border: 0; background: #f0d27c; color: #1c1915; font-size: var(--s-16); font-weight: 600; text-align: left; box-shadow: 0 3px 7px -3px var(--shadow-soft); }
-  .job button:nth-child(odd) { rotate: -0.8deg; } .job button:nth-child(even) { rotate: 0.6deg; }
-  .job button[aria-pressed='true'], .job button.on { outline: 3px solid var(--paper); outline-offset: 2px; }
+  /* two columns, half a step apart, so a line can reach the far column through the gaps in the near one */
+  .job { justify-content: space-between; }
+  .job .fam > button { display: block; min-height: 24px; padding: 0.2rem 0 0; border: 0; background: var(--ink); font-size: var(--s-18); font-weight: 700; line-height: 1.1; text-align: left; }
+  .job .fam > button:hover, .job .fam > button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .job .set { --p: 15px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: var(--p); column-gap: 8px; }
+  .job .set button { align-self: center; height: calc(var(--p) * 2 - 5px); padding: 0 7px; border: 0; background: #f0d27c; color: #1c1915; font-size: var(--s-14); font-weight: 600; line-height: 1.05; text-align: left; box-shadow: 0 2px 5px -2px var(--shadow-soft); }
+  .job .set button[hidden] { display: none; }
+  .job .set button.on { outline: 2.5px solid var(--paper); outline-offset: 0; z-index: 1; }
+  .net .job .set button.near { outline: 2px dashed var(--paper); background: var(--ink); color: var(--paper); }
+  .net.many :global(path.on[data-out]) { stroke-width: 1.5; opacity: 0.45; }
   .col :global(button.fire) { animation: fire 320ms ease-out; }
   @keyframes fire { 40% { scale: 1.07; } }
 
   /* not part of the picked path: still easy to read, but flat */
-  .net.picked .did button:not(.on), .net.picked .job button:not(.on) { background: var(--ink); color: var(--paper-dim); box-shadow: none; }
-  .net.picked .job button:not(.on) { outline: 1.5px solid rgb(var(--chalk-rgb) / 0.3); outline-offset: -1.5px; font-weight: 400; }
+  .net.picked .did button:not(.on), .net.picked .job .set button:not(.on, .near) { background: var(--ink); color: var(--paper-dim); box-shadow: none; }
+  .net.picked .job .set button:not(.on, .near) { outline: 1px solid rgb(var(--chalk-rgb) / 0.28); outline-offset: -1px; font-weight: 400; }
   .net.picked .habit button:not(.on) { color: var(--paper-dim); border-color: rgb(var(--chalk-rgb) / 0.35); }
   .net.picked .did button:not(.on) { border-left-color: color-mix(in srgb, var(--c) 45%, var(--ink)); }
 
@@ -126,31 +128,51 @@ const data = { first, habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id)
   .say :global(.next) { margin: 0.9rem 0 0; font-size: var(--s-16); }
   .say :global(a) { display: block; width: fit-content; color: inherit; }
   .say :global(.why-toggle) { display: none; }
+  .say :global(.try) { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; }
+  .say :global(.try button) { min-height: 44px; padding: 0.2rem 0.8rem; border: 1.5px solid currentColor; background: none; color: inherit; font: 600 var(--s-16)/1.2 var(--text); text-align: left; cursor: pointer; }
+  .say :global(.try button:hover) { background: #f0d27c; color: #1c1915; }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 1300px) {
     .board { display: block; }
     /* small screens: a short bar at the bottom, with the reasons behind a button */
     .say { top: auto; bottom: 0; margin-top: 1.4rem; padding: 0.8rem 1rem 0.9rem; border: 2px solid var(--card-ink); max-height: 62vh; overflow-y: auto; }
     .say :global(h3) { font-size: 1.7rem; padding-right: 6.5rem; }
     .say :global(.sum) { font-size: var(--s-16); }
     .say :global(.why-toggle) { display: block; position: absolute; top: 0.4rem; right: 0.6rem; min-height: 44px; padding: 0 0.6rem; border: 0; background: none; color: inherit; font-family: var(--hand); font-weight: 700; font-size: var(--s-18); text-decoration: underline; }
+    .say :global(.try) { display: flex; flex-wrap: wrap; }
     .say:not(:global(.open)) :global(.why) { display: none; }
     .say:not(:global(.open)) :global(.sum) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   }
-  @media (max-width: 760px) {
+  /* beside a chat, or on a tablet: names may take two lines */
+  @media (max-width: 960px) {
+    .net { grid-template-columns: 24% 15% 48%; }
+    .habit h3 span { display: none; }
+    .habit button { width: 100%; }
+    .habit button:nth-child(even) { align-self: auto; }
+    .did button { font-size: var(--s-14); padding-inline: 0.5rem 0.2rem; }
+    .place h4 { white-space: normal; }
+    .place h4 span { display: none; }
+    .job .set { --p: 19px; }
+  }
+  @media (max-width: 720px) { .net { grid-template-columns: 23% 14% 53%; } .job .set button { padding-inline: 5px; } }
+  /* phones: one column of jobs, one group open at a time */
+  @media (max-width: 599px) {
     .top { grid-template-columns: 1fr; }
     .ai { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.5rem; }
-    .row { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    .row { flex-wrap: nowrap; padding-block: 2px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
     .row > * { flex: none; }
     .row .hand { min-width: 0; }
-    .net { grid-template-columns: 35% 23% 26%; }
+    .net { grid-template-columns: 34% 22% 29%; }
     .net :global(path.on) { stroke-width: 2.5; }
-    .col h3 span, .place h4 span { display: none; }
-    .place h4 { white-space: normal; }
-    .did button, .habit button, .job button { font-size: var(--s-14); line-height: 1.15; }
+    .col h3 span { display: none; }
+    .did button, .habit button { font-size: var(--s-14); line-height: 1.15; }
     .did button { min-height: 38px; padding: 0.1rem 0.2rem 0.1rem 0.45rem; border-left-width: 5px; }
     .habit button { width: 100%; min-height: 56px; padding: 0.2rem; }
-    .job button { min-height: 44px; padding: 0.2rem 0.4rem; }
+    .job { justify-content: flex-start; gap: 0.5rem; }
+    .job .fam > button { width: 100%; min-height: 44px; padding: 0.3rem 0; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.4); font-size: var(--s-16); }
+    .job .set { display: flex; flex-direction: column; gap: 6px; }
+    .job .set button { align-self: auto; height: auto; min-height: 44px; padding: 0.2rem 0.4rem; line-height: 1.15; }
+    .net:not(:global(.ready)) .fam:not(:nth-child(2)) .set { display: none; }
     .say { margin-inline: calc(var(--gutter) * -0.5); }
   }
   @media (prefers-reduced-motion: reduce) { .col :global(button.fire) { animation: none; } }

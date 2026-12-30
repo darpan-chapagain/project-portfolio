@@ -3,16 +3,17 @@ import type { Habit, jobs, surprises } from '../data/web';
 
 type Did = { id: string; name: string; links: Partial<Record<Habit, string>>; place: string; color: string };
 type Job = Required<(typeof jobs)[number]>;
-type Data = { first: string; habits: { id: Habit; name: string; means: string }[]; jobs: Job[]; surprises: typeof surprises; did: Did[] };
+type Data = { habits: { id: Habit; name: string; means: string }[]; jobs: Job[]; surprises: typeof surprises; did: Did[] };
 type Line = { a: string; b: string; el: SVGPathElement; pts: DOMPoint[]; color: string };
-type Pick = { did: string[]; habit?: Habit; job?: string; mix?: number };
+type Pick = { did: string[]; habit?: Habit; job?: string; mix?: number; fam?: Job['group'] };
 
 const root = document.querySelector<HTMLElement>('[data-web]');
 if (root) start(root);
 
 function start(root: HTMLElement) {
   const data: Data = JSON.parse(root.querySelector('[data-json]')!.textContent!);
-  const net = root.querySelector<HTMLElement>('[data-net]')!, svg = net.querySelector('svg')!, say = root.querySelector<HTMLElement>('[data-say]')!;
+  const net = root.querySelector<HTMLElement>('[data-net]')!, svg = net.querySelector('svg')!, say = root.querySelector<HTMLElement>('[data-say]')!, jobsCol = net.querySelector<HTMLElement>('.job')!;
+  const phone = matchMedia('(max-width: 599px)');
   const did = new Map(data.did.map((s) => [s.id, s])), habit = new Map(data.habits.map((h) => [h.id, h])), job = new Map(data.jobs.map((j) => [j.id, j]));
   const nodes = new Map([...net.querySelectorAll<HTMLButtonElement>('[data-n]')].map((b) => [b.dataset.n!, b]));
   const make = <K extends keyof SVGElementTagNameMap>(k: K) => document.createElementNS('http://www.w3.org/2000/svg', k);
@@ -27,20 +28,20 @@ function start(root: HTMLElement) {
   const dots = make('g'); svg.append(dots);
 
   function draw() {
-    const box = net.getBoundingClientRect();
+    const box = net.getBoundingClientRect(), edge = jobsCol.getBoundingClientRect().x - box.x;
     for (const l of lines) {
       const to = nodes.get(l.b)!; l.el.style.display = to.hidden ? 'none' : ''; if (to.hidden) continue;
       const a = nodes.get(l.a)!.getBoundingClientRect(), b = to.getBoundingClientRect();
       const [x0, y0, x1, y1] = [a.right - 2 - box.x, a.y + a.height / 2 - box.y, b.x + 2 - box.x, b.y + b.height / 2 - box.y].map((n) => Math.round(n * 10) / 10);
-      const k = (x1 - x0) / 2;
-      l.el.setAttribute('d', `M${x0} ${y0}C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`);
-      const n = l.el.getTotalLength(); l.pts = Array.from({ length: 31 }, (_, i) => l.el.getPointAtLength((n * i) / 30));
+      // a job in the far column: bend first, then run straight through the gap
+      const xm = l.color ? x1 : Math.min(x1, edge + 2), k = (xm - x0) / 2;
+      l.el.setAttribute('d', `M${x0} ${y0}C${x0 + k} ${y0} ${xm - k} ${y1} ${xm} ${y1}H${x1}`); l.pts = [];
     }
   }
 
   // ---- what's lit ----
   let pick: Pick = { did: [] };
-  let lit = lines, fam: Job['group'] = job.get(data.first)!.group;
+  let lit = lines, fam: Job['group'] = data.jobs[0].group, hit = new Set<string>();
   /** Does this work, picked for this job, show that habit? */
   const shows = (ids: string[], j: Job, n: Habit) => ids.some((i) => j.from.includes(i) && did.get(i)!.links[n]);
   /** Jobs these add up to: all three habits are shown, and every piece helps. A piece that adds nothing would be a bluff. */
@@ -49,30 +50,32 @@ function start(root: HTMLElement) {
   const almost = (ids: string[]) => data.jobs.filter((j) => ids.every((i) => j.from.includes(i))).map((j) => ({ j, miss: j.needs.filter((n) => !shows(ids, j, n)) })).filter((q) => q.miss.length).sort((a, b) => a.miss.length - b.miss.length);
   /** The first job a piece of work helps make. */
   const toward = (id: string) => data.jobs.find((j) => j.from.includes(id))!;
-  /** The jobs in the last column: a whole family, or only the ones that fit what's picked. */
-  function column(): Job[] {
-    if (pick.job) { fam = job.get(pick.job)!.group; return data.jobs.filter((j) => j.group === fam); }
+  /** The jobs that light up for what's picked. */
+  function found(): Job[] {
+    if (pick.job) return [job.get(pick.job)!];
+    if (pick.fam) return data.jobs.filter((j) => j.group === pick.fam);
     if (pick.mix !== undefined) return data.jobs.filter((j) => j.needs.includes(pick.habit!) && pick.did.some((d) => j.from.includes(d)));
     if (pick.habit) return data.jobs.filter((j) => j.needs.includes(pick.habit!));
     if (pick.did.length === 1) return data.jobs.filter((j) => j.from.includes(pick.did[0]));
     if (pick.did.length) { const got = adds(pick.did), near = almost(pick.did); return got.length ? got : near.length ? near.slice(0, 3).map((q) => q.j) : [...new Set(pick.did.map(toward))]; }
-    return data.jobs.filter((j) => j.group === fam);
+    return [];
   }
 
   function on(l: Line) {
-    const [, a] = l.a.split(':'), [, b] = l.b.split(':'), left = l.a.startsWith('did:');
-    if (pick.job) { const j = job.get(pick.job)!; return left ? j.from.includes(a) && j.needs.includes(b as Habit) : b === j.id; }
-    if (pick.habit && !pick.did.length) return left ? b === pick.habit : a === pick.habit;
-    if (pick.mix !== undefined) return left ? pick.did.includes(a) && b === pick.habit : a === pick.habit && !nodes.get(l.b)!.hidden;
-    if (left) return pick.did.includes(a);
-    if (pick.did.length === 1) { const s = did.get(pick.did[0])!; return !!s.links[a as Habit] && job.get(b)!.from.includes(s.id); }
-    return !nodes.get(l.b)!.hidden && shows(pick.did, job.get(b)!, a as Habit);
+    const [, a] = l.a.split(':'), [, b] = l.b.split(':');
+    if (l.a.startsWith('did:')) {
+      if (pick.mix !== undefined) return pick.did.includes(a) && b === pick.habit;
+      if (pick.habit) return b === pick.habit;
+      if (pick.did.length) return pick.did.includes(a);
+      return [...hit].some((i) => job.get(i)!.from.includes(a) && job.get(i)!.needs.includes(b as Habit));
+    }
+    return hit.has(b) && (pick.habit ? a === pick.habit : pick.did.length ? shows(pick.did, job.get(b)!, a as Habit) : true);
   }
 
   // ---- words ----
   /** Title and summary always show. On small screens the rest waits behind a button. */
   function fill(out: HTMLElement[]) {
-    const why = el('div', '', 'why'), head = out.filter((o) => o.tagName === 'H3' || o.className === 'sum'), rest = out.filter((o) => !head.includes(o));
+    const why = el('div', '', 'why'), head = out.filter((o) => o.tagName === 'H3' || o.className === 'sum' || o.className === 'try'), rest = out.filter((o) => !head.includes(o));
     why.append(...rest); say.replaceChildren(...head, ...(rest.length ? [why] : []));
     if (!rest.length) return;
     const b = el('button', '', 'why-toggle') as HTMLButtonElement; b.type = 'button';
@@ -88,16 +91,19 @@ function start(root: HTMLElement) {
     if (pick.job) {
       const j = job.get(pick.job)!; list.append(...j.needs.map((n) => card(n, j.from)));
       const next = el('p', '', 'next'); next.append(link(j.id)); out.push(el('h3', j.name), el('p', j.sum, 'sum'), list, next);
+    } else if (pick.fam) {
+      const l = found(); list.append(...l.map((j) => { const li = el('li'); li.append(el('b', j.name), el('span', j.needs.map((n) => habit.get(n)!.name).join(' + '))); return li; }));
+      out.push(el('h3', root.querySelector(`[data-fam="${pick.fam}"]`)!.textContent!), el('p', `${l.length} jobs. Each one is its own mix of three habits. Pick one to see the proof.`, 'sum'), list);
     } else if (pick.mix !== undefined) {
       const s = data.surprises[pick.mix]; list.append(...s.mix.map((id) => { const li = el('li'); li.append(proof(id, s.habit)); return li; }));
       out.push(el('h3', `They share: ${habit.get(s.habit)!.name}`), el('p', s.why, 'sum'), list);
     } else if (pick.habit) {
       const h = habit.get(pick.habit)!, ids = data.did.filter((s) => s.links[h.id]).map((s) => s.id);
       list.append(...ids.map((id) => { const li = el('li'); li.append(proof(id, h.id)); return li; }));
-      out.push(el('h3', h.name), el('p', `${h.means} It goes into ${some(column())}.`, 'sum'), list);
+      out.push(el('h3', h.name), el('p', `${h.means} It goes into ${some(found())}.`, 'sum'), list);
     } else if (pick.did.length === 1) {
       const s = did.get(pick.did[0])!; list.append(...(Object.keys(s.links) as Habit[]).map((h) => { const li = el('li'); li.append(el('b', habit.get(h)!.name), el('span', s.links[h]!)); return li; }));
-      out.push(el('h3', `${s.name}, ${s.place}`), el('p', `Helps make ${some(column())}. Pick another one to combine them.`, 'sum'), list);
+      out.push(el('h3', `${s.name}, ${s.place}`), el('p', `Helps make ${some(found())}. Pick another one to combine them.`, 'sum'), list);
     } else if (pick.did.length) {
       const ids = pick.did, names = ids.map((i) => did.get(i)!.name), got = adds(ids);
       const shared = data.habits.filter((h) => ids.every((i) => did.get(i)!.links[h.id]));
@@ -110,44 +116,52 @@ function start(root: HTMLElement) {
       }
       if (shared.length) { list.append(...shared.slice(0, 3).map((h) => { const li = card(h.id, ids); li.firstChild!.textContent = `Both: ${h.name}`; if (ids.length > 2) li.firstChild!.textContent = `All: ${h.name}`; return li; })); out.push(list); }
       if (got.length) { const next = el('p', '', 'next'); next.append(link(got[0].id)); out.push(next); }
-    } else out.push(el('h3', 'Nothing picked'), el('p', 'Pick anything above. Every line has a reason behind it.', 'sum'));
+    } else {
+      const tries = el('div', '', 'try');
+      for (const [text, p] of [['Sales', { did: [], job: 'sales' }], ['Forward deployed engineer', { did: [], job: 'forward-deployed-engineer' }], ['Support team + 16 banks', { did: ['support', 'banks'] }]] as [string, Pick][]) { const b = el('button', text) as HTMLButtonElement; b.type = 'button'; b.addEventListener('click', () => show(p)); tries.append(b); }
+      out.push(el('h3', 'Pick anything'), el('p', 'Every line has a reason behind it. Start with one of these if you like.', 'sum'), tries);
+    }
     fill(out);
   }
 
   function show(next: Pick) {
     pick = next;
-    const any = !!(pick.job || pick.habit || pick.did.length);
-    net.classList.toggle('picked', any);
-    const show = new Set(column().map((j) => j.id)), done = pick.did.length > 1 && pick.mix === undefined && !adds(pick.did).length;
-    for (const j of data.jobs) { const b = nodes.get(`job:${j.id}`)!; b.hidden = !show.has(j.id); b.classList.toggle('near', done && show.has(j.id)); }
-    root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fam === fam && (!any || !!pick.job))));
-    net.classList.toggle('many', show.size > 9);
-    draw();
+    const any = !!(pick.job || pick.fam || pick.habit || pick.did.length), jobsNow = found();
+    if (pick.job) fam = jobsNow[0].group; else if (pick.fam) fam = pick.fam;
+    hit = new Set(jobsNow.map((j) => j.id));
+    const nearly = pick.did.length > 1 && pick.mix === undefined && !adds(pick.did).length, whole = !any || !!pick.job || !!pick.fam;
+    for (const j of data.jobs) { const b = nodes.get(`job:${j.id}`)!; b.hidden = phone.matches && !(whole ? j.group === fam : hit.has(j.id)); b.classList.toggle('near', nearly && hit.has(j.id)); }
+    root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fam === pick.fam || (phone.matches && whole && b.dataset.fam === fam))));
+    net.classList.toggle('picked', any); net.classList.toggle('many', hit.size > 5); net.classList.add('ready');
+    if (phone.matches) draw();
     const up = new Set<string>();
     for (const l of lines) { const o = any && on(l); l.el.classList.toggle('on', o); if (o) { up.add(l.a); up.add(l.b); svg.insertBefore(l.el, dots); } }
     lit = lines.filter((l) => any ? l.el.classList.contains('on') : !nodes.get(l.b)!.hidden);
     for (const d of pick.did) up.add(`did:${d}`);
-    for (const [k, b] of nodes) { const [t, id] = k.split(':'); b.classList.toggle('on', up.has(k)); b.setAttribute('aria-pressed', String(t === 'job' ? pick.job === id : t === 'habit' ? pick.habit === id && pick.mix === undefined : pick.did.includes(id))); }
+    for (const [k, b] of nodes) { const [t, id] = k.split(':'); b.classList.toggle('on', up.has(k) && !b.classList.contains('near')); b.setAttribute('aria-pressed', String(t === 'job' ? pick.job === id : t === 'habit' ? pick.habit === id && pick.mix === undefined : pick.did.includes(id))); }
     root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.setAttribute('aria-pressed', String(pick.mix === Number(b.dataset.mix))));
     dots.replaceChildren(); sparks.length = 0; tell();
   }
 
+  /** On phones a group opens and another closes, so keep what was tapped where it was. */
+  const keep = (b: HTMLElement, next: Pick) => { const y = b.getBoundingClientRect().top; show(next); const d = b.getBoundingClientRect().top - y; if (phone.matches && Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' }); };
   net.addEventListener('click', (e) => {
+    const f = (e.target as HTMLElement).closest<HTMLElement>('[data-fam]'); if (f) return keep(f, pick.fam === f.dataset.fam ? { did: [] } : { did: [], fam: f.dataset.fam as Job['group'] });
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (!b) return;
     const [t, id] = b.dataset.n!.split(':');
-    if (t === 'job') show(pick.job === id ? { did: [] } : { did: [], job: id });
-    else if (t === 'habit') show(pick.habit === id && pick.mix === undefined ? { did: [] } : { did: [], habit: id as Habit });
-    else { const now = pick.job || pick.mix !== undefined ? [] : pick.did; show({ did: now.includes(id) ? now.filter((d) => d !== id) : [...now.slice(-2), id] }); }
+    if (t === 'job') keep(b, pick.job === id ? { did: [] } : { did: [], job: id });
+    else if (t === 'habit') keep(b, pick.habit === id && pick.mix === undefined ? { did: [] } : { did: [], habit: id as Habit });
+    else { const now = pick.mix !== undefined ? [] : pick.did; keep(b, { did: now.includes(id) ? now.filter((d) => d !== id) : [...now.slice(-2), id] }); }
   });
   root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.mix), s = data.surprises[i]; show(pick.mix === i ? { did: [] } : { did: s.mix, habit: s.habit, mix: i }); }));
 
-  root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.addEventListener('click', () => { fam = b.dataset.fam as Job['group']; show({ did: [], job: data.jobs.find((j) => j.group === fam)!.id }); }));
+  phone.addEventListener('change', () => { show(pick); draw(); });
 
   // ---- signals running along the lines ----
   type Spark = { l: Line; t: number; c: SVGCircleElement };
   const sparks: Spark[] = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
   let ai = false, seen = false, last = 0, wait = 0, raf = 0;
-  const fire = (l: Line) => { const c = make('circle'); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; dots.append(c); sparks.push({ l, t: 0, c }); };
+  const fire = (l: Line) => { if (!l.pts.length) { const n = l.el.getTotalLength(); l.pts = Array.from({ length: 31 }, (_, i) => l.el.getPointAtLength((n * i) / 30)); } const c = make('circle'); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; dots.append(c); sparks.push({ l, t: 0, c }); };
   const flash = (k: string) => { const b = nodes.get(k)!; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); };
   function tick(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; wait -= dt;
@@ -178,5 +192,5 @@ function start(root: HTMLElement) {
   document.fonts?.ready.then(draw);
   const asked = () => { const id = location.hash.slice(1); if (job.has(id)) { show({ did: [], job: id }); return true; } };
   addEventListener('hashchange', asked);
-  draw(); if (!asked()) show({ did: [], job: data.first });
+  if (!asked()) show({ did: [] }); draw();
 }
