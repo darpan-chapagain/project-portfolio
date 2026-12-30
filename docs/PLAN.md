@@ -84,8 +84,8 @@ The story, level by level (this is personal by design):
 6. **Wright State.** Working on himself, studying with professors and friends, living alone and figuring things out (burnt rice, laundry, with clear background art). He finds himself and is ready for the next level: **the sequel**.
 
 ### Role pages and search
-- He wants to be found as a **product manager, AI product manager, AI developer and Shopify developer or support** (2026-12-30). One page each, with its own proof, and a page that ties them together: "Jack of all trades. Master of all, with AI." (his line).
-- He has not held the title AI product manager. The page says so.
+- He wants to be found as a **product manager, AI product manager, AI developer, Shopify developer or support, ML engineer, data scientist and cloud engineer** (2026-12-30). One page each, with its own proof, and a page that ties them together: "Jack of all trades. Master of all, with AI." (his line).
+- He has not held the titles AI product manager, ML engineer, data scientist or cloud engineer. Those pages say so.
 - Empty sections (Writing, Build notes) stay out of search until they have posts.
 
 ## His photo

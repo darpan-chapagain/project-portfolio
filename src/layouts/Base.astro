@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { person } from '../data/site';
-import { focus, jack } from '../data/seo';
+import { jack } from '../data/seo';
 import { getPosts } from '../lib/writing';
 
 interface Props {
@@ -135,7 +135,7 @@ const inGroup = (n: (typeof nav)[number]) => (n.items ?? [n]).some((i) => here(i
 
     <footer class="foot wrap">
       <p class="copy">© {person.name}</p>
-      <p>{[jack, ...focus].map((f) => <a href={`/${f.slug}/`}>{f.label}</a>)}</p>
+      <p><a href={`/${jack.slug}/`}>Everything I do</a></p>
       <p>
         <a href={person.github}>GitHub</a>
         <a href={person.linkedin}>LinkedIn</a>

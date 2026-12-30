@@ -21,7 +21,7 @@ export async function getStaticPaths() {
     writing: paper(me, 'Reading pile', 'Book reviews, written slowly.', 'book'),
     'build-notes': paper(me, 'Build notes', "Notes on projects I'm building, with code and clips.", 'laptop'),
   };
-  cards[jack.slug] = paper(me, jack.h1.join(' '), 'Product, AI and Shopify, with proof for each.', 'compass');
+  cards[jack.slug] = paper(me, jack.h1.join(' '), 'Product, AI, data, cloud and Shopify, with proof for each.', 'compass');
   for (const f of focus) cards[f.slug] = paper(me, f.h1, `${f.proof[0].n} ${f.proof[0].text}`, f.art);
   for (const p of await getCollection('projects')) cards[`work-${p.id}`] = paper(p.data.domain, p.data.short, p.data.results[0]?.replace(/<[^>]+>/g, '') ?? p.data.summary, p.data.art);
   for (const p of await getPosts()) {

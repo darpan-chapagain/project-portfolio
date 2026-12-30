@@ -45,7 +45,7 @@ const data = { '@type': 'ProfilePage', name: f.h1, url: new URL(`/${f.slug}/`, h
       {f.questions.map((q) => <div class="qa"><h3>{q.q}</h3><p>{q.a}</p></div>)}
     </section>
 
-    <nav class="more" aria-label="Other things I do"><span class="hand">I'm also a</span> {focus.filter((o) => o !== f).map((o) => <a href={`/${o.slug}/`}>{o.label}</a>)} <a href={`/${jack.slug}/`}>Why all four?</a></nav>
+    <nav class="more" aria-label="Other things I do"><span class="hand">I'm also a</span> {focus.filter((o) => o !== f).map((o) => <a href={`/${o.slug}/`}>{o.label}</a>)} <a href={`/${jack.slug}/`}>Why all of these?</a></nav>
   </article>
 </Base>
 
