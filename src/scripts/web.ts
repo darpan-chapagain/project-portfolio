@@ -1,11 +1,12 @@
 // Draws and runs the network in components/Web.astro. The words and links come from src/data/web.ts, through the JSON in the page.
 import type { Habit, jobs, surprises } from '../data/web';
+import { phoneMap } from './web-phone';
 
-type Did = { id: string; name: string; links: Partial<Record<Habit, string>>; place: string; color: string };
-type Job = Required<(typeof jobs)[number]>;
-type Data = { habits: { id: Habit; name: string; means: string }[]; jobs: Job[]; surprises: typeof surprises; did: Did[] };
-type Line = { a: string; b: string; el: SVGPathElement; pts: DOMPoint[]; color: string };
-type Pick = { did: string[]; habit?: Habit; job?: string; mix?: number; fam?: Job['group'] };
+export type Did = { id: string; name: string; links: Partial<Record<Habit, string>>; place: string; color: string };
+export type Job = Required<(typeof jobs)[number]>;
+export type Data = { habits: { id: Habit; name: string; means: string }[]; jobs: Job[]; surprises: typeof surprises; did: Did[] };
+export type Line = { a: string; b: string; el: SVGPathElement; pts: DOMPoint[]; color: string; len?: number };
+export type Pick = { did: string[]; habit?: Habit; job?: string; mix?: number; fam?: Job['group'] };
 
 const root = document.querySelector<HTMLElement>('[data-web]');
 if (root) start(root);
@@ -13,7 +14,7 @@ if (root) start(root);
 function start(root: HTMLElement) {
   const data: Data = JSON.parse(root.querySelector('[data-json]')!.textContent!);
   const net = root.querySelector<HTMLElement>('[data-net]')!, svg = net.querySelector('svg')!, say = root.querySelector<HTMLElement>('[data-say]')!, jobsCol = net.querySelector<HTMLElement>('.job')!;
-  const phone = matchMedia('(max-width: 599px)');
+  const phone = matchMedia('(max-width: 699px)');
   const did = new Map(data.did.map((s) => [s.id, s])), habit = new Map(data.habits.map((h) => [h.id, h])), job = new Map(data.jobs.map((j) => [j.id, j]));
   const nodes = new Map([...net.querySelectorAll<HTMLButtonElement>('[data-n]')].map((b) => [b.dataset.n!, b]));
   const make = <K extends keyof SVGElementTagNameMap>(k: K) => document.createElementNS('http://www.w3.org/2000/svg', k);
@@ -28,10 +29,10 @@ function start(root: HTMLElement) {
   const dots = make('g'); svg.append(dots);
 
   function draw() {
+    if (phone.matches) return small.draw();
     const box = net.getBoundingClientRect(), edge = jobsCol.getBoundingClientRect().x - box.x;
     for (const l of lines) {
-      const to = nodes.get(l.b)!; l.el.style.display = to.hidden ? 'none' : ''; if (to.hidden) continue;
-      const a = nodes.get(l.a)!.getBoundingClientRect(), b = to.getBoundingClientRect();
+      const a = nodes.get(l.a)!.getBoundingClientRect(), b = nodes.get(l.b)!.getBoundingClientRect();
       const [x0, y0, x1, y1] = [a.right - 2 - box.x, a.y + a.height / 2 - box.y, b.x + 2 - box.x, b.y + b.height / 2 - box.y].map((n) => Math.round(n * 10) / 10);
       // a job in the far column: bend first, then run straight through the gap
       const xm = l.color ? x1 : Math.min(x1, edge + 2), k = (xm - x0) / 2;
@@ -41,7 +42,7 @@ function start(root: HTMLElement) {
 
   // ---- what's lit ----
   let pick: Pick = { did: [] };
-  let lit = lines, fam: Job['group'] = data.jobs[0].group, hit = new Set<string>();
+  let lit = lines, hit = new Set<string>();
   /** Does this work, picked for this job, show that habit? */
   const shows = (ids: string[], j: Job, n: Habit) => ids.some((i) => j.from.includes(i) && did.get(i)!.links[n]);
   /** Jobs these add up to: all three habits are shown, and every piece helps. A piece that adds nothing would be a bluff. */
@@ -127,68 +128,69 @@ function start(root: HTMLElement) {
   function show(next: Pick) {
     pick = next;
     const any = !!(pick.job || pick.fam || pick.habit || pick.did.length), jobsNow = found();
-    if (pick.job) fam = jobsNow[0].group; else if (pick.fam) fam = pick.fam;
     hit = new Set(jobsNow.map((j) => j.id));
-    const nearly = pick.did.length > 1 && pick.mix === undefined && !adds(pick.did).length, whole = !any || !!pick.job || !!pick.fam;
-    for (const j of data.jobs) { const b = nodes.get(`job:${j.id}`)!; b.hidden = phone.matches && !(whole ? j.group === fam : hit.has(j.id)); b.classList.toggle('near', nearly && hit.has(j.id)); }
-    root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fam === pick.fam || (phone.matches && whole && b.dataset.fam === fam))));
-    net.classList.toggle('picked', any); net.classList.toggle('many', hit.size > 5); net.classList.add('ready');
-    if (phone.matches) draw();
+    const nearly = pick.did.length > 1 && pick.mix === undefined && !adds(pick.did).length;
+    for (const j of data.jobs) { nodes.get(`job:${j.id}`)!.classList.toggle('near', nearly && hit.has(j.id)); }
+    root.querySelectorAll<HTMLElement>('[data-fam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fam === pick.fam)));
+    net.classList.toggle('picked', any); net.classList.toggle('many', hit.size > 5);
     const up = new Set<string>();
     for (const l of lines) { const o = any && on(l); l.el.classList.toggle('on', o); if (o) { up.add(l.a); up.add(l.b); svg.insertBefore(l.el, dots); } }
-    lit = lines.filter((l) => any ? l.el.classList.contains('on') : !nodes.get(l.b)!.hidden);
+    lit = any ? lines.filter((l) => l.el.classList.contains('on')) : lines;
     for (const d of pick.did) up.add(`did:${d}`);
     for (const [k, b] of nodes) { const [t, id] = k.split(':'); b.classList.toggle('on', up.has(k) && !b.classList.contains('near')); b.setAttribute('aria-pressed', String(t === 'job' ? pick.job === id : t === 'habit' ? pick.habit === id && pick.mix === undefined : pick.did.includes(id))); }
     root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.setAttribute('aria-pressed', String(pick.mix === Number(b.dataset.mix))));
-    dots.replaceChildren(); sparks.length = 0; tell();
+    dots.replaceChildren(); sparks.length = 0;
+    if (phone.matches) small.render(pick); else tell();
   }
 
-  /** On phones a group opens and another closes, so keep what was tapped where it was. */
-  const keep = (b: HTMLElement, next: Pick) => { const y = b.getBoundingClientRect().top; show(next); const d = b.getBoundingClientRect().top - y; if (phone.matches && Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' }); };
   net.addEventListener('click', (e) => {
-    const f = (e.target as HTMLElement).closest<HTMLElement>('[data-fam]'); if (f) return keep(f, pick.fam === f.dataset.fam ? { did: [] } : { did: [], fam: f.dataset.fam as Job['group'] });
+    const f = (e.target as HTMLElement).closest<HTMLElement>('[data-fam]'); if (f) return show(pick.fam === f.dataset.fam ? { did: [] } : { did: [], fam: f.dataset.fam as Job['group'] });
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (!b) return;
     const [t, id] = b.dataset.n!.split(':');
-    if (t === 'job') keep(b, pick.job === id ? { did: [] } : { did: [], job: id });
-    else if (t === 'habit') keep(b, pick.habit === id && pick.mix === undefined ? { did: [] } : { did: [], habit: id as Habit });
-    else { const now = pick.mix !== undefined ? [] : pick.did; keep(b, { did: now.includes(id) ? now.filter((d) => d !== id) : [...now.slice(-2), id] }); }
+    if (t === 'job') show(pick.job === id ? { did: [] } : { did: [], job: id });
+    else if (t === 'habit') show(pick.habit === id && pick.mix === undefined ? { did: [] } : { did: [], habit: id as Habit });
+    else { const now = pick.mix !== undefined ? [] : pick.did; show({ did: now.includes(id) ? now.filter((d) => d !== id) : [...now.slice(-2), id] }); }
   });
-  root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.mix), s = data.surprises[i]; show(pick.mix === i ? { did: [] } : { did: s.mix, habit: s.habit, mix: i }); }));
+  root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.mix), s = data.surprises[i]; show(pick.mix === i && !phone.matches ? { did: [] } : { did: s.mix, habit: s.habit, mix: i }); if (phone.matches) small.toTop(); }));
 
   phone.addEventListener('change', () => { show(pick); draw(); });
+
+  const small = phoneMap(root.querySelector<HTMLElement>('[data-mini]')!, { data, show, found, adds, almost, group: (id) => root.querySelector(`[data-fam="${id}"]`)!.textContent! });
 
   // ---- signals running along the lines ----
   type Spark = { l: Line; t: number; c: SVGCircleElement };
   const sparks: Spark[] = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
   let ai = false, seen = false, last = 0, wait = 0, raf = 0;
-  const fire = (l: Line) => { if (!l.pts.length) { const n = l.el.getTotalLength(); l.pts = Array.from({ length: 31 }, (_, i) => l.el.getPointAtLength((n * i) / 30)); } const c = make('circle'); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; dots.append(c); sparks.push({ l, t: 0, c }); };
-  const flash = (k: string) => { const b = nodes.get(k)!; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); };
+  const fire = (l: Line) => { if (!l.pts.length) { const n = l.len = l.el.getTotalLength(), k = Math.max(30, Math.round(n / 14)); l.pts = Array.from({ length: k + 1 }, (_, i) => l.el.getPointAtLength((n * i) / k)); } const c = make('circle'); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; (phone.matches ? small.dots : dots).append(c); sparks.push({ l, t: 0, c }); };
+  const flash = (k: string) => { const b = (phone.matches ? small.nodes : nodes).get(k); if (!b) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); };
   function tick(now: number) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; wait -= dt;
-    if (wait <= 0 && sparks.length < (ai ? 26 : 9)) { const from = lit.filter((l) => l.a.startsWith('did:')); if (from.length) fire(from[Math.floor(Math.random() * from.length)]); wait = ai ? 0.1 : 0.45; }
+    const dt = Math.min(0.05, (now - last) / 1000), live = phone.matches ? small.lines : lit; last = now; wait -= dt;
+    if (wait <= 0 && sparks.length < (ai ? 26 : 9)) { const from = live.filter((l) => l.a.startsWith('did:')); if (from.length) fire(from[Math.floor(Math.random() * from.length)]); wait = ai ? 0.1 : 0.45; }
     for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i]; s.t += dt * (ai ? 1.9 : 0.6);
+      const s = sparks[i]; s.t += dt * (ai ? 1.9 : 0.6) * Math.min(1, 420 / (s.l.len || 420));
       if (s.t >= 1) {
         s.c.remove(); sparks.splice(i, 1); flash(s.l.b);
         // a habit passes the signal on to a job
-        if (s.l.b.startsWith('habit:')) { const out = lit.filter((l) => l.a === s.l.b); if (out.length) fire(out[Math.floor(Math.random() * out.length)]); }
+        if (s.l.b.startsWith('habit:')) { const out = live.filter((l) => l.a === s.l.b); if (out.length) fire(out[Math.floor(Math.random() * out.length)]); }
         continue;
       }
-      const f = s.t * 30, k = Math.floor(f), p = s.l.pts[k], q = s.l.pts[k + 1] ?? p; if (!p) continue;
+      const f = s.t * (s.l.pts.length - 1), k = Math.floor(f), p = s.l.pts[k], q = s.l.pts[k + 1] ?? p; if (!p) continue;
       s.c.setAttribute('cx', String(p.x + (q.x - p.x) * (f - k))); s.c.setAttribute('cy', String(p.y + (q.y - p.y) * (f - k)));
     }
     raf = requestAnimationFrame(tick);
   }
   const run = () => { cancelAnimationFrame(raf); if (seen && !still && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(net);
+  const eye = new IntersectionObserver((l) => { for (const e of l) if ((e.target === net) !== phone.matches) seen = e.isIntersecting; run(); });
+  const tree = root.querySelector<HTMLElement>('[data-tree]')!; eye.observe(net); eye.observe(tree);
   document.addEventListener('visibilitychange', run);
   const sw = root.querySelector<HTMLElement>('[data-ai]')!;
   sw.addEventListener('click', () => {
     ai = !ai; sw.setAttribute('aria-pressed', String(ai)); wait = 0;
+    root.querySelector<HTMLElement>('[data-ai-note]')!.hidden = !ai;
     if (ai) fill([el('h3', 'AI adds no new lines'), el('p', 'It makes every one of them run faster. The experience and the judgement are still mine.', 'sum')]); else tell();
   });
 
-  new ResizeObserver(draw).observe(net);
+  const size = new ResizeObserver(draw); size.observe(net); size.observe(tree);
   document.fonts?.ready.then(draw);
   const asked = () => { const id = location.hash.slice(1); if (job.has(id)) { show({ did: [], job: id }); return true; } };
   addEventListener('hashchange', asked);

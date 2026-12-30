@@ -8,8 +8,9 @@ const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { hr
 <section class="web" data-web aria-labelledby="web-title">
   <div class="top">
     <h2 class="display" id="web-title">Follow the lines</h2>
-    <p>{jobs.length} jobs, all on one map. Pick one to see what it's made of. Or pick two things I've done and see which jobs they make.</p>
+    <p>{jobs.length} jobs<span class="wide">, all on one map</span>. Pick one to see what it's made of. Or pick two things I've done and see which jobs they make.</p>
     <button type="button" class="ai" data-ai aria-pressed="false"><i aria-hidden="true"></i><span>Add AI</span></button>
+    <p class="ai-note" data-ai-note hidden>AI adds no new lines. It makes every one of them run faster.</p>
   </div>
   <div class="row mixes">
     <span class="hand">Unlikely pairs</span>
@@ -43,6 +44,26 @@ const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { hr
     </div>
   </div>
   <div class="say" data-say role="status" aria-live="polite"></div>
+  </div>
+  <div class="mini" data-mini>
+    <div class="tabs" role="group" aria-label="Start with">
+      <button type="button" data-tab="job" aria-pressed="true">Start with a job</button>
+      <button type="button" data-tab="did" aria-pressed="false">Start with my work</button>
+    </div>
+    <div class="bar">
+      <button type="button" data-step="-1" aria-label="Previous job"><span aria-hidden="true">←</span></button>
+      <button type="button" class="open" data-open aria-haspopup="dialog"></button>
+      <button type="button" data-step="1" aria-label="Next job"><span aria-hidden="true">→</span></button>
+    </div>
+    <div class="tree" data-tree><svg aria-hidden="true"></svg><div data-body aria-live="polite"></div></div>
+    <div class="pairs">
+      <h3 class="display">Unlikely pairs</h3>
+      {surprises.map((s, i) => <button type="button" data-mix={i}>{s.name}</button>)}
+    </div>
+    <dialog class="sheet" data-sheet data-lenis-prevent aria-label="Pick from the list">
+      <div class="sheet-top"><h3 class="display" data-sheet-title></h3><button type="button" data-done>Done</button></div>
+      <div class="sheet-list" data-list></div>
+    </dialog>
   </div>
   <script type="application/json" data-json set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 </section>
@@ -103,7 +124,6 @@ const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { hr
   .job .fam > button:hover, .job .fam > button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
   .job .set { --p: 15px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: var(--p); column-gap: 8px; }
   .job .set button { align-self: center; height: calc(var(--p) * 2 - 5px); padding: 0 7px; border: 0; background: #f0d27c; color: #1c1915; font-size: var(--s-14); font-weight: 600; line-height: 1.05; text-align: left; box-shadow: 0 2px 5px -2px var(--shadow-soft); }
-  .job .set button[hidden] { display: none; }
   .job .set button.on { outline: 2.5px solid var(--paper); outline-offset: 0; z-index: 1; }
   .net .job .set button.near { outline: 2px dashed var(--paper); background: var(--ink); color: var(--paper); }
   .net.many :global(path.on[data-out]) { stroke-width: 1.5; opacity: 0.45; }
@@ -154,26 +174,70 @@ const data = { habits, jobs: jobs.map((j) => ({ ...j, see: page.has(j.id) ? { hr
     .place h4 span { display: none; }
     .job .set { --p: 19px; }
   }
-  @media (max-width: 720px) { .net { grid-template-columns: 23% 14% 53%; } .job .set button { padding-inline: 5px; } }
-  /* phones: one column of jobs, one group open at a time */
-  @media (max-width: 599px) {
+  @media (max-width: 760px) { .net { grid-template-columns: 23% 14% 53%; } .job .set button { padding-inline: 5px; } }
+  /* phones: a different picture. One job at a time, with room to read (scripts/web-phone.ts) */
+  .mini, .ai-note { display: none; }
+  @media (max-width: 699px) {
+    .board, .mixes, .wide { display: none; }
     .top { grid-template-columns: 1fr; }
-    .ai { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.5rem; }
-    .row { flex-wrap: nowrap; padding-block: 2px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
-    .row > * { flex: none; }
-    .row .hand { min-width: 0; }
-    .net { grid-template-columns: 34% 22% 29%; }
-    .net :global(path.on) { stroke-width: 2.5; }
-    .col h3 span { display: none; }
-    .did button, .habit button { font-size: var(--s-14); line-height: 1.15; }
-    .did button { min-height: 38px; padding: 0.1rem 0.2rem 0.1rem 0.45rem; border-left-width: 5px; }
-    .habit button { width: 100%; min-height: 56px; padding: 0.2rem; }
-    .job { justify-content: flex-start; gap: 0.5rem; }
-    .job .fam > button { width: 100%; min-height: 44px; padding: 0.3rem 0; border-top: 1.5px solid rgb(var(--chalk-rgb) / 0.4); font-size: var(--s-16); }
-    .job .set { display: flex; flex-direction: column; gap: 6px; }
-    .job .set button { align-self: auto; height: auto; min-height: 44px; padding: 0.2rem 0.4rem; line-height: 1.15; }
-    .net:not(:global(.ready)) .fam:not(:nth-child(2)) .set { display: none; }
-    .say { margin-inline: calc(var(--gutter) * -0.5); }
+    .top p { font-size: var(--s-18); }
+    .ai { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.6rem; }
+    .ai-note:not([hidden]) { display: block; font-size: var(--s-16); }
+    .mini { display: block; margin-top: 1.8rem; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--paper); }
+    .tabs button { min-height: 50px; padding: 0.2rem 0.4rem; border: 0; background: none; font-size: var(--s-16); font-weight: 600; }
+    .tabs button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+    .bar { position: sticky; top: 4.4rem; z-index: 4; display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; padding: 0.8rem 0; background: var(--ink); }
+    .bar button { min-height: 52px; border: 2px solid var(--paper); background: var(--ink); font-size: 1.4rem; line-height: 1; }
+    .bar .open { position: relative; padding: 0 2.6rem 0 1rem; font-size: var(--s-18); font-weight: 600; line-height: 1.15; text-align: left; }
+    .bar .open::after { content: ''; position: absolute; right: 1.2rem; top: 50%; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-70%) rotate(45deg); }
+    .mini[data-view='did'] [data-step] { display: none; }
+    .mini[data-view='did'] .open { grid-column: 1 / -1; }
+
+    .tree { position: relative; margin-top: 0.6rem; }
+    .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .tree :global(path) { fill: none; stroke-width: 3; stroke-linecap: round; }
+    .tree :global(circle) { stroke: var(--ink); stroke-width: 1.5; }
+    .tree :global([data-body]) { position: relative; }
+    .tree :global(.big) { padding: 1.2rem 1.2rem 1.3rem; background: #f0d27c; color: #1c1915; box-shadow: 0 12px 22px -14px var(--shadow); }
+    .tree :global(.big h3) { margin: 0; font: 400 2.3rem/1 var(--display); text-transform: uppercase; text-wrap: balance; }
+    .tree :global(.big p) { margin: 0.5rem 0 0; font-size: var(--s-18); line-height: 1.45; }
+    .tree :global(.big a) { display: inline-block; margin-top: 0.7rem; padding: 0.4rem 0; color: inherit; }
+    .tree :global(.ovals) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 30px; }
+    .tree :global(.oval) { display: grid; place-items: center; min-height: 68px; padding: 0.3rem 0.5rem; border: 3px solid; border-radius: 53% 47% 45% 55% / 58% 48% 52% 42%; background: var(--ink); font-size: var(--s-16); font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; }
+    .tree :global(.oval:nth-child(2)) { margin-top: 10px; margin-bottom: -10px; }
+    .tree :global(.works) { display: grid; gap: 1rem; margin: 66px 0 0 56px; }
+    .tree :global(.works.flat) { margin: 1.4rem 0 0; }
+    .tree :global(.work) { padding: 1rem 1.1rem 1.1rem; background: var(--card); color: var(--card-ink); box-shadow: 0 8px 16px -12px var(--shadow); }
+    .tree :global(.work h4) { margin: 0; font: 600 1.3rem/1.2 var(--text); }
+    .tree :global(.work h4 span) { display: block; margin-top: 0.1rem; font-size: var(--s-16); font-weight: 400; opacity: 0.75; }
+    .tree :global(.proof) { margin: 0.8rem 0 0; font-size: var(--s-18); line-height: 1.4; }
+    .tree :global(.proof b) { display: block; width: fit-content; font-size: var(--s-16); box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--c) 50%, transparent); }
+    .tree :global(.tops) { display: flex; gap: 10px; margin-bottom: 30px; }
+    .tree :global(.top-did), .tree :global(.more-did) { flex: 1 1 0; display: grid; place-items: center; min-height: 64px; padding: 0.4rem; border: 3px solid; background: var(--card); color: var(--card-ink); font-size: var(--s-16); font-weight: 600; line-height: 1.15; text-align: center; }
+    .tree :global(.more-did) { flex: 0 0 76px; border: 2px dashed currentColor; background: none; color: inherit; font-family: var(--text); cursor: pointer; }
+    .mini :global(.chips) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.9rem; }
+    .mini :global(.chips button) { min-height: 46px; padding: 0.3rem 0.9rem; border: 1.5px solid currentColor; background: none; color: inherit; font: 600 var(--s-16)/1.2 var(--text); cursor: pointer; }
+    .mini :global(.chips .all) { border-style: dashed; font-weight: 400; }
+    .tree :global(.fire) { animation: fire 320ms ease-out; }
+    .tree :global(.big.fire), .tree :global(.work.fire) { animation: none; }
+
+    .pairs { display: grid; gap: 10px; margin-top: 2.6rem; }
+    .pairs h3 { margin: 0 0 0.2rem; font-size: 2rem; }
+    .pairs button { min-height: 52px; padding: 0.5rem 1rem; border: 1.5px dashed rgb(var(--chalk-rgb) / 0.6); background: none; font-size: var(--s-18); line-height: 1.25; text-align: left; }
+    .pairs button[aria-pressed='true'] { border: 1.5px solid var(--paper); background: var(--paper); color: var(--ink); }
+
+    .sheet { width: 100%; max-width: none; height: 86dvh; max-height: none; margin: auto 0 0; padding: 0; border: 0; border-top: 3px solid var(--paper); background: var(--ink); color: var(--paper); }
+    .sheet[open] { display: flex; flex-direction: column; }
+    .sheet::backdrop { background: rgb(0 0 0 / 0.55); }
+    .sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem var(--gutter) 0.7rem; border-bottom: 1.5px solid rgb(var(--chalk-rgb) / 0.35); }
+    .sheet-top h3 { margin: 0; font-size: 2rem; line-height: 1; }
+    .sheet-top button { min-height: 46px; padding: 0 1.2rem; border: 0; background: var(--paper); color: var(--ink); font-weight: 600; }
+    .sheet-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--gutter) 2.5rem; }
+    .sheet :global(h4) { margin: 1.6rem 0 0; font: 600 1.2rem/1.2 var(--text); }
+    .sheet :global(.chips) { margin-top: 0.6rem; }
+    .sheet :global(.chips button[aria-pressed='true']) { background: #f0d27c; color: #1c1915; border-color: #1c1915; }
+    .sheet :global(.chips button:disabled) { opacity: 0.4; }
   }
   @media (prefers-reduced-motion: reduce) { .col :global(button.fire) { animation: none; } }
 </style>
