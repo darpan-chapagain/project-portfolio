@@ -1,5 +1,6 @@
 // Draws and runs the network in components/Web.astro. The words and links come from src/data/web.ts, through the JSON in the page.
 import type { Habit, jobs, surprises } from '../data/web';
+import { pace } from './pace';
 import { guide } from './web-guide';
 import { phoneMap } from './web-phone';
 
@@ -160,7 +161,9 @@ function start(root: HTMLElement) {
 
   // ---- signals running along the lines ----
   type Spark = { l: Line; t: number; c: SVGCircleElement };
-  const sparks: Spark[] = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
+  const sparks: Spark[] = [];
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const watch = pace(() => { still = true; dots.replaceChildren(); sparks.length = 0; });
   let ai = false, seen = false, last = 0, wait = 0, raf = 0;
   // the dot gets its place at once, or it shows in the top left corner for one frame
   const fire = (l: Line) => { if (!l.pts.length) { const n = l.len = l.el.getTotalLength(), k = Math.max(30, Math.round(n / 14)); l.pts = Array.from({ length: k + 1 }, (_, i) => l.el.getPointAtLength((n * i) / k)); } const c = make('circle'); c.setAttribute('cx', String(l.pts[0].x)); c.setAttribute('cy', String(l.pts[0].y)); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; (phone.matches ? small.dots : dots).append(c); sparks.push({ l, t: 0, c }); };
@@ -181,7 +184,7 @@ function start(root: HTMLElement) {
       s.c.style.opacity = far(s.l) ? '0.4' : '1';
       s.c.setAttribute('cx', String(p.x + (q.x - p.x) * (f - k))); s.c.setAttribute('cy', String(p.y + (q.y - p.y) * (f - k)));
     }
-    raf = requestAnimationFrame(tick);
+    watch(now); if (!still) raf = requestAnimationFrame(tick);
   }
   const run = () => { cancelAnimationFrame(raf); if (seen && !still && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const eye = new IntersectionObserver((l) => { for (const e of l) if ((e.target === net) !== phone.matches) seen = e.isIntersecting; run(); });

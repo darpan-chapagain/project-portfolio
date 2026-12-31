@@ -57,7 +57,7 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 - Keep the sketchbook look: `--ink` and `--paper` colour tokens, League Gothic for display, Literata for text, Kalam for handwriting. Reuse the existing pieces (torn frames, sticky notes, stubs, doodles) before inventing new ones.
 - **Light theme is the default for every visitor.** Dark only when they press the toggle (saved in `localStorage.theme`). The site deliberately ignores the device's dark mode setting.
 - Everything must work in both themes. His photo shows **in colour on light** and **black and white on dark** (a CSS filter, one file).
-- **The signals on the networks never stop**, whatever a visitor picks (he asked for this twice). They only rest off screen, for reduced motion and on low-end devices.
+- **The signals on the networks never stop**, whatever a visitor picks (he asked for this twice). They only rest off screen, for reduced motion, and on a device that can't draw 15 frames a second.
 - A **guiding hand** shows one example, leaves, and comes back later with another. It stops for good at the visitor's first click.
 - The **home page stays minimal**. It shows a little and links out. Details belong on Work, How I build, Journey or Play.
 - Keep it fast. He asked specifically that the site never feel heavy. See "Performance" in CODEBASE before adding scripts, fonts or images.

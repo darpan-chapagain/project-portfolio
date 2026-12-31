@@ -1,4 +1,6 @@
-// Draws the living network on the home page (Living.astro). It rests while off screen, and stands still for reduced motion and low-end devices.
+// Draws the living network on the home page (Living.astro). It rests while off screen, and stands still for reduced motion or a device that can't keep up.
+import { pace } from './pace';
+
 type Data = { work: [string, string, string][]; mesh: [number, number][]; jobs: { name: string; a: string; from: number[] }[] };
 type P = [number, number];
 
@@ -14,7 +16,7 @@ const host = document.querySelector<HTMLElement>('[data-living]');
 if (host) {
   const data: Data = JSON.parse(host.querySelector('[data-json]')!.textContent!);
   const cv = host.querySelector('canvas')!, c = cv.getContext('2d')!, key = host.querySelector<HTMLElement>('[data-next]')!, word = host.querySelector<HTMLElement>('[data-word]')!, tags = host.querySelector<HTMLElement>('[data-tags]')!;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w = 0, h = 0, slots: [number, number, number][] = [], job = 0, since = -1e9, pos: P[] = [], before: P[] | null = null, mouse: P | null = null, hold = false, seen = false, raf = 0, last = 0, turn = 0;
   let ink = '', dim = '', page = '';
   const paint = () => { const s = getComputedStyle(host); ink = s.getPropertyValue('--paper').trim(); page = s.getPropertyValue('--ink').trim(); dim = `rgb(${s.getPropertyValue('--chalk-rgb').trim()} / 0.17)`; };
@@ -74,7 +76,8 @@ if (host) {
     const i = mouse ? pos.findIndex((p, k) => !lit.includes(k) && Math.hypot(p[0] - mouse![0], p[1] - mouse![1]) < 46) : -1;
     if (i >= 0) { c.font = "650 17px 'Literata Variable', Georgia, serif"; const t = data.work[i][0], tw = c.measureText(t).width, x = Math.max(8, Math.min(w - tw - 24, pos[i][0] - tw / 2 - 8)), y = Math.max(6, pos[i][1] - 44); c.fillStyle = ink; c.fillRect(x, y, tw + 16, 28); c.fillStyle = page; c.fillText(t, x + 8, y + 20); }
   }
-  const frame = (now: number) => { draw(now); raf = requestAnimationFrame(frame); };
+  const watch = pace(() => { still = true; clearInterval(turn); });
+  const frame = (now: number) => { draw(now); watch(now); if (!still) raf = requestAnimationFrame(frame); };
   const run = () => { cancelAnimationFrame(raf); if (seen && !still && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   key.addEventListener('click', () => { hold = false; to(job + 1); wait(14000); });
