@@ -10,7 +10,11 @@ export function guide(root: HTMLElement, net: HTMLElement, say: HTMLElement, pho
   let timers: number[] = [], next = 0, demo = false, moved = -1e9, over = false;
   const later = (ms: number, f: () => void) => { timers.push(window.setTimeout(f, ms)); };
   const node = (key: string) => net.querySelector<HTMLElement>(`[data-n="${key}"]`)!;
-  const onScreen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top > 90 && r.bottom < innerHeight - 20; };
+  // in sight, and not behind the answer panel, which sits at the bottom of narrower windows
+  const onScreen = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect(), p = say.getBoundingClientRect();
+    return r.width > 0 && r.top > 90 && r.bottom < innerHeight - 20 && !(r.right > p.left && r.left < p.right && r.bottom + 45 > p.top && r.top < p.bottom);
+  };
 
   /** Put everything down and wait. `clear` also takes back the example the hand had picked. */
   function leave(clear: boolean, back = REST) {
