@@ -123,7 +123,7 @@ export const roles: Record<string, Role> = {
   },
   'full-stack-developer': {
     title: 'Full-Stack Developer', art: 'laptop',
-    story: { title: 'CanCook, from the spec to the screen', text: 'CanCook is a cooking platform my team built at Wright State with NestJS, Next.js and PostgreSQL. My part was the grocery store side, where a store adds and edits what it sells. I also wrote the requirements document and drew the diagrams.', href: '/software-engineer/', link: 'See the Software engineer page' },
+    story: { title: 'CanCook, from the spec to the screen', text: 'CanCook is a cooking platform my team built at Wright State with NestJS, Next.js and PostgreSQL. My part was the grocery store side, where a store adds and edits what it sells. I also wrote the first version of the spec and drew the diagrams.', href: work('cancook'), link: 'Read about CanCook' },
     start: [['Get it running on my machine', 'And fix the setup guide while I do it.'], ['Follow one click to the database and back', 'That path teaches most of the codebase.'], ['Take a small bug on each side', 'One in the page, one in the API.']],
     ask: { q: 'Which stack do you like?', a: "TypeScript on both ends, when I can choose. I've also worked with Laravel, Django, React and Vue." },
   },
@@ -154,7 +154,7 @@ export const roles: Record<string, Role> = {
   // ---- data and AI ----
   'data-analyst': {
     title: 'Data Analyst', art: 'card',
-    story: { title: "When 82.9% isn't much", text: "I modelled a flu survey of 410 students and got 82.9% accuracy. It sounds good. Then you learn that giving everyone the same answer gets 79.3%. The real gain was small, and I said so. That's the part of the job I take most seriously.", href: '/data-scientist/', link: 'See the Data page' },
+    story: { title: "When 82.9% isn't much", text: "I modelled a flu survey of 410 students and got 82.9% accuracy. It sounds good. Then you learn that giving everyone the same answer gets 79.3%. The real gain was small, and I said so. That's the part of the job I take most seriously.", href: work('flu-survey-model'), link: 'Read about the flu survey' },
     start: [["Ask which decision it's for", 'If nothing changes either way, skip the chart.'], ['Check one total by hand', "It catches more than you'd think."], ['Put the answer in the title', 'People read the headline, and maybe the chart.']],
     ask: { q: 'Excel, SQL or Python?', a: 'SQL to get the data, then Python or Power BI to look at it. A spreadsheet is fine when the question is small.' },
   },
@@ -178,7 +178,7 @@ export const roles: Record<string, Role> = {
   },
   'ai-evaluation': {
     title: 'AI Evaluation Specialist', art: 'dial',
-    story: { title: 'Better than what?', text: 'Our football models scored 0.80 for goals and 0.89 for passes, where 0.5 is a coin flip. A score like that only counts if the test was fair. So we kept every match on one side of the split, and the models never saw a game they were tested on.', href: '/ml-engineer/', link: 'See the ML engineer page' },
+    story: { title: 'Better than what?', text: 'Our football models scored 0.80 for goals and 0.89 for passes, where 0.5 is a coin flip. A score like that only counts if the test was fair. So we kept every match on one side of the split, and the models never saw a game they were tested on.', href: work('football-goal-and-pass-prediction'), link: 'Read about the football models' },
     start: [['Collect real failures', 'Fifty of them teach more than a thousand easy wins.'], ['Write down what good looks like', 'Two people should give the same answer the same score.'], ['Score the lazy answer too', "It's the bar everything else has to beat."]],
     ask: { q: 'What is AI evaluation?', a: 'Finding out what a model gets wrong before customers do. You design the test, score the answers and watch how it changes over time.' },
   },
@@ -190,13 +190,13 @@ export const roles: Record<string, Role> = {
   },
   'health-data-analyst': {
     title: 'Health Data Analyst', art: 'peaks',
-    story: { title: 'Births, flu and measles', text: "I've studied 598 newborn records in SPSS, looking at birthweight, and modelled a flu survey of 410 students. My thesis, planned for 2027, looks at how people talk about the measles vaccine on Reddit.", href: '/data-scientist/', link: 'See the Data page' },
+    story: { title: 'Births, flu and measles', text: "I've studied 598 birth records in SPSS. Babies of mothers who smoked were about 221 g lighter on average, which is a link and not proof of a cause. I also modelled a flu survey of 410 students. My thesis, planned for 2027, looks at how people talk about the measles vaccine on Reddit.", href: work('newborn-birthweight-analysis'), link: 'Read about the birthweight study' },
     start: [['Learn how the data was collected', "Who's missing matters as much as who's there."], ['Talk to a nurse', 'One conversation can explain odd numbers better than a week of plots.'], ['Report the uncertain parts', 'In health, sounding too sure can hurt someone.']],
     ask: { q: 'Do you have a medical background?', a: "No. I have statistics and machine learning, and I'd want a clinician to check what the numbers mean." },
   },
   'sports-data-analyst': {
     title: 'Sports Data Analyst', art: 'star',
-    story: { title: '99,746 shots', text: 'I led a team of three that built models to say how likely a shot is to go in, and a pass to arrive. The data came from StatsBomb. On matches the models had never seen, they scored 0.80 for goals and 0.89 for passes, where 0.5 is a coin flip.', href: '/ml-engineer/', link: 'See the ML engineer page' },
+    story: { title: '99,746 shots', text: 'I led a team of three that built models to say how likely a shot is to go in, and a pass to arrive. The data came from StatsBomb. On matches the models had never seen, they scored 0.80 for goals and 0.89 for passes, where 0.5 is a coin flip.', href: work('football-goal-and-pass-prediction'), link: 'Read about the football models' },
     start: [['Sit with the coach', 'What would they do differently if they knew?'], ['Answer one question per match', 'A dashboard with forty charts answers none.'], ['Show it on the pitch', 'A drawing of the field beats a table.']],
     ask: { q: 'Which sport?', a: "Football, the kind you play with your feet. The method works elsewhere, but I'd need to learn what the numbers mean there." },
   },
@@ -221,7 +221,7 @@ export const roles: Record<string, Role> = {
   },
   'operations-coordinator': {
     title: 'Operations Coordinator', art: 'ticket',
-    story: { title: 'The busy hours', text: 'At Quest, on campus, I served customers, helped with food prep and kept things stocked and clean, often at the same time. At AMNIL I kept five banking projects moving with people from five different teams. Both come down to knowing what has to happen next.', href: '/project-manager/', link: 'See the Project manager page' },
+    story: { title: 'The busy hours', text: 'At Quest, on campus, I served customers, helped with food prep and kept things stocked and clean, often at the same time. At AMNIL I kept five banking projects moving with people from five different teams. Both come down to knowing what has to happen next.', href: '/work/#other-jobs', link: 'See my other jobs' },
     start: [['Write down who to call', 'Half of coordinating is knowing who can say yes.'], ['Keep one shared calendar', "If it isn't on it, it isn't happening."], ['Close the loop every Friday', 'What got done, what slipped, and who needs to know.']],
     ask: { q: 'Are you organised?', a: "I worked through most of my bachelor's degree and still graduated with First Class Honours. That takes a calendar." },
   },
@@ -270,7 +270,7 @@ export const roles: Record<string, Role> = {
   },
   'technical-writer': {
     title: 'Technical Writer', art: 'envelope',
-    story: { title: 'Documents people build from', text: 'At AMNIL I wrote the requirements, drew the workflows in Lucidchart and sketched the screens in Figma and Balsamiq. For CanCook I wrote a full specification, with use case, class and sequence diagrams.', href: '/business-analyst/', link: 'See the Business analyst page' },
+    story: { title: 'Documents people build from', text: 'At AMNIL I wrote the requirements, drew the workflows in Lucidchart and sketched the screens in Figma and Balsamiq. For CanCook I wrote the first version of the spec and drew the use case, class and sequence diagrams.', href: '/business-analyst/', link: 'See the Business analyst page' },
     start: [['Do the task using only the docs', "Each time I get stuck, that's a missing sentence."], ['Delete before I add', 'Two pages that disagree are worse than none.'], ['Put the answer first', 'The reasons can go further down.']],
     ask: { q: 'What makes documentation good?', a: "You find the answer in under a minute and don't need to ask anyone." },
   },

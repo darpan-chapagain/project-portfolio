@@ -117,7 +117,7 @@ export const places: { id: string; name: string; when: string; color: string; di
         machine: 'Models that predict goals and passes, from data with 99,746 shots.',
       } },
       { id: 'cancook', name: 'CanCook', links: {
-        clear: 'Wrote the requirements and drew the diagrams for the team.',
+        clear: 'Gathered the requirements and wrote the first version of the spec.',
         code: 'Built API features and database tables in TypeScript.',
       } },
       { id: 'reps', name: 'Rep counter', links: {
@@ -250,7 +250,7 @@ export const jobs: Job[] = [
   { id: 'forward-deployed-engineer', name: 'Forward deployed engineer', group: 'building', needs: ['trust', 'code', 'steps'], from: ['banks', 'shopify', 'accounts'],
     sum: "Sixteen banks taught me to work inside someone else's rules. Shopify sellers taught me to fix it while they wait." },
   { id: 'full-stack-developer', name: 'Full-stack developer', group: 'building', needs: ['code', 'clear', 'split'], from: ['cancook', 'shopify'],
-    sum: 'CanCook runs on NestJS, Next.js and PostgreSQL. I built API features and tables for it, and wrote the requirements.' },
+    sum: 'CanCook runs on NestJS, Next.js and PostgreSQL. I built API features and tables for it, and wrote the first version of the spec.' },
   { id: 'mobile-developer', name: 'Mobile developer', group: 'building', needs: ['code', 'check', 'plan'], from: ['fittracker', 'banks'],
     sum: 'FitTracker is my own Android app. Before that I managed mobile banking for 16 banks, with 100,000+ users.' },
   { id: 'integration-engineer', name: 'Integration engineer', group: 'building', needs: ['code', 'split', 'steps'], from: ['shopify', 'access', 'migration'],
@@ -308,7 +308,7 @@ export const jobs: Job[] = [
   { id: 'instructional-designer', name: 'Learning designer', group: 'people', needs: ['clear', 'steps', 'prove'], from: ['hivelaya', 'internship'],
     sum: "Hivelaya takes a learner from course to quiz to certificate to job. I managed the build, and I've designed a real training program too." },
   { id: 'technical-writer', name: 'Technical writer', group: 'people', needs: ['clear', 'steps', 'code'], from: ['accounts', 'cancook'],
-    sum: 'Requirements for banks at work, and a full spec for CanCook. I write it so nobody has to ask twice.' },
+    sum: 'Requirements for banks at work, and the first version of the spec for CanCook. I write it so nobody has to ask twice.' },
   { id: 'ux-designer', name: 'UX designer', group: 'people', needs: ['listen', 'steps', 'prove'], from: ['support', 'accounts', 'talk'],
     sum: 'Wireframes for banking products in Figma and Balsamiq, and a talk on fixing a website by watching how people use it.' },
   { id: 'community-manager', name: 'Community and events', group: 'people', needs: ['plan', 'found', 'trust'], from: ['nsa', 'internship', 'dining'],

@@ -1,6 +1,6 @@
 # Project Portfolio: Darpan Chapagain
 
-This repository documents the professional and academic projects I have worked on across fintech systems, enterprise platforms, distributed applications, mobile and on-device AI, game systems, computer vision, and high-performance computing.
+This repository documents the professional and academic projects I have worked on across fintech systems, enterprise platforms, distributed applications, machine learning, mobile apps, game systems, computer vision, and high-performance computing.
 
 The focus of this portfolio is on:
 
@@ -133,7 +133,7 @@ The system sits behind a single internal interface that abstracts away which und
 - Delivery analytics and logging for full visibility into message outcomes
 
 **Results**
-- Achieved 99.5%+ delivery rate with zero delivery dropouts
+- Delivery rate above 99.5%
 - Reduced operational overhead for message handling
 
 **Tech Stack:** PHP, REST APIs, Messaging Queues
@@ -257,38 +257,59 @@ Migration ran in controlled phases rather than as a single cutover event: a vali
 
 ## Independent & Academic Projects
 
-### FitTracker: Local First, On Device AI Fitness Tracker
-**Domain:** Mobile, On Device AI/ML
+### FitTracker: A Fitness App That Keeps Your Data on Your Phone
+**Domain:** Mobile, Health and Fitness
 **Role:** Solo Developer (personal project)
 
 **Problem**
-Most AI powered fitness apps require sending personal health and dietary data to a cloud backend, which means ongoing hosting costs, privacy exposure, and no functionality without an internet connection.
+Most fitness apps send what you eat and how you train to a server. That means a monthly bill for whoever runs it, a privacy question for you, and an app that stops working when the signal does.
 
 **Constraints**
-- Zero cloud backend, zero recurring hosting cost
-- All inference and data storage fully on device
-- Nutrition figures must be accurate, not hallucinated by a language model
+- No server and no hosting bill
+- Everything you log stays on the phone
+- Nutrition numbers have to be right, so no model is allowed to make them up
 
 **How It Was Built**
-The app runs a quantized Gemma 2B model directly on the phone via Google's MediaPipe LLM Inference API, so natural language logging like "had chicken breast and rice for lunch" is parsed entirely on device with nothing sent to a server. The key architectural decision was keeping the LLM's job narrow: it only extracts structured meaning from free text (what food, how much). Every actual nutrition and macro number comes from a verified, locally cached Open Food Facts database lookup, not from the model, which removes the model's ability to hallucinate a calorie count.
+The first version was a native Android app in Kotlin and Jetpack Compose. I rebuilt it in TypeScript and React. Dexie keeps everything in a database on the phone, and Capacitor turns it into an Android app, with some Kotlin where the phone needs it.
 
-On top of that sits a deterministic nutrition engine using the Müller BMR formula (based on lean and fat mass rather than just height and weight), with goal driven macro targets for cutting, bulking, or recomposition, plus a rule based workout progression engine and a constraint based weekly meal planner. All of this is built on a normalized 10 entity relational schema behind a repository pattern, with a local first data pipeline that falls back to an API only when a food isn't already cached, keeping the app usable fully offline after initial data population.
+Every calorie comes from Open Food Facts, a food database that the app checks and keeps a local copy of. Daily targets use the Müller formula, which looks at lean and fat mass instead of only height and weight, and they change with your goal.
 
-**Key Technical Details**
-- On device LLM inference (Gemma 2B, quantized) via MediaPipe, zero data leaving the device
-- Hybrid AI/deterministic architecture: LLM parses language only, verified database supplies all nutrition data
-- Local first data pipeline with on demand API fallback and permanent caching
-- Müller BMR based nutrition engine with goal driven, adaptive macro targeting
-- Rule based workout progression engine and constraint based weekly meal planner
-- Normalized 10 entity relational schema with strict repository pattern data access
-- Custom Jetpack Compose design system (typography, color tokens, spring physics motion, 15+ reusable components)
-- Play Store native subscription billing with tiered feature gating; scheduled reminders via WorkManager/AlarmManager
+**Still in Development**
+- Logging a meal in plain words, like "chicken and rice for lunch", with a small Gemma model that runs on the phone. It will only read the sentence. The numbers will still come from the database.
+- The workout progression engine and the weekly meal planner
+- Reminders and a paid tier
 
 **Results**
-- Fully offline Android app with no recurring hosting cost
-- No user data ever leaves the device
+- I use it myself, on my own phone
+- No server, so no hosting bill
+- What you log stays on your phone
 
-**Tech Stack:** Kotlin, Jetpack Compose, Room (SQLite), Retrofit, MediaPipe (on device LLM/Gemma 2B), Navigation Compose, Coroutines/Flow, WorkManager, Play Billing, MVVM/Repository Pattern
+**Tech Stack:** TypeScript, React, Capacitor, Dexie, Kotlin
+
+---
+
+### Football Goal and Pass Prediction: How Good Was That Chance?
+**Domain:** Machine Learning, Sports Data
+**Role:** Team Lead, team of three
+
+**Problem**
+Some shots are far better chances than others, and a scoreline shows none of that. We wanted a model that puts a number on every shot and every pass.
+
+**How It Was Built**
+The data comes from StatsBomb, with 99,746 shots in it. We trained two kinds of neural network. An MLP takes a fixed list of facts. Deep Sets is made for things that have no fixed order, like a group of players.
+
+The part I care about most is the test. Shots from one match look alike. If a match lands in both training and testing, the score lies. So every match sits on one side only, and the models never saw a game they were tested on.
+
+**My Part**
+- Led the team of three
+- Built the data loading, the split by match and the evaluation
+- Built the MLP and the Deep Sets model
+
+**Results**
+- Test AUC of 0.80 for goals and 0.89 for passes, where 0.5 is a coin flip
+- 99,746 shots, with whole matches held back for the test
+
+**Tech Stack:** Python, PyTorch
 
 ---
 
@@ -321,20 +342,49 @@ Debugging highlights included tracking down a scene transition trigger loop caus
 
 ---
 
+### CanCook: A Cooking Platform That Checks Your Pantry First
+**Domain:** Web Platforms, Full Stack
+**Role:** Full Stack Developer, team of three
+
+**Problem**
+You find a recipe, start cooking, and then notice you're missing half of it. CanCook checks your pantry before you start.
+
+**How It Was Built**
+There are four kinds of people on it: guests, registered cooks, grocery admins and system admins. Cooks keep a pantry, write recipes and follow them step by step with timers. Grocery admins run a store, with products, stock and a list of what's running low.
+
+The pages are Next.js and React. Behind them is a NestJS API, with TypeORM and PostgreSQL. Every route checks your role before it answers.
+
+**My Part**
+- Built the grocery side: the store page, and adding, editing and restocking products
+- Built API features and database tables
+- Gathered the requirements and wrote the first version of the spec
+- Drew the use case, class and sequence diagrams
+
+**Key Technical Details**
+- Role guards on the API, so a cook can't open an admin route
+- A pantry check before cooking starts
+- If one step of a stock change fails, all of it is undone
+- Sign-in with JWT, password reset by one-time code, and a lock after too many wrong tries
+
+**Tech Stack:** TypeScript, NestJS, Next.js, React, PostgreSQL, TypeORM
+
+---
+
 ### Real Time Pose Analysis & Exercise Quality Tracking System
 **Domain:** Computer Vision
-**Role:** Developer
+**Role:** Developer, team of two
 
 **Problem**
 Fitness tracking systems often lack real time feedback on exercise form and quality, leaving users to guess whether they're performing a movement correctly.
 
 **How It Was Built**
-The system tracks body landmarks per frame and computes joint angles from their geometric relationships (e.g., the angle at the elbow or knee) rather than relying on raw pixel positions, which makes the tracking robust to camera distance and angle. A state machine tracks each repetition through its phases (starting position, contraction, extension) using angle thresholds, so a rep only counts once it passes through the full expected range of motion, and the live feedback loop flags form issues (e.g., incomplete range of motion) in real time.
+The system tracks body landmarks per frame and computes joint angles from their geometric relationships (e.g., the angle at the elbow or knee) rather than relying on raw pixel positions, which makes the tracking robust to camera distance and angle. A state machine tracks each repetition through its phases (starting position, contraction, extension) using angle thresholds, so a rep only counts once it passes through the full expected range of motion, and the live feedback loop flags form issues (e.g., incomplete range of motion) in real time. It was built around bicep curls, and it reads an AprilTag on the dumbbell to tell a 5 lb weight from a 10 lb one.
 
 **Key Technical Details**
 - Joint angle computation using geometric relationships between tracked landmarks
 - State based repetition counting driven by angle thresholds across the full movement range
 - Real time feedback loop for exercise form quality
+- AprilTag on the dumbbell, so the app knows the weight
 
 **Tech Stack:** Python, MediaPipe, OpenCV
 
@@ -348,14 +398,140 @@ The system tracks body landmarks per frame and computes joint angles from their 
 Solving the Traveling Salesman Problem for large, real world location datasets is computationally expensive on a single machine, since the search space grows factorially with the number of points.
 
 **How It Was Built**
-The distance matrix between all location pairs is generated using the Haversine formula (great circle distance), then the optimization search is parallelized across an HPC cluster using SLURM for job scheduling, splitting the search space across compute nodes. The same workload was also run on AWS to compare parallel execution performance and cost across a traditional HPC cluster versus elastic cloud compute.
+The distance matrix between all location pairs is generated using the Haversine formula (great circle distance), then the optimization search is parallelized across an HPC cluster using SLURM for job scheduling, splitting the search space across compute nodes. It ran in three places at once: a Wright State cluster, the Pitzer cluster at the Ohio Supercomputer Center, and AWS EC2. That made it possible to compare speed and cost between a cluster and the cloud on the same problem.
 
 **Key Technical Details**
 - Haversine formula based distance matrix generation for geographic coordinates
 - Parallel search execution across an HPC cluster via SLURM job scheduling
-- Performance and cost comparison across HPC cluster and AWS cloud execution
+- One search on two clusters and AWS EC2 at the same time
+- Speed and cost compared between the clusters and the cloud
 
-**Tech Stack:** Python, SLURM, AWS, HPC
+**Tech Stack:** Python, SLURM, AWS EC2, HPC
+
+---
+
+### Web App for Managing Cluster Jobs
+**Domain:** Cloud, High Performance Computing
+**Role:** Developer
+
+**Problem**
+Running work on a supercomputer usually means a terminal, a job script and the right commands. That keeps a lot of people out.
+
+**How It Was Built**
+A Django app on AWS talks to Pitzer, a cluster at the Ohio Supercomputer Center. You look after your jobs from a web page, and the app deals with the cluster for you.
+
+**Key Technical Details**
+- Django web app, hosted on AWS
+- Controls jobs on the Pitzer cluster at the Ohio Supercomputer Center
+- No command line needed
+
+**Tech Stack:** Python, Django, AWS, SLURM
+
+---
+
+### Flu Survey Model: Logistic Regression From Scratch
+**Domain:** Machine Learning, Health Data
+**Role:** Class project, Wright State
+
+**Problem**
+A library can fit this model in one line. I wanted to know what happens inside that line.
+
+**How It Was Built**
+I wrote logistic regression by hand in Python, without a machine learning library doing the work. Then I trained and tested it on a flu survey of 410 students.
+
+A score needs something to beat. So I also scored the lazy answer, where everyone gets the most common result.
+
+**Results**
+- 82.9% accuracy
+- 79.3% for giving everyone the same answer, so the real gain is 3.6 points
+
+**Tech Stack:** Python
+
+---
+
+### Newborn Birthweight Analysis: What Goes With a Smaller Baby
+**Domain:** Statistics, Health Data
+**Role:** Class project, Wright State
+
+**Problem**
+Which things about a pregnancy go along with a lower birthweight?
+
+**How It Was Built**
+I worked through 598 birth records in SPSS. First came the shape of the data. A few very small babies pull the average down, so it isn't a neat bell curve, and the tests agreed.
+
+Then I compared groups, each with a 95% confidence interval: mothers who smoked and mothers who didn't, then single babies, twins and triplets.
+
+**Results**
+- Babies of mothers who smoked were about 221 g lighter on average, a small to moderate difference
+- Twins averaged 2,209 g, against 3,293 g for single babies
+- There were only 4 triplets, too few to say anything about them
+
+**What It Doesn't Say**
+This shows what goes together in one set of records. It doesn't prove that one thing caused the other.
+
+**Tech Stack:** SPSS
+
+---
+
+### Artwork Image Clustering: Sorting Paintings Without Labels
+**Domain:** Data Science, Computer Vision
+**Role:** Class project, Wright State
+
+**Problem**
+Can a computer group paintings by how they look, if nobody tells it what's in them?
+
+**How It Was Built**
+I took 100 images from WikiArt, turned each one into numbers with a pretrained network, and grouped them with K-means. I did it with two networks. VGG-16 is a general one. The other, Painters, is made for art.
+
+You'd expect the art one to win. It didn't. The best split was also the simplest, with only two groups. One of them held a harbour full of ships and a portrait of someone with a violin. To us they have nothing in common. To the computer, both were warm and brown.
+
+**Results**
+- VGG-16 scored 0.124 and the art network 0.061, on a scale where 1 is a perfect split
+- Both scores are low. The groups overlap, and I said so in the report
+
+**Tech Stack:** Python, Orange, VGG-16, K-means
+
+---
+
+### Credit Union Analytics Dashboard
+**Domain:** Business Intelligence
+**Role:** Personal project
+
+**Problem**
+Member data is only useful if someone can read it between two meetings.
+
+**How It Was Built**
+A Power BI dashboard that splits a credit union's members into groups and puts the numbers on a page. The data is simulated, so no real member is in it.
+
+**Key Technical Details**
+- Members split into groups that can be compared
+- Built on simulated data
+
+**Tech Stack:** Power BI
+
+---
+
+### Portfolio Website and Games
+**Domain:** Web, Games
+**Role:** Personal project
+
+**Problem**
+A resume is a list. I wanted something that shows how I think, and that people remember the next day.
+
+**How It Was Built**
+My career is told a few ways here: a resume page, a cut-paper storyboard and two browser games. In one you tap, drag and draw through a sketchbook. In the other you run, jump and throw paper planes. The Jack of all trades page maps the things I've done to the jobs they add up to, with a sentence of proof on every line.
+
+The site is static, so it loads fast. It runs on Cloudflare.
+
+**Key Technical Details**
+- Two games on canvas, for keyboard, mouse and touch
+- An automatic test that opens every page in light and dark, then plays both games to the end
+- Works on small and slow phones, and turns the extras off when a device can't keep up
+
+**Results**
+- The platform game went from an idea to live in two days
+
+**Tech Stack:** Astro, TypeScript, CSS, Canvas, Cloudflare Workers
 
 ---
 

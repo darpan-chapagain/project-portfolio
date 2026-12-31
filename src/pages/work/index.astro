@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import Doodle from '../../components/Doodle.astro';
 import Sky from '../../components/Sky.astro';
 import Stubs from '../../components/Stubs.astro';
-import { person, roles, toolkit, education, certifications } from '../../data/site';
+import { person, roles, otherJobs, toolkit, education, certifications } from '../../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const byId = (id: string) => projects.find((p) => p.id === id)!;
@@ -15,7 +15,7 @@ const groups = [
   { id: 'all', label: 'All' },
   { id: 'fintech', label: 'Fintech' },
   { id: 'platforms', label: 'Platforms' },
-  { id: 'ai', label: 'AI and vision' },
+  { id: 'ai', label: 'AI and data' },
   { id: 'games', label: 'Games and systems' },
 ] as const;
 const count = (g: string) => (g === 'all' ? projects.length : projects.filter((p) => p.data.group === g).length);
@@ -57,8 +57,8 @@ const sections = [
     blocks: [
       {
         id: 'on-my-own',
-        company: 'On my own',
-        titles: 'Built solo and at Wright State University',
+        company: 'On my own and at Wright State',
+        titles: 'Personal projects, and work from my master\'s at Wright State',
         when: ['2025 to now'],
         place: 'Fairborn, Ohio',
         art: 'biplane',
@@ -82,7 +82,7 @@ function sentence(t: string) { return t.charAt(0) + t.slice(1).toLowerCase(); }
 
 let n = 0;
 ---
-<Base title="Fintech, AI and Shopify Projects, and Resume" description="Banking platforms, compliance automation, Shopify apps and on-device AI: what Darpan Chapagain has shipped and built, and how each one works.">
+<Base title="Fintech, AI and Shopify Projects, and Resume" description="Banking platforms, Shopify apps, machine learning and an Android app: what Darpan Chapagain has shipped and built, and how each one works.">
   <section class="head has-sky">
     <Sky
       roomy
@@ -97,7 +97,7 @@ let n = 0;
     <div class="wrap">
       <h1 class="display echo">Projects</h1>
       <p class="intro">
-        {projects.length} things I've shipped or built, set out like my resume: {industry} in industry, {projects.length - industry} on my own.
+        {projects.length} things I've shipped or built, set out like my resume: {industry} in industry, {projects.length - industry} on my own or at Wright State.
         Open any line for the problem, how it was built and what changed.
       </p>
 
@@ -179,6 +179,19 @@ let n = 0;
           ))}
         </section>
       ))}
+
+      <section class="part" id="other-jobs" aria-labelledby="part-other">
+        <h2 id="part-other" class="part-title display">Other jobs</h2>
+        <ul class="edu other">
+          {otherJobs.map((j) => (
+            <li>
+              <p class="degree">{j.title}</p>
+              <p>{j.where}</p>
+              <p class="muted">{j.when}. {j.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section class="part" aria-labelledby="part-skills">
         <h2 id="part-skills" class="part-title display">Skills</h2>

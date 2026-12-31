@@ -104,6 +104,12 @@ export const roles: Role[] = [
   },
 ];
 
+// Smaller jobs, shown as short lines on the Work page.
+export const otherJobs = [
+  { when: '2026', title: 'Student worker, campus dining', where: 'Quest Food Management, Wright State', text: 'Served customers in the busy hours, helped with food prep, and kept things stocked and clean alongside the kitchen staff.' },
+  { when: 'Feb to Mar 2024', title: 'Social media manager, part-time', where: 'Shangrila Hotel Training Center, Nepal', text: 'Ran Instagram, Facebook and LinkedIn, and designed the campaign posts in Canva.' },
+];
+
 // Banks and financial institutions I've shipped for. Text only, no logos.
 export const clients = [
   'Nabil Bank', 'NIMB', 'Nepal Bank', 'ADBL', 'Everest Bank', 'Citizens Bank', 'Muktinath', 'Shangrila', 'Mahalaxmi',
@@ -115,22 +121,22 @@ export const education = [
     school: 'Wright State University',
     place: 'Fairborn, Ohio',
     when: 'Expected December 2027',
-    detail: 'GPA 4.00 / 4.00',
+    detail: 'GPA 4.00 / 4.00. Thesis planned for 2027, on how people talk about the measles vaccine on Reddit',
   },
   {
     degree: 'B.Sc. (Hons) Computing, First Class Honours',
     school: 'Islington College, London Metropolitan University',
     place: 'Kathmandu, Nepal',
     when: 'December 2023',
-    detail: 'US GPA equivalent 3.98 / 4.00',
+    detail: 'US GPA equivalent 3.98 / 4.00. Final year project: Work On Lancing, built in Laravel',
   },
 ];
 
 // Add a url to show a "verify" link next to a certificate.
 export const certifications: { name: string; issuer: string; url?: string }[] = [
-  { name: 'Product Manager Professional Certificate', issuer: 'IBM, 2026', url: 'https://www.coursera.org/account/accomplishments/specialization/BQM3E0YK87C5' },
+  { name: 'Product Manager Professional Certificate', issuer: 'IBM, August 2026', url: 'https://www.coursera.org/account/accomplishments/specialization/BQM3E0YK87C5' },
   { name: 'Agile Project Management', issuer: 'Google, on Coursera', url: 'https://www.coursera.org/account/accomplishments/verify/MWUPJFA6H3P2' },
-  { name: 'AI Essentials', issuer: 'Google, 2024', url: 'https://www.coursera.org/account/accomplishments/verify/E62F7CW6MAGQ' },
+  { name: 'AI Essentials', issuer: 'Google, July 2024', url: 'https://www.coursera.org/account/accomplishments/verify/E62F7CW6MAGQ' },
   { name: 'Scrum Master Training', issuer: 'Proshore' },
   { name: 'PHP Development Training', issuer: 'Proshore' },
 ];
@@ -147,7 +153,7 @@ export const selectedWork: { id: string; line: string }[] = [
   },
   {
     id: 'fittracker',
-    line: 'An LLM (Gemma 2B) running on the phone. Fully offline, nothing leaves the device',
+    line: 'My own Android app. What you eat and how you train stays on your phone',
   },
 ];
 
@@ -162,12 +168,14 @@ export const recognition = [
 // Each note becomes a yellow sticky note on the How I build page, and a skills line on the Work page.
 export const toolkit = [
   { heading: 'Product', items: 'User stories, backlogs, sprint planning, Scrum and LeSS, BRDs and SRS docs, KPIs' },
-  { heading: 'Banking', items: 'Core banking integrations, maker-checker flows, CDD and ECDD compliance' },
-  { heading: 'Build', items: 'PHP and Laravel, Python, JavaScript, SQL, REST APIs, Kotlin, C#' },
-  { heading: 'Data and infra', items: 'MySQL, Oracle, PostgreSQL, Redis, RabbitMQ, AWS, SLURM' },
-  { heading: 'AI and vision', items: 'MediaPipe, OpenCV, NumPy, on-device LLMs (Gemma 2B)' },
-  { heading: 'Commerce', items: 'Shopify, WooCommerce, Etsy, Amazon, eBay APIs' },
-  { heading: 'Tools', items: 'Jira, Confluence, ClickUp, Figma, Balsamiq, Lucidchart, Mixpanel' },
+  { heading: 'Banking', items: 'Core banking integrations, maker-checker flows, CDD and ECDD, PEP and blacklist checks' },
+  { heading: 'Build', items: 'PHP and Laravel, Python, Django, TypeScript, React, Next.js, NestJS, SQL, REST APIs, Kotlin, C#' },
+  { heading: 'Data', items: 'MySQL, Oracle, PostgreSQL, Redis, RabbitMQ, pandas, Power BI, SPSS' },
+  { heading: 'AI and vision', items: 'PyTorch, scikit-learn, XGBoost, SHAP, NumPy, MediaPipe, OpenCV' },
+  { heading: 'Cloud and clusters', items: 'AWS EC2, SLURM, Singularity, Cloudflare Workers' },
+  { heading: 'Commerce', items: 'Shopify, WooCommerce, Etsy, Amazon, eBay and Faire APIs' },
+  { heading: 'Support and marketing', items: 'HelpScout, Hotjar, Mixpanel, SEO, Canva, social media' },
+  { heading: 'Tools', items: 'Jira, Confluence, ClickUp, Figma, Balsamiq, Lucidchart' },
   { heading: 'Languages', items: 'Nepali, English, Hindi' },
 ];
 
@@ -260,8 +268,8 @@ export const board: { column: string; hint: string; cards: BoardCard[] }[] = [
       {
         from: 'Independent',
         title: 'The model reads. The data decides.',
-        body: 'The on-device LLM only parses what you ate. Every calorie comes from a verified database.',
-        metric: 'Gemma 2B, on the phone',
+        body: 'A small model will read what you ate, in your own words. Every calorie comes from a verified database.',
+        metric: 'AI logging in development',
         project: 'fittracker',
       },
       {
@@ -294,8 +302,8 @@ export const board: { column: string; hint: string; cards: BoardCard[] }[] = [
       {
         from: 'Independent',
         title: 'Price it before you scale it',
-        body: 'The same route search ran on an HPC cluster and on AWS, compared on speed and cost.',
-        metric: 'HPC vs AWS',
+        body: 'One route search ran on two clusters and on AWS at the same time, compared on speed and cost.',
+        metric: '3 places at once',
         project: 'high-performance-route-optimization',
       },
     ],

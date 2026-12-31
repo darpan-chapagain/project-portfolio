@@ -12,7 +12,10 @@ Status key: `todo`, `waiting on Darpan`, `done`.
 | Check the three Coursera verify links | waiting on Darpan | He clicks each on the Work page and confirms it opens the right certificate. Agents can't fetch Coursera. |
 | Update the Google Drive master resume certifications | waiting on Darpan | The "00_Master_Resume.md" Google Doc lists all five certifications with links (see Work page). Needs the Google Docs connector turned on. Not a repo change. |
 | Add automated checks | done (2026-12-28) | A `scripts/check/` Playwright smoke test (build, serve `dist`, load every page at desktop and phone sizes in both themes, fail on page errors or sideways overflow, start the game and teleport through the levels with `?debug`), plus a GitHub Action that runs it on every push to `website`. Cloudflare still deploys on push; the Action is the safety net. |
-| Role pages and the network of 62 jobs | waiting on Darpan | Built on the local branch, not live. He approves the words in `src/data/web.ts`, `src/data/seo.ts` and `src/data/roles.ts`, and says yes to pushing. "Open to internships and full-time roles" is approved. The site never says AI wrote its code (his rule). |
+| Sync the site with the December 2026 master resume | done (2026-12-31) | Eight projects added (20 in total), FitTracker, the rep counter and the route search corrected, thesis, skills, certificate dates, Quest and the social media job added. Work On Lancing is a line under Education, because there are no details to write a page from. An older version of this work from 2026-12-29 sits unpushed in another chat. Don't push that one. |
+| Role pages and the network of 62 jobs | done (2026-12-31) | Live at `/jack-of-all-trades/`, with a page for every job. After a few weeks, look at Search Console and hide the pages that get nothing. |
+| Link to the map from the home page | **Ask first** | It is only in the Work menu and the footer. Suggested 2026-12-31, he hasn't answered. |
+| Google Search Console, Bing and the `www` rule | waiting on Darpan | He adds the site to both and sends `www` to the main address in Cloudflare. Then submit `sitemap-index.xml`. This is the next piece of work he asked for. |
 
 ## Phase 1: Writing goes live
 

@@ -10,10 +10,18 @@ export const projectSeo: Record<string, { title: string; description: string }> 
   'learning-management-and-job-matching-platform': { title: 'Hivelaya: Learning and Job Matching Platform', description: 'Courses, skill checks, a resume builder and job matches in one platform, used by thousands of learners across Nepal.' },
   'e-commerce-marketplace-integration-and-synchronization-platform': { title: 'Shopify Sync Apps for Etsy, eBay and Faire', description: 'Five live Shopify apps that keep listings, stock and orders in sync. Rating up from 4.5 to 4.8, support tickets down 30%.' },
   'large-scale-banking-data-migration-and-validation': { title: 'Banking Data Migration: 100,000+ Records', description: 'How we moved 100,000+ customer records to a new banking system with zero data loss and zero rollbacks.' },
-  fittracker: { title: 'FitTracker: On-Device AI Fitness App', description: 'An Android fitness tracker that keeps your data on your phone. Food logging with Gemma, running on the device, is in development.' },
+  fittracker: { title: 'FitTracker: Private Android Fitness App', description: 'An Android fitness tracker that keeps your data on your phone. Food logging with Gemma, running on the device, is in development.' },
   'himal-ash': { title: 'Himal Ash: 2D Action Game in Unity 6', description: 'A 2D action platformer in Unity 6 and C#. Three connected levels and a boss arena, built in about two weeks.' },
   'real-time-pose-analysis-and-exercise-quality-tracking-system': { title: 'Exercise Rep Counter with MediaPipe', description: 'A Python rep counter and form checker built with MediaPipe and OpenCV. It uses joint angles, so camera distance matters less.' },
-  'high-performance-route-optimization': { title: 'Traveling Salesman on HPC and AWS', description: 'One route search run on an HPC cluster and on AWS, then compared on speed and cost. Built with Python and SLURM.' },
+  'high-performance-route-optimization': { title: 'Traveling Salesman on HPC and AWS', description: 'One route search run on two clusters and AWS at the same time, then compared on speed and cost. Built with Python and SLURM.' },
+  'football-goal-and-pass-prediction': { title: 'Football Goal and Pass Prediction', description: 'Neural networks that say how likely a shot is to go in. Built on 99,746 StatsBomb shots, with a test AUC of 0.80 for goals and 0.89 for passes.' },
+  cancook: { title: 'CanCook: NestJS and Next.js Cooking App', description: 'A cooking platform that checks your pantry before you start. A team project in NestJS, Next.js and PostgreSQL by Darpan Chapagain and two others.' },
+  'web-app-for-managing-cluster-jobs': { title: 'Django App for Supercomputer Jobs', description: 'A Django web app on AWS that controls jobs on the Pitzer cluster at the Ohio Supercomputer Center, with no command line needed.' },
+  'flu-survey-model': { title: 'Logistic Regression From Scratch', description: 'Logistic regression written by hand in Python and tested on a flu survey of 410 students. It scored 82.9%, against 79.3% for the lazy answer.' },
+  'newborn-birthweight-analysis': { title: 'Birthweight Analysis in SPSS', description: 'What goes with a lower birthweight? An SPSS study of 598 birth records, looking at smoking, twins and triplets, with confidence intervals.' },
+  'artwork-image-clustering': { title: 'Clustering Paintings with VGG-16', description: 'Grouping 100 WikiArt paintings with K-means. A general network, VGG-16, did better than one made for art, and both scores were low.' },
+  'credit-union-analytics-dashboard': { title: 'Credit Union Dashboard in Power BI', description: 'A Power BI dashboard that splits credit union members into groups and puts the numbers on a page. Built on simulated data.' },
+  'portfolio-website-and-games': { title: 'This Website and Its Two Games', description: 'How this portfolio works: a resume, a cut-paper storyboard, two browser games and a map of jobs, on a fast static site.' },
 };
 
 export type Focus = {
@@ -82,20 +90,20 @@ export const focus: Focus[] = [
   },
   {
     slug: 'ai-developer', label: 'AI developer', art: 'pose',
-    title: 'AI Developer: On-Device AI, ML and Vision | Darpan Chapagain',
-    description: 'AI projects by Darpan Chapagain: an on-device LLM on Android, a MediaPipe rep counter, and football models built on 99,746 shots.',
+    title: 'AI Developer: Machine Learning and Vision | Darpan Chapagain',
+    description: 'AI projects by Darpan Chapagain: football models built on 99,746 shots, a MediaPipe rep counter, and an on-phone food log in development.',
     h1: 'AI developer',
-    lead: 'I build AI that does a real job and can be checked. So far that means language models on a phone, computer vision for exercise, and prediction models in PyTorch.',
+    lead: 'I build AI that does a real job and can be checked. So far that means prediction models in PyTorch and computer vision for exercise. A language model that runs on the phone is in the works.',
     proof: [
       { n: '99,746', text: 'football shots in the data behind my goal predictor' },
       { n: '0.89 AUC', text: 'on test data, predicting if a pass succeeds' },
       { n: 'Full reps only', text: 'My rep counter measures joints, so half a curl never counts' },
     ],
     work: [
-      { title: 'A language model on an Android phone', text: 'FitTracker runs Gemma 2B through MediaPipe to turn "chicken and rice for lunch" into a food log. Nothing is sent to a server. This part is still in development.', project: 'fittracker' },
+      { title: 'A language model on an Android phone', text: 'FitTracker is getting a small Gemma model that turns "chicken and rice for lunch" into a food log, right on the phone. This part is still in development.', project: 'fittracker' },
       { title: 'Counting reps with a camera', text: 'Python, MediaPipe and OpenCV track your joints and measure the angles. A rep only counts when you finish the full movement.', project: 'real-time-pose-analysis-and-exercise-quality-tracking-system' },
-      { title: 'Predicting goals and passes', text: 'I led a team of three on this one. We split the data by match so the test was fair. The models reached a test AUC of 0.80 for goals and 0.89 for passes.' },
-      { title: 'Big searches on a cluster', text: 'The same route problem, run on an HPC cluster and on AWS, compared on speed and cost.', project: 'high-performance-route-optimization' },
+      { title: 'Predicting goals and passes', text: 'I led a team of three on this one. We split the data by match so the test was fair. The models reached a test AUC of 0.80 for goals and 0.89 for passes.', project: 'football-goal-and-pass-prediction' },
+      { title: 'Big searches on a cluster', text: 'One route search, run on two clusters and AWS at the same time, then compared on speed and cost.', project: 'high-performance-route-optimization' },
     ],
     tools: 'Python, PyTorch, scikit-learn, XGBoost, SHAP, pandas, NumPy, MediaPipe, OpenCV, Kotlin, TypeScript, SLURM, AWS',
     questions: [
@@ -138,9 +146,9 @@ export const focus: Focus[] = [
       { n: '3 people', text: 'on the team I led to build it' },
     ],
     work: [
-      { title: 'The whole path, not just the model', text: 'For the football project I built the data loading, the split by match, the evaluation and the models: an MLP and Deep Sets.' },
+      { title: 'The whole path, not just the model', text: 'For the football project I built the data loading, the split by match, the evaluation and the models: an MLP and Deep Sets.', project: 'football-goal-and-pass-prediction' },
       { title: 'A split that keeps the test fair', text: "Shots from one match look alike. If a match lands in both training and test, the score lies. So each match goes to one side only." },
-      { title: 'From scratch, to know how it works', text: 'I wrote logistic regression by hand on a survey of 410 students. It scored 82.9%, against 79.3% for always guessing the common answer.' },
+      { title: 'From scratch, to know how it works', text: 'I wrote logistic regression by hand on a survey of 410 students. It scored 82.9%, against 79.3% for always guessing the common answer.', project: 'flu-survey-model' },
       { title: 'Making models fit on a phone', text: 'FitTracker is getting a small Gemma model that runs on the device. It is still in development.', project: 'fittracker' },
     ],
     tools: 'Python, PyTorch, scikit-learn, XGBoost, SHAP, pandas, NumPy, SLURM, Singularity, MediaPipe, SQL',
@@ -162,9 +170,9 @@ export const focus: Focus[] = [
       { n: '100', text: 'paintings grouped by how they look' },
     ],
     work: [
-      { title: 'What goes with birthweight', text: 'I analysed 598 newborn records in SPSS for a statistics project.' },
-      { title: 'Sorting paintings without labels', text: 'I grouped 100 WikiArt images. Features from a trained network gave cleaner groups than the simpler ones: a silhouette score of 0.124 against 0.061. Both are low, and I said so.' },
-      { title: 'A dashboard people can read', text: 'I built a credit union dashboard in Power BI, using simulated data.' },
+      { title: 'What goes with birthweight', text: 'I analysed 598 birth records in SPSS. Babies of mothers who smoked were about 221 g lighter on average. That is a link, and I was careful not to call it a cause.', project: 'newborn-birthweight-analysis' },
+      { title: 'Sorting paintings without labels', text: 'I grouped 100 WikiArt images. A general network, VGG-16, grouped them better than one made for art: a silhouette score of 0.124 against 0.061. Both are low, and I said so.', project: 'artwork-image-clustering' },
+      { title: 'A dashboard people can read', text: 'I built a credit union dashboard in Power BI, using simulated data.', project: 'credit-union-analytics-dashboard' },
       { title: 'Numbers that changed a product', text: 'At Digital Product Labs I turned support tickets into fixes. Tickets on the Shopify and Etsy sync fell 30%.', project: 'e-commerce-marketplace-integration-and-synchronization-platform' },
     ],
     tools: 'Python, pandas, NumPy, scikit-learn, SQL, SPSS, Power BI, SHAP, XGBoost, Mixpanel',
@@ -187,7 +195,7 @@ export const focus: Focus[] = [
     ],
     work: [
       { title: 'One search, three sets of machines', text: "I split a traveling salesman search across Wright State's cluster, the Ohio Supercomputer Center and AWS EC2, then compared speed and cost.", project: 'high-performance-route-optimization' },
-      { title: 'Cluster jobs from a browser', text: 'I built a Django app on AWS that manages jobs on the Ohio Supercomputer Center, so you can skip the command line.' },
+      { title: 'Cluster jobs from a browser', text: 'I built a Django app on AWS that manages jobs at the Ohio Supercomputer Center, so you can skip the command line.', project: 'web-app-for-managing-cluster-jobs' },
       { title: 'This website', text: 'It runs on Cloudflare. Every push goes live, and automatic checks test every page.', href: '/work/', link: 'See my work' },
       { title: 'Systems that expect failure', text: 'I managed a bank alert system over SMS and Viber. When one provider drops, the next takes over. More than 99.5% of messages arrive.', project: 'multi-channel-banking-notification-system' },
     ],
@@ -256,9 +264,9 @@ export const focus: Focus[] = [
     ],
     work: [
       { title: 'Code that shops rely on', text: 'I fixed bugs and shipped updates in PHP and Laravel, on apps that sync stock and orders between Shopify, Etsy and more.', project: 'e-commerce-marketplace-integration-and-synchronization-platform' },
-      { title: 'A web platform with a team', text: 'For CanCook, a cooking platform, I built API features and database tables in NestJS, Next.js and PostgreSQL.' },
+      { title: 'A web platform with a team', text: 'For CanCook, a cooking platform, I built API features and database tables in NestJS, Next.js and PostgreSQL.', project: 'cancook' },
       { title: 'An Android app on my own', text: 'FitTracker keeps all your data on your phone. I use it myself, and I am still building it.', project: 'fittracker' },
-      { title: 'A web app to manage a cluster', text: 'A Django app on AWS that controls jobs on the Ohio Supercomputer Center.' },
+      { title: 'A web app to manage a cluster', text: 'A Django app on AWS that controls jobs at the Ohio Supercomputer Center.', project: 'web-app-for-managing-cluster-jobs' },
     ],
     tools: 'PHP, Laravel, Python, Django, TypeScript, NestJS, Next.js, React, Kotlin, C#, REST APIs, MySQL, PostgreSQL, Redis, RabbitMQ, Git',
     questions: [

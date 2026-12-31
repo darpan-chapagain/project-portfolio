@@ -1,26 +1,22 @@
 ---
 title: "FitTracker"
 short: "FitTracker"
-tagline: "Local First, On Device AI Fitness Tracker"
+tagline: "A Fitness App That Keeps Your Data on Your Phone"
 kind: independent
 order: 9
-domain: "Mobile, On Device AI/ML"
+domain: "Mobile, Health and Fitness"
 role: "Solo Developer (personal project)"
-summary: "Most AI powered fitness apps require sending personal health and dietary data to a cloud backend, which means ongoing hosting costs, privacy exposure, and no functionality without an internet connection."
+summary: "Most fitness apps send what you eat and how you train to a server."
 results:
-  - "Fully offline Android app with no recurring hosting cost"
-  - "No user data ever leaves the device"
+  - "I use it myself, on my own phone"
+  - "No server, so no hosting bill"
+  - "What you log stays on your phone"
 stack:
+  - "TypeScript"
+  - "React"
+  - "Capacitor"
+  - "Dexie"
   - "Kotlin"
-  - "Jetpack Compose"
-  - "Room (SQLite)"
-  - "Retrofit"
-  - "MediaPipe (on device LLM/Gemma 2B)"
-  - "Navigation Compose"
-  - "Coroutines/Flow"
-  - "WorkManager"
-  - "Play Billing"
-  - "MVVM/Repository Pattern"
 company: "Personal project"
 art: "dumbbell"
 group: "ai"
@@ -28,28 +24,24 @@ featured: true
 ---
 
 ## Problem
-Most AI powered fitness apps require sending personal health and dietary data to a cloud backend, which means ongoing hosting costs, privacy exposure, and no functionality without an internet connection.
+Most fitness apps send what you eat and how you train to a server. That means a monthly bill for whoever runs it, a privacy question for you, and an app that stops working when the signal does.
 
 ## Constraints
-- Zero cloud backend, zero recurring hosting cost
-- All inference and data storage fully on device
-- Nutrition figures must be accurate, not hallucinated by a language model
+- No server and no hosting bill
+- Everything you log stays on the phone
+- Nutrition numbers have to be right, so no model is allowed to make them up
 
 ## How It Was Built
-The app runs a quantized Gemma 2B model directly on the phone via Google's MediaPipe LLM Inference API, so natural language logging like "had chicken breast and rice for lunch" is parsed entirely on device with nothing sent to a server. The key architectural decision was keeping the LLM's job narrow: it only extracts structured meaning from free text (what food, how much). Every actual nutrition and macro number comes from a verified, locally cached Open Food Facts database lookup, not from the model, which removes the model's ability to hallucinate a calorie count.
+The first version was a native Android app in Kotlin and Jetpack Compose. I rebuilt it in TypeScript and React. Dexie keeps everything in a database on the phone, and Capacitor turns it into an Android app, with some Kotlin where the phone needs it.
 
-On top of that sits a deterministic nutrition engine using the Müller BMR formula (based on lean and fat mass rather than just height and weight), with goal driven macro targets for cutting, bulking, or recomposition, plus a rule based workout progression engine and a constraint based weekly meal planner. All of this is built on a normalized 10 entity relational schema behind a repository pattern, with a local first data pipeline that falls back to an API only when a food isn't already cached, keeping the app usable fully offline after initial data population.
+Every calorie comes from Open Food Facts, a food database that the app checks and keeps a local copy of. Daily targets use the Müller formula, which looks at lean and fat mass instead of only height and weight, and they change with your goal.
 
-## Key Technical Details
-- On device LLM inference (Gemma 2B, quantized) via MediaPipe, zero data leaving the device
-- Hybrid AI/deterministic architecture: LLM parses language only, verified database supplies all nutrition data
-- Local first data pipeline with on demand API fallback and permanent caching
-- Müller BMR based nutrition engine with goal driven, adaptive macro targeting
-- Rule based workout progression engine and constraint based weekly meal planner
-- Normalized 10 entity relational schema with strict repository pattern data access
-- Custom Jetpack Compose design system (typography, color tokens, spring physics motion, 15+ reusable components)
-- Play Store native subscription billing with tiered feature gating; scheduled reminders via WorkManager/AlarmManager
+## Still in Development
+- Logging a meal in plain words, like "chicken and rice for lunch", with a small Gemma model that runs on the phone. It will only read the sentence. The numbers will still come from the database.
+- The workout progression engine and the weekly meal planner
+- Reminders and a paid tier
 
 ## Results
-- Fully offline Android app with no recurring hosting cost
-- No user data ever leaves the device
+- I use it myself, on my own phone
+- No server, so no hosting bill
+- What you log stays on your phone

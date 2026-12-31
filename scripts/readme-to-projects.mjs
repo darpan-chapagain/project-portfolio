@@ -33,7 +33,15 @@ const shortNames = {
   'fittracker': 'FitTracker',
   'himal-ash': 'Himal Ash',
   'real-time-pose-analysis-and-exercise-quality-tracking-system': 'Pose and form tracking',
-  'high-performance-route-optimization': 'Route optimization on HPC',
+  'high-performance-route-optimization': 'Route search on clusters and AWS',
+  'football-goal-and-pass-prediction': 'Football models',
+  'cancook': 'CanCook',
+  'web-app-for-managing-cluster-jobs': 'Cluster job manager',
+  'flu-survey-model': 'Flu survey model',
+  'newborn-birthweight-analysis': 'Birthweight analysis',
+  'artwork-image-clustering': 'Sorting paintings',
+  'credit-union-analytics-dashboard': 'Credit union dashboard',
+  'portfolio-website-and-games': 'This website and its games',
 };
 
 // Extra facts the README doesn't hold: where it was built, its doodle, its filter group,
@@ -60,6 +68,14 @@ const meta = {
   'himal-ash': { company: 'Personal project', art: 'sword', group: 'games', repo: 'https://github.com/darpan-chapagain/himal-ash' },
   'real-time-pose-analysis-and-exercise-quality-tracking-system': { art: 'pose', group: 'ai' },
   'high-performance-route-optimization': { art: 'route', group: 'games' },
+  'football-goal-and-pass-prediction': { company: 'Wright State University', art: 'star', group: 'ai' },
+  'cancook': { company: 'Wright State University', art: 'tea', group: 'platforms' },
+  'web-app-for-managing-cluster-jobs': { company: 'Wright State University', art: 'laptop', group: 'games' },
+  'flu-survey-model': { company: 'Wright State University', art: 'compass', group: 'ai' },
+  'newborn-birthweight-analysis': { company: 'Wright State University', art: 'card', group: 'ai' },
+  'artwork-image-clustering': { company: 'Wright State University', art: 'peaks', group: 'ai' },
+  'credit-union-analytics-dashboard': { company: 'Personal project', art: 'dial', group: 'ai' },
+  'portfolio-website-and-games': { company: 'Personal project', art: 'controller', group: 'games' },
 };
 
 let kind = null;

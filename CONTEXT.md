@@ -1,6 +1,6 @@
 # Context: darpan-chapagain.com.np
 
-Read this first. It's everything an AI assistant (or a person) needs to pick up work on this site without the old chat history. Last updated 2026-12-28.
+Read this first. It's everything an AI assistant (or a person) needs to pick up work on this site without the old chat history. Last updated 2026-12-31.
 
 Then read, in this order:
 
@@ -41,6 +41,8 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 
 **Content and facts**
 - Use only facts from his resume. Never invent numbers, dates, clients or awards. Key facts that were corrected before: app rating went **4.5 to 4.8**; the IBM certificate is **IBM Product Manager** Professional Certificate (not "AI Product Manager"); Hivelaya was **AMNIL** work, not a side project.
+- FitTracker's AI food logging is **in development**. Don't write it as finished.
+- The site **never says that AI wrote its code**.
 - **No phone number** anywhere on the site. Email, LinkedIn and GitHub are fine.
 - **No song lyrics**, not even a line. (The word history in the hero names a song and its credits, which is fine.)
 - The **Journey page stays professional**. Only the game is allowed to be personal (family, leaving home, emotions).
@@ -62,11 +64,12 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 - Don't commit secrets. There are none today and the site needs none.
 - Don't add tracking or third-party scripts without asking.
 
-## Current state (2026-12-19)
+## Current state (2026-12-31)
 
 Live and working:
 - Home: hero with his photo (reel opens on it), one-line-per-company career line, scrolling "Shipped for" bank names, a 4-card slice of the How I build board, 3 selected projects, Along the way stubs, game ring, Press start contact with a pinned instant photo.
-- Work: resume sheet with filters (Fintech, Platforms, AI and vision, Games and systems), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
+- Jack of all trades (`/jack-of-all-trades/`): a map of 24 things he did, 12 habits and 62 jobs, with a page for every job. In the Work menu ("All my trades") and the footer ("Everything I do").
+- Work: resume sheet with filters (Fintech, Platforms, AI and data, Games and systems), 20 projects, other jobs (Quest, social media), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
 - How I build: the full Listen / Decide / Build / Ship board (13 cards, each linking a project) and the toolkit sticky notes.
 - Journey: professional storyboard, six cut-paper scenes with captions on paper notes (redrawn 2026-12-30).
 - Play: a page to pick one of two games. The sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters. And a platform game at `/play/walk/`, 6 levels with bosses, cutscenes, hidden postcards and a saved place (rebuilt 2026-12-30).

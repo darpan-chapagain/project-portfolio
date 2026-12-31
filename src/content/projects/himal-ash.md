@@ -3,7 +3,7 @@ title: "Himal Ash"
 short: "Himal Ash"
 tagline: "2D Action Platformer"
 kind: independent
-order: 10
+order: 11
 domain: "Game Development, Systems Engineering"
 role: "Solo Developer (primary)"
 summary: "Building responsive, bug free combat and movement in an action game requires state logic that can grow (new moves, new enemies, new spells) without each addition risking side effects across the whole system."

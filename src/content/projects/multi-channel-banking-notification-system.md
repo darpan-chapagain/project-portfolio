@@ -7,7 +7,7 @@ domain: "Messaging & Notifications"
 role: "Technical Project Manager"
 summary: "Banks required reliable customer notifications with delivery guarantees, provider fallback, and visibility into message success or failure across multiple channels."
 results:
-  - "Achieved 99.5%+ delivery rate with zero delivery dropouts"
+  - "Delivery rate above 99.5%"
   - "Reduced operational overhead for message handling"
 stack:
   - "PHP"
@@ -32,5 +32,5 @@ The system sits behind a single internal interface that abstracts away which und
 - Delivery analytics and logging for full visibility into message outcomes
 
 ## Results
-- Achieved 99.5%+ delivery rate with zero delivery dropouts
+- Delivery rate above 99.5%
 - Reduced operational overhead for message handling
