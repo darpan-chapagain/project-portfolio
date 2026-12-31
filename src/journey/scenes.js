@@ -101,7 +101,18 @@ flight(){let s=torn([-60,-60],'#7fb0ce',0)+disc(800,170,100,C.must,3)+disc(800,1
  s+=man(480,868,1,{shirt:C.teal,hair:'short'})+man(670,880,1.2,{shirt:C.pine,pack:1,arms:'point'})+man(1240,866,1.12,{shirt:C.white,tie:C.plum,hair:'short',hc:'#8d877c',glasses:1,flip:1});
  s+=`<g transform="rotate(5 960 700)">${phone(870,510,190,350,box(895,556,140,46,C.must,1)+say('LOGGED',965,594,40)+box(915,640,100,100,C.navy,2)+say('AI',965,716,74,C.must)+say('OFFLINE',965,800,38))}</g>`;
  s+=box(1370,560,180,120,C.ink,3)+box(1382,572,156,96,'#24413f',1,1)+pen('M1404 640L1430 596L1470 620L1512 588L1520 650L1462 656Z',C.must,5)+[[1404,640],[1430,596],[1470,620],[1512,588],[1520,650],[1462,656]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${C.white}"/>`).join('')+box(1440,680,40,70,C.grey,1);
- for(let i=0;i<46;i++)s+=disc(R()*1600,R()*330,4+R()*6,C.white,1);return s}};
+ for(let i=0;i<46;i++)s+=disc(R()*1600,R()*330,4+R()*6,C.white,1);return s},
+next(){let s=torn([-60,-60],'#bcd9e4',0)+disc(300,170,92,C.must,3)+disc(300,170,66,'#f3cf70',1)+cloud(560,120,.9)+cloud(1480,130,.8);
+ s+=peak(90,700,300,300,'#8fb3c8')+peak(520,710,320,360,C.blue)+peak(1520,700,330,330,'#8fb3c8');
+ s+=torn([600,640,610,650,620,600],'#9db873')+torn([700,680,710,690,712,690],C.moss);
+ s+=path('M560 960C700 860 900 800 960 700C980 670 940 650 900 640L960 634C1040 650 1080 676 1064 716C1040 800 1010 880 1060 960Z','#e3c79c',1);
+ s+=bush(150,740,44,C.pine)+bush(1500,750,50,C.pine)+bush(1400,770,34)+tree(60,800,1.1)+torn([850,836,852,840,856,842],C.must);
+ const arrow=(x,y,w,h,f,dir,t,z,tf=C.white)=>{const p=h*.5;const pts=dir>0?[[x,y+J(4)],[x+w-p,y+J(4)],[x+w,y+h/2],[x+w-p,y+h+J(4)],[x,y+h+J(4)]]:[[x+p,y+J(4)],[x+w,y+J(4)],[x+w,y+h+J(4)],[x+p,y+h+J(4)],[x,y+h/2]];return poly(pts,f,3)+say(t,x+w/2+(dir>0?-p*.3:p*.3),y+h/2+z*.37,z,tf)};
+ s+=box(1016,96,34,800,'#8a5333',3)+box(1006,82,54,24,'#a8683f',1);
+ s+=arrow(720,330,290,92,C.navy,-1,'DATA',66)+arrow(1056,330,290,92,C.rust,1,'AI',66)+arrow(700,440,310,92,C.pine,-1,'SUPPORT',66)+arrow(1056,440,320,92,C.plum,1,'SOFTWARE',66)+arrow(730,550,280,92,C.teal,-1,'SALES',66)+arrow(1056,550,330,92,C.dusk,1,'MARKETING',66);
+ s+=`<g transform="rotate(-1.5 1033 220)">${arrow(664,130,770,170,C.must,1,'PRODUCT MANAGER',116,C.ink)}</g>`+[[1033,216],[1033,376],[1033,486],[1033,596]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${C.ink}"/>`).slice(1).join('');
+ s+=man(420,884,1.62,{shirt:C.pine,pack:1,arms:'point'})+box(196,772,118,100,C.rust,3)+pen('M230 772v-28h50v28',C.ink,9)+box(196,806,118,12,C.cream,1,1);
+ return s}};
 const filt=(id,dy,blur,op,disp)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="135%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${disp}" result="g"/><feTurbulence type="fractalNoise" baseFrequency=".7 .5" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff" surfaceScale=".8" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="l" in2="g" operator="in" result="lt"/><feBlend in="g" in2="lt" mode="multiply" result="pp"/><feComponentTransfer in="pp" result="pq"><feFuncR type="linear" slope="1.16"/><feFuncG type="linear" slope="1.16"/><feFuncB type="linear" slope="1.16"/></feComponentTransfer>${op?`<feDropShadow in="g" dx="${dy*.5}" dy="${dy}" stdDeviation="${blur}" flood-color="#2a1c10" flood-opacity="${op}" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="pq"/></feMerge>`:''}</filter>`;
 window.scene=(n)=>{seed=(n==='wright-state'?6:n.length)*977+11;return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" color-interpolation-filters="sRGB"><defs>${filt('flat',0,0,0,5)}${filt('cut1',3,2.2,.38,3)}${filt('cut2',6,5,.42,4)}${filt('cut3',11,10,.45,5)}</defs>${S[n]()}</svg>`};
 window.names=Object.keys(S);

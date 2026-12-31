@@ -1,0 +1,86 @@
+---
+// The home page's living network. 24 pieces of real work drift around one line, and light up when the job in the middle stands on them.
+// Everything comes from src/data/web.ts: `spotlight` (which jobs), `facts` (the short lines), and the links behind each job.
+import { facts, jobs, places, spotlight } from '../data/web';
+
+const work = places.flatMap((p) => p.did.map((d) => ({ id: d.id, name: d.name, color: p.color })));
+const at = new Map(work.map((w, i) => [w.id, i]));
+const list = spotlight.map((s) => {
+  const j = jobs.find((x) => x.id === s.id)!, name = s.name ?? j.name;
+  return { name, a: /^([AEIO]|ML)/.test(name) ? 'an' : 'a', from: j.from.slice(0, 4).map((f) => at.get(f)!) };
+});
+// Two pieces of work are joined when they back up at least two of the same jobs.
+const shared = new Map<string, number>();
+for (const j of jobs) { const f = j.from.map((x) => at.get(x)!).sort((a, b) => a - b); f.forEach((a, i) => f.slice(i + 1).forEach((b) => shared.set(`${a},${b}`, (shared.get(`${a},${b}`) ?? 0) + 1))); }
+const mesh = [...shared].filter(([, n]) => n > 1).map(([k]) => k.split(',').map(Number));
+const data = { work: work.map((w) => [w.name, w.color, facts[w.id] ?? '']), mesh, jobs: list };
+const first = list[0];
+---
+<section class="living" aria-labelledby="hire" data-living>
+  <canvas aria-hidden="true"></canvas>
+  <div class="mid">
+    <h2 id="hire">
+      <span class="hire hand">Hire me as <span data-article>{first.a}</span></span>
+      <button type="button" class="big display" style={`--n:${first.name.length}`} data-next><span class="word" data-word>{first.name}</span><span class="sr">. Show another job.</span></button>
+    </h2>
+    <p class="line">Jack of all trades. Faster at all of them, with AI.</p>
+    <a class="all" href="/jack-of-all-trades/">See all {jobs.length} jobs <span aria-hidden="true">→</span></a>
+  </div>
+  <ul class="tags" data-tags>
+    {first.from.map((i) => <li><b>{work[i].name}</b><br /><span>{facts[work[i].id]}</span></li>)}
+  </ul>
+  <script type="application/json" data-json set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  import '../scripts/living.ts';
+</script>
+
+<style>
+  /* --top and --low are where the picked work sits. living.ts reads them, so the dots and the words can't drift apart. */
+  .living { --h: 760px; --top: 132px; --low: 122px; --x: 20%; position: relative; height: var(--h); overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  h2 { display: flex; flex-direction: column; align-items: center; margin: 0; font: inherit; letter-spacing: 0; text-transform: none; }
+  /* the page colour behind the words keeps the lines from running through them */
+  .hire { margin-bottom: 0.5rem; padding: 0 0.6rem; background: var(--ink); font-size: 1.9rem; font-weight: 700; line-height: 1.2; color: var(--paper); }
+  .big {
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+    height: clamp(104px, 15vw, 190px); padding: 0.08em 0.28em 0;
+    border: 3px solid var(--paper); background: #f0d27c; color: #1c1915; box-shadow: 0 6px 0 var(--paper);
+    /* as big as the name allows */
+    font-size: min(clamp(84px, 13vw, 168px), calc((min(100vw, 970px) - 70px) / (var(--n) * 0.365)));
+    line-height: 1; text-transform: uppercase; white-space: pre; cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .big:hover { transform: translateY(-3px) rotate(-0.6deg); box-shadow: 0 9px 0 var(--paper); }
+  .big:active { transform: translateY(6px); box-shadow: 0 0 0 var(--paper); }
+  .big:focus-visible { outline: 3px solid var(--paper); outline-offset: 5px; }
+  .word :global(i) { display: inline-block; font-style: normal; animation: drop 500ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; animation-delay: calc(120ms + var(--i) * 22ms); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-0.55em) rotate(-9deg); } to { opacity: 1; transform: none; } }
+  .line { margin: 1.7rem 0 0; padding: 0 0.8rem; background: var(--ink); font-size: var(--s-21); line-height: 1.45; text-align: center; text-wrap: balance; }
+  .all { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-top: 0.35rem; padding: 0 0.8rem; background: var(--ink); font-size: var(--s-21); font-weight: 650; text-underline-offset: 0.25em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .tags { list-style: none; margin: 0; padding: 0; }
+  .tags :global(li) { position: absolute; width: 280px; translate: -50% 0; text-align: center; line-height: 1.3; pointer-events: none; }
+  .tags :global(b) { font-size: var(--s-18); font-weight: 680; background: var(--ink); }
+  .tags :global(span) { font-size: var(--s-16); color: var(--paper-dim); background: var(--ink); }
+  .tags :global(li:nth-child(odd)) { bottom: calc(100% - var(--top) + 22px); }
+  .tags :global(li:nth-child(even)) { top: calc(100% - var(--low) + 22px); }
+  .tags :global(li:nth-child(1)), .tags :global(li:nth-child(4)) { left: var(--x); }
+  .tags :global(li:nth-child(2)), .tags :global(li:nth-child(3)) { left: calc(100% - var(--x)); }
+  .tags.in :global(li) { animation: tag 500ms ease 550ms backwards; }
+  @keyframes tag { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (max-width: 700px) {
+    .living { --top: 112px; --low: 112px; --x: 26%; }
+    .line { max-width: 15rem; }
+    .tags :global(li) { width: 46vw; max-width: 200px; }
+  }
+  @media (max-width: 350px) { .living { --h: 800px; --top: 134px; --low: 134px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .word :global(i), .tags.in :global(li) { animation: none; }
+  }
+</style>

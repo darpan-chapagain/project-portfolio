@@ -445,6 +445,12 @@ export const levels: Level[] = [
 
 export const nextLevel = {
   title: 'Next level',
-  story:
-    'Product management, ideally in fintech, though a good problem anywhere will do. Longer term, AI systems for financial inclusion, starting with alternative credit scoring.',
+  when: 'Open to internships and full-time roles',
+  story: "Product management is what I do best. I'm open to other work too.",
+  alt: 'Paper scene: Darpan with a suitcase, pointing at a signpost. The big sign says product manager. The smaller ones say data, AI, support, software, sales and marketing.',
+  results: [
+    ['3 days to under 1 hour', 'Opening a bank account got that much faster.'],
+    ['16 banks at once', 'Mobile banking for 100,000+ people, from one backlog.'],
+    ['4.5 to 4.8 stars', 'The app rating, after we fixed what customers kept asking for.'],
+  ],
 };

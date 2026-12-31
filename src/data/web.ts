@@ -331,6 +331,30 @@ export const surprises: { name: string; mix: string[]; habit: Habit; why: string
     why: 'Both pile up fast. Neither tells you much until you have something fair to compare it to.' },
 ];
 
+/** The home page's living network: the jobs it flips through, and one short fact for each piece of work they stand on. */
+export const spotlight: { id: string; name?: string }[] = [
+  { id: 'product-manager' }, { id: 'ai-developer' }, { id: 'project-manager' }, { id: 'data-engineer' }, { id: 'business-analyst' }, { id: 'ml-engineer' },
+  { id: 'customer-success-manager' }, { id: 'shopify-developer' }, { id: 'support-team-lead' }, { id: 'forward-deployed-engineer' }, { id: 'solutions-engineer', name: 'Sales engineer' },
+];
+export const facts: Record<string, string> = {
+  support: 'Replies: 12 hours to 45 minutes',
+  shopify: 'Shops kept in step with Etsy and eBay',
+  banks: '100,000+ mobile users',
+  migration: '100,000+ records, none lost',
+  accounts: '3 days to under 1 hour',
+  nabil: 'A 70% faster site',
+  access: 'Who can open what, in a bank',
+  internship: 'Taught new PMs',
+  cancook: 'Wrote the first spec',
+  fittracker: 'AI on a phone, in development',
+  reps: 'A camera that counts reps',
+  website: 'Every page tested',
+  cluster: 'One search, many machines',
+  football: '99,746 shots of data',
+  flu: 'A model written by hand',
+  dining: 'Face to face, in the rush',
+};
+
 // ---- no link without proof ----
 const all = places.flatMap((p) => p.did), byId = new Map(all.map((s) => [s.id, s]));
 const bad: string[] = [];
@@ -344,4 +368,5 @@ for (const j of jobs) {
 }
 for (const s of surprises) for (const m of s.mix) if (!byId.get(m)?.links[s.habit]) bad.push(`"${s.name}": ${m} has no "${s.habit}"`);
 for (const s of all) if (!jobs.some((j) => j.from.includes(s.id))) bad.push(`"${s.id}" leads to no job`);
+for (const s of spotlight) { const j = jobs.find((x) => x.id === s.id); if (!j) bad.push(`the home page names "${s.id}", which is no job`); for (const f of j?.from.slice(0, 4) ?? []) if (!facts[f]) bad.push(`"${f}" needs a short fact for the home page`); }
 if (bad.length) throw new Error(`Broken links in src/data/web.ts:\n${bad.join('\n')}`);

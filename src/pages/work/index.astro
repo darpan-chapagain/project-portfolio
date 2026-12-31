@@ -98,7 +98,7 @@ let n = 0;
       <h1 class="display echo">Projects</h1>
       <p class="intro">
         {projects.length} things I've shipped or built, set out like my resume: {industry} in industry, {projects.length - industry} on my own or at Wright State.
-        Open any line for the problem, how it was built and what changed.
+        Open any project to see the problem, how it was built and what changed.
       </p>
 
       <div class="bar">
@@ -168,7 +168,7 @@ let n = 0;
                         </ul>
                         <div class="entry-foot">
                           <p class="stack">{p.data.stack.slice(0, 5).join(', ')}{p.data.stack.length > 5 && ' and more'}</p>
-                          <p class="open hand" aria-hidden="true">open the file <Doodle name="arrow" class="open-arrow" /></p>
+                          <p class="open" aria-hidden="true">Open project <span>→</span></p>
                         </div>
                       </li>
                     );
@@ -439,12 +439,12 @@ let n = 0;
   }
 
   .entries { list-style: none; margin: 0.9rem 0 0; padding: 0; }
-  .entry { position: relative; padding: 1rem 0 1.05rem; border-top: 1px dashed rgb(var(--card-ink-rgb) / 0.2); }
+  .entry { position: relative; padding: 1.1rem 0 1.15rem; border-top: 1px dashed rgb(var(--card-ink-rgb) / 0.2); }
   .entry.first { border-top: 0; padding-top: 0.6rem; }
 
   .entry-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1.5rem; }
   .entry-title { margin: 0; font-family: var(--text); font-size: var(--s-18); font-weight: 680; line-height: 1.3; }
-  .entry-title a { text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px; transition: background-size 400ms var(--ease); }
+  .entry-title a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; background: linear-gradient(rgb(236 217 111 / 0.9), rgb(236 217 111 / 0.9)) no-repeat 0 100% / 0 100%; transition: background-size 300ms var(--ease); }
   .client { margin-left: 0.5rem; font-weight: 400; font-style: italic; font-size: 0.85em; color: rgb(var(--card-ink-rgb) / 0.65); }
   .live { margin: 0; font-size: var(--s-16); line-height: 1.2; padding: 0 0.2em; background: linear-gradient(transparent 50%, rgb(236 217 111 / 0.85) 50%, rgb(236 217 111 / 0.85) 92%, transparent 92%); }
   .role { margin: 0; font-size: var(--s-14); font-style: italic; color: rgb(var(--card-ink-rgb) / 0.65); }
@@ -458,14 +458,19 @@ let n = 0;
   .points li + li { margin-top: 0.15rem; }
   .points li::before { content: ''; position: absolute; left: 0.1rem; top: 0.72em; width: 0.5rem; height: 1.5px; background: rgb(var(--card-ink-rgb) / 0.55); border-radius: 1px; }
 
-  .entry-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1.5rem; margin-top: 0.5rem; }
+  .entry-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 1.5rem; margin-top: 0.5rem; }
   .stack { margin: 0; font-size: var(--s-14); color: rgb(var(--card-ink-rgb) / 0.6); }
-  .open { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0 auto; font-size: var(--s-16); color: rgb(var(--card-ink-rgb) / 0.55); transition: color 300ms var(--ease); }
-  .open :global(.open-arrow) { width: 34px; transition: transform 400ms var(--ease); }
+  /* a real button to look at. The link over the whole row does the work. */
+  .open { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0 3px auto; padding: 0.4rem 0.85rem; border: 1.5px solid var(--card-ink); background: var(--card); box-shadow: 0 3px 0 var(--card-ink); font-size: var(--s-16); font-weight: 600; line-height: 1.3; color: var(--card-ink); transition: transform 120ms ease, box-shadow 120ms ease, background-color 200ms ease; }
+  .open span { transition: transform 200ms var(--ease); }
 
-  .entry:hover .entry-title a { background-size: 100% 1.5px; }
-  .entry:hover .open { color: var(--card-ink); }
-  .entry:hover .open :global(.open-arrow) { transform: translateX(6px) rotate(-4deg); }
+  @media (hover: hover) {
+    .entry:hover { background: rgb(236 217 111 / 0.14); box-shadow: 0 0 0 10px rgb(236 217 111 / 0.14); }
+    .entry:hover .entry-title a { background-size: 100% 100%; color: #1c1915; }
+    .entry:hover .open { transform: translateY(-2px); box-shadow: 0 5px 0 var(--card-ink); background: #f0d27c; color: #1c1915; }
+    .entry:hover .open span { transform: translateX(4px); }
+  }
+  .entry:active .open { transform: translateY(3px); box-shadow: 0 0 0 var(--card-ink); }
 
   /* The sheet comes up, then each employer is ruled in like the home page's Experience. */
   .js .sheet:not(.is-in) { opacity: 0; }

@@ -43,6 +43,7 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 - Use only facts from his resume. Never invent numbers, dates, clients or awards. Key facts that were corrected before: app rating went **4.5 to 4.8**; the IBM certificate is **IBM Product Manager** Professional Certificate (not "AI Product Manager"); Hivelaya was **AMNIL** work, not a side project.
 - FitTracker's AI food logging is **in development**. Don't write it as finished.
 - The site **never says that AI wrote its code**.
+- His pitch on the Journey page is product management first, open to other work too. **No credit scoring** there.
 - **No phone number** anywhere on the site. Email, LinkedIn and GitHub are fine.
 - **No song lyrics**, not even a line. (The word history in the hero names a song and its credits, which is fine.)
 - The **Journey page stays professional**. Only the game is allowed to be personal (family, leaving home, emotions).
@@ -56,6 +57,8 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 - Keep the sketchbook look: `--ink` and `--paper` colour tokens, League Gothic for display, Literata for text, Kalam for handwriting. Reuse the existing pieces (torn frames, sticky notes, stubs, doodles) before inventing new ones.
 - **Light theme is the default for every visitor.** Dark only when they press the toggle (saved in `localStorage.theme`). The site deliberately ignores the device's dark mode setting.
 - Everything must work in both themes. His photo shows **in colour on light** and **black and white on dark** (a CSS filter, one file).
+- **The signals on the networks never stop**, whatever a visitor picks (he asked for this twice). They only rest off screen, for reduced motion and on low-end devices.
+- A **guiding hand** shows one example, leaves, and comes back later with another. It stops for good at the visitor's first click.
 - The **home page stays minimal**. It shows a little and links out. Details belong on Work, How I build, Journey or Play.
 - Keep it fast. He asked specifically that the site never feel heavy. See "Performance" in CODEBASE before adding scripts, fonts or images.
 
@@ -67,11 +70,11 @@ Before you push, run `npm run check` (add `CHROME=/path/to/chrome` if Playwright
 ## Current state (2026-12-31)
 
 Live and working:
-- Home: hero with his photo (reel opens on it), one-line-per-company career line, scrolling "Shipped for" bank names, a 4-card slice of the How I build board, 3 selected projects, Along the way stubs, game ring, Press start contact with a pinned instant photo.
-- Jack of all trades (`/jack-of-all-trades/`): a map of 24 things he did, 12 habits and 62 jobs, with a page for every job. In the Work menu ("All my trades") and the footer ("Everything I do").
-- Work: resume sheet with filters (Fintech, Platforms, AI and data, Games and systems), 20 projects, other jobs (Quest, social media), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
+- Home: hero with his photo (reel opens on it), one-line-per-company career line, scrolling "Shipped for" bank names, the living network ("Hire me as a..."), a 4-card slice of the How I build board, 3 selected projects, Along the way stubs, game ring, Press start contact with a pinned instant photo.
+- Jack of all trades (`/jack-of-all-trades/`): a map of 24 things he did, 12 habits and 62 jobs, with a page for every job. Everything on it looks like a key, and a guiding hand shows an example now and then until the visitor clicks. Linked from the home page, the Work menu ("All my trades") and the footer ("Everything I do").
+- Work: resume sheet with filters (Fintech, Platforms, AI and data, Games and systems), 20 projects with an "Open project" button each, other jobs (Quest, social media), jump links to Education and Certifications, role summaries and wins, skills, education, certifications with Coursera verify links, award stubs.
 - How I build: the full Listen / Decide / Build / Ship board (13 cards, each linking a project) and the toolkit sticky notes.
-- Journey: professional storyboard, six cut-paper scenes with captions on paper notes (redrawn 2026-12-30).
+- Journey: professional storyboard, six cut-paper scenes with captions on paper notes (redrawn 2026-12-30), and a seventh, "Next level", with a signpost and his three strongest results.
 - Play: a page to pick one of two games. The sketchbook game, 6 chapters you tap, drag and draw on, with a guiding hand, outfits per scene and a page turn between chapters. And a platform game at `/play/walk/`, 6 levels with bosses, cutscenes, hidden postcards and a saved place (rebuilt 2026-12-30).
 - Navbar: Work and Journey open small menus (Work: Projects and resume, How I build. Journey: The storyboard, Play the game).
 

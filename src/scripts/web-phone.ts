@@ -10,7 +10,7 @@ const inks = ['#c8603f', '#5f7fa8', '#d9a62e'];
 
 export function phoneMap(box: HTMLElement, { data, show, found, adds, almost, group }: Api) {
   const $ = <T extends HTMLElement>(q: string) => box.querySelector<T>(q)!;
-  const tree = $('[data-tree]'), svg = box.querySelector('svg')!, body = $('[data-body]'), open = $('[data-open]'), sheet = $<HTMLDialogElement>('[data-sheet]'), list = $('[data-list]');
+  const tree = $('[data-tree]'), svg = box.querySelector('[data-tree] > svg')!, body = $('[data-body]'), open = $('[data-open]'), name = $('[data-open-name]'), sheet = $<HTMLDialogElement>('[data-sheet]'), list = $('[data-list]');
   const did = new Map(data.did.map((d) => [d.id, d])), habit = new Map(data.habits.map((h) => [h.id, h])), job = new Map(data.jobs.map((j) => [j.id, j]));
   const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const button = (cls: string, text: string, go: () => void) => { const b = el('button', cls, text) as HTMLButtonElement; b.type = 'button'; b.addEventListener('click', go); return b; };
@@ -46,16 +46,18 @@ export function phoneMap(box: HTMLElement, { data, show, found, adds, almost, gr
     const cards = j.from.map((id) => {
       const d = did.get(id)!, c = node(`did:${id}`, el('div', 'work')), h = el('h4', '', d.name); h.append(el('span', '', d.place)); c.append(h);
       j.needs.forEach((n, i) => { if (!d.links[n]) return; const p = sentence(habit.get(n)!.name, d.links[n]!, inks[i]); c.append(p); thread(`did:${id}`, `habit:${n}`, p, ovals[i], inks[i], i); });
+      const others = data.jobs.filter((o) => o.from.includes(id)).length - 1;
+      if (others > 0) c.append(button('more', `See ${others} more ${others === 1 ? 'job' : 'jobs'} from this`, () => { show({ did: [id] }); toTop(); }));
       return c;
     });
     j.needs.forEach((n, i) => thread(`habit:${n}`, `job:${j.id}`, ovals[i], card, inks[i]));
     body.replaceChildren(card, row('ovals', ...ovals), row('works', ...cards));
-    open.textContent = j.name;
+    name.textContent = j.name;
   }
 
   function workView() {
     const ids = pick.did, mix = pick.mix !== undefined ? data.surprises[pick.mix] : undefined;
-    open.textContent = ids.length ? 'Change what I did' : 'Choose from the list';
+    name.textContent = ids.length ? 'Change what I did' : 'Choose from the list';
     if (!ids.length) { const e = el('div', 'big'); e.append(el('h3', '', 'Pick something I did'), el('p', '', 'Pick one to see which jobs it helps make. Pick two or three to see what they add up to.')); body.replaceChildren(e); return; }
     const tops = ids.map((id, i) => { const d = did.get(id)!, c = node(`did:${id}`, el('div', 'top-did', d.name)); c.style.borderColor = inks[i]; return c; });
     const more = ids.length < 3 && !mix ? [button('more-did', '+ Add', () => sheetFor('did'))] : [];

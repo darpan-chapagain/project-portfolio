@@ -1,5 +1,6 @@
 // Draws and runs the network in components/Web.astro. The words and links come from src/data/web.ts, through the JSON in the page.
 import type { Habit, jobs, surprises } from '../data/web';
+import { guide } from './web-guide';
 import { phoneMap } from './web-phone';
 
 export type Did = { id: string; name: string; links: Partial<Record<Habit, string>>; place: string; color: string };
@@ -139,8 +140,8 @@ function start(root: HTMLElement) {
     for (const d of pick.did) up.add(`did:${d}`);
     for (const [k, b] of nodes) { const [t, id] = k.split(':'); b.classList.toggle('on', up.has(k) && !b.classList.contains('near')); b.setAttribute('aria-pressed', String(t === 'job' ? pick.job === id : t === 'habit' ? pick.habit === id && pick.mix === undefined : pick.did.includes(id))); }
     root.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => b.setAttribute('aria-pressed', String(pick.mix === Number(b.dataset.mix))));
-    dots.replaceChildren(); sparks.length = 0;
-    if (phone.matches) small.render(pick); else tell();
+    // the signals carry on whatever is picked. Only the phone view starts again, because its threads are redrawn.
+    if (phone.matches) { dots.replaceChildren(); sparks.length = 0; small.render(pick); } else tell();
   }
 
   net.addEventListener('click', (e) => {
@@ -165,17 +166,19 @@ function start(root: HTMLElement) {
   const fire = (l: Line) => { if (!l.pts.length) { const n = l.len = l.el.getTotalLength(), k = Math.max(30, Math.round(n / 14)); l.pts = Array.from({ length: k + 1 }, (_, i) => l.el.getPointAtLength((n * i) / k)); } const c = make('circle'); c.setAttribute('cx', String(l.pts[0].x)); c.setAttribute('cy', String(l.pts[0].y)); c.setAttribute('r', ai ? '5.5' : '4.5'); c.style.fill = ai ? '#ecd96f' : l.color || 'var(--paper)'; if (ai) c.style.stroke = '#1c1915'; (phone.matches ? small.dots : dots).append(c); sparks.push({ l, t: 0, c }); };
   const flash = (k: string) => { const b = (phone.matches ? small.nodes : nodes).get(k); if (!b) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); };
   function tick(now: number) {
-    const dt = Math.min(0.05, (now - last) / 1000), live = phone.matches ? small.lines : lit; last = now; wait -= dt;
-    if (wait <= 0 && sparks.length < (ai ? 26 : 9)) { const from = live.filter((l) => l.a.startsWith('did:')); if (from.length) fire(from[Math.floor(Math.random() * from.length)]); wait = ai ? 0.1 : 0.45; }
+    const dt = Math.min(0.05, (now - last) / 1000), live = phone.matches ? small.lines : lines, picked = !phone.matches && lit !== lines; last = now; wait -= dt;
+    const far = (l: Line) => picked && !l.el.classList.contains('on');
+    if (wait <= 0 && sparks.length < (ai ? 30 : 14)) { const all = live.filter((l) => l.a.startsWith('did:') && !(phone.matches && sparks.some((k) => k.l === l))), near = all.filter((l) => !far(l)), from = near.length && Math.random() < 0.6 ? near : all; if (from.length) fire(from[Math.floor(Math.random() * from.length)]); wait = ai ? 0.1 : 0.35; }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.t += dt * (ai ? 1.9 : 0.6) * Math.min(1, 420 / (s.l.len || 420));
       if (s.t >= 1) {
-        s.c.remove(); sparks.splice(i, 1); flash(s.l.b);
+        s.c.remove(); sparks.splice(i, 1); if (!far(s.l)) flash(s.l.b);
         // a habit passes the signal on to a job
-        if (s.l.b.startsWith('habit:')) { const out = live.filter((l) => l.a === s.l.b); if (out.length) fire(out[Math.floor(Math.random() * out.length)]); }
+        if (s.l.b.startsWith('habit:')) { const out = live.filter((l) => l.a === s.l.b && far(l) === far(s.l)); if (out.length) fire(out[Math.floor(Math.random() * out.length)]); }
         continue;
       }
       const f = s.t * (s.l.pts.length - 1), k = Math.floor(f), p = s.l.pts[k], q = s.l.pts[k + 1] ?? p; if (!p) continue;
+      s.c.style.opacity = far(s.l) ? '0.4' : '1';
       s.c.setAttribute('cx', String(p.x + (q.x - p.x) * (f - k))); s.c.setAttribute('cy', String(p.y + (q.y - p.y) * (f - k)));
     }
     raf = requestAnimationFrame(tick);
@@ -196,4 +199,9 @@ function start(root: HTMLElement) {
   const asked = () => { const id = location.hash.slice(1); if (job.has(id)) { show({ did: [], job: id }); return true; } };
   addEventListener('hashchange', asked);
   if (!asked()) show({ did: [] }); draw();
+  // the hand presses real buttons, and only while nobody has picked anything
+  guide(root, net, say, phone, {
+    press: (key) => { const [t, id] = key?.split(':') ?? []; show(!key ? { did: [] } : t === 'job' ? { did: [], job: id } : t === 'habit' ? { did: [], habit: id as Habit } : { did: [id] }); },
+    free: () => !ai && !pick.job && !pick.fam && !pick.habit && !pick.did.length,
+  });
 }

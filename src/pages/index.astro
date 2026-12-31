@@ -8,6 +8,7 @@ import Doodle from '../components/Doodle.astro';
 import Sky from '../components/Sky.astro';
 import ProductBoard from '../components/ProductBoard.astro';
 import Stubs from '../components/Stubs.astro';
+import Living from '../components/Living.astro';
 import { getPosts, fmtDate } from '../lib/writing';
 import { person, roles, education, clients, selectedWork } from '../data/site';
 
@@ -79,6 +80,8 @@ const posts = (await getPosts()).slice(0, 3);
       </ul>
     </div>
   </section>
+
+  <Living />
 
   <section class="section how wrap" aria-labelledby="how">
     <div class="section-head" data-speed="-0.04">
